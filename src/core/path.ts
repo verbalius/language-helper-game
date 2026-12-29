@@ -1,0 +1,40 @@
+import { CATALOG, type Catalog } from '../content/index.ts'
+import { itemsOf, type Block } from '../content/types.ts'
+import { TENSES, type Tense } from './conjugate.ts'
+import type { Progress, Step } from './progress.ts'
+import { introduce, introduceGaps, keysOf } from './schedule.ts'
+
+export const PASS_MARK = 0.8
+
+export function blockStatus(p: Progress, id: number): 'done' | 'open' | 'locked' {
+  if (p.blocks[id]?.completedAt) return 'done'
+  return id === 1 || p.blocks[id - 1]?.completedAt ? 'open' : 'locked'
+}
+
+export const isLearned = (p: Progress, item: Block['words'][number]) => keysOf(item).some(k => p.cards[k])
+export const learnedCount = (p: Progress, block: Block) => block.words.filter(w => isLearned(p, w)).length
+
+export function completeStep(p: Progress, id: number, step: Step): Progress {
+  const state = p.blocks[id] ?? { stepsDone: [] }
+  if (state.stepsDone.includes(step)) return p
+  return { ...p, blocks: { ...p.blocks, [id]: { ...state, stepsDone: [...state.stepsDone, step] } } }
+}
+
+export function finishConversation(
+  p: Progress, block: Block, correct: number, total: number, now: Date, cat: Catalog = CATALOG,
+): { progress: Progress; passed: boolean } {
+  if (correct / total < PASS_MARK) return { progress: p, passed: false }
+  // Whatever the learner hasn't met yet was evidently known already.
+  let next = introduce(p, itemsOf(block).map(i => i.id), now, { known: true }, cat)
+  next = introduceGaps(next, block.grammar.gaps.map(g => g.id), now, { known: true })
+  next = completeStep(next, block.id, 'conversation')
+  const state = next.blocks[block.id]!
+  const completedAt = state.completedAt ?? now.toISOString()
+  return { progress: { ...next, blocks: { ...next.blocks, [block.id]: { ...state, completedAt } } }, passed: true }
+}
+
+/** Tenses explained in the blocks the learner has finished or can open. */
+export function visibleTenses(p: Progress, blocks: Block[]): Tense[] {
+  const seen = new Set(blocks.filter(b => blockStatus(p, b.id) !== 'locked').map(b => b.grammar.tense))
+  return TENSES.filter(t => seen.has(t))
+}

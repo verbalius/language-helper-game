@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "strict": true, "noEmit": true, "noUncheckedIndexedAccess": true,
+    "allowImportingTsExtensions": true, "erasableSyntaxOnly": true, "verbatimModuleSyntax": true,
+    "jsx": "react-jsx", "jsxImportSource": "preact",
+    "types": ["node", "vite/client", "vite-plugin-pwa/preact"], "skipLibCheck": true
+  },
+  "include": ["src", "tests", "scripts", "e2e", "*.ts"]
+}

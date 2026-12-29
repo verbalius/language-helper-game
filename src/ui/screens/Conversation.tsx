@@ -1,0 +1,85 @@
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
+import { KNOWN_FORMS } from '../../content/index.ts'
+import type { Block, Line } from '../../content/types.ts'
+import { checkAnswer, type Check } from '../../core/answer.ts'
+import { finishConversation, PASS_MARK } from '../../core/path.ts'
+import { shuffle } from '../../core/shuffle.ts'
+import { speak } from '../../speech/speak.ts'
+import { AnswerInput } from '../components/AnswerInput.tsx'
+import { Feedback } from '../components/Feedback.tsx'
+import { Page } from '../components/Page.tsx'
+import { Pt } from '../components/Text.tsx'
+import { useProgress } from '../state.ts'
+import { S } from '../strings.ts'
+
+const punctuated = (s: string) => (/[.!?]$/.test(s) ? s : `${s}.`)
+
+export function Conversation({ block }: { block: Block }) {
+  const { update } = useProgress()
+  const lines = block.conversation
+  const turns = lines.filter(l => l.who === 'you').length
+  const [at, setAt] = useState(() => lines.findIndex(l => l.who === 'you'))
+  const [correct, setCorrect] = useState(0)
+  const [check, setCheck] = useState<Check>()
+  const [result, setResult] = useState<'passed' | 'failed'>()
+  const end = useRef<HTMLDivElement>(null)
+  const line = lines[at] as Extract<Line, { who: 'you' }> | undefined
+  const options = useMemo(() => line?.options && shuffle(line.options, Math.random), [at])
+
+  useEffect(() => {
+    const said = lines[at - 1]
+    if (said?.who === 'them') speak(said.pt)
+    if (at > 1) end.current?.scrollIntoView({ block: 'end' })
+  }, [at])
+
+  const answer = (text: string) => {
+    const c = line!.options
+      ? { verdict: text === line!.answer ? 'correct' as const : 'wrong' as const, expected: line!.answer }
+      : checkAnswer(text, line!.answer, line!.alts ?? [], KNOWN_FORMS)
+    setCheck(c)
+    if (c.verdict !== 'wrong') setCorrect(correct + 1)
+    speak(line!.answer)
+  }
+  const next = () => {
+    setCheck(undefined)
+    const following = lines.findIndex((l, i) => i > at && l.who === 'you')
+    if (following !== -1) return setAt(following)
+    const now = new Date()
+    setResult(correct / turns >= PASS_MARK ? 'passed' : 'failed')
+    update(p => finishConversation(p, block, correct, turns, now).progress)
+  }
+
+  if (result) {
+    const passed = result === 'passed'
+    return (
+      <Page title={passed ? S.talkPassed : S.talkFailed}>
+        <p>{(passed ? S.talkPassedText : S.talkFailedText)(correct, turns)}</p>
+        <div class="actions">
+          {!passed && <button class="btn" onClick={() => { setResult(undefined); setCorrect(0); setAt(lines.findIndex(l => l.who === 'you')) }}>{S.tryAgain}</button>}
+          <a class={passed ? 'btn' : 'btn second'} href="#/">{S.home}</a>
+        </div>
+      </Page>
+    )
+  }
+  return (
+    <Page bar={at / lines.length}>
+      <div class="talk">
+        {lines.slice(0, at).map((l, i) => (
+          <div key={i} class={`say ${l.who === 'you' ? 'me' : ''}`}>
+            <Pt>{l.who === 'them' ? l.pt : punctuated(l.answer)}</Pt>
+            {l.who === 'them' && <small>{l.uk}</small>}
+          </div>
+        ))}
+      </div>
+      <div class="exercise" key={at} data-turn={at}>
+        <p>{line!.uk}</p>
+        {check
+          ? <><Feedback verdict={check.verdict} answer={punctuated(check.expected)} /><div class="actions"><button class="btn" data-next ref={el => el?.focus()} onClick={next}>{S.next}</button></div></>
+          : options
+            ? <div class="actions">{options.map(o => <button key={o} class="opt" onClick={() => answer(o)}><Pt>{o}</Pt></button>)}</div>
+            : <AnswerInput onSubmit={answer} />}
+      </div>
+      <div ref={end} />
+    </Page>
+  )
+}

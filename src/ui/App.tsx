@@ -1,0 +1,60 @@
+import { CALLS } from '../content/calls.ts'
+import { BLOCKS } from '../content/index.ts'
+import { STEPS } from '../core/progress.ts'
+import { blockStatus } from '../core/path.ts'
+import { keepAudio, spokenTexts } from '../speech/audio.ts'
+import { setSound } from '../speech/speak.ts'
+import { Page } from './components/Page.tsx'
+import { useUpdate } from './components/Update.tsx'
+import { BlockSteps } from './screens/BlockSteps.tsx'
+import { CallList, PhoneCall } from './screens/Calls.tsx'
+import { Conversation } from './screens/Conversation.tsx'
+import { Grammar } from './screens/Grammar.tsx'
+import { Home } from './screens/Home.tsx'
+import { Phrases, Words } from './screens/Lesson.tsx'
+import { Review } from './screens/Review.tsx'
+import { Settings } from './screens/Settings.tsx'
+import { Verbs } from './screens/Verbs.tsx'
+import { useProgress, useRoute } from './state.ts'
+import { S } from './strings.ts'
+
+function Screen() {
+  const [name, id, step] = useRoute()
+  const { progress } = useProgress()
+  if (!name) return <Home />
+  if (name === 'settings') return <Settings />
+  if (name === 'verbs') return <Verbs />
+  if (name === 'review') return <Review />
+  if (name === 'calls') {
+    const call = CALLS.find(c => c.id === id)
+    if (call) return <PhoneCall key={id} call={call} />
+    if (!id) return <CallList />
+  }
+  if (name === 'block') {
+    const block = BLOCKS.find(b => b.id === Number(id))
+    if (block && blockStatus(progress, block.id) !== 'locked') {
+      const key = `${id}/${step}`
+      if ((progress.settings.sound ?? 'recorded') === 'recorded') keepAudio(spokenTexts([block]))
+      if (!step) return <BlockSteps block={block} />
+      if (step === 'words') return <Words key={key} block={block} />
+      if (step === 'grammar') return <Grammar key={key} block={block} />
+      if (step === 'phrases') return <Phrases key={key} block={block} />
+      if (step === STEPS[3]) return <Conversation key={key} block={block} />
+    }
+  }
+  return <Page><p>{S.notFound}</p></Page>
+}
+
+export function App() {
+  const updateButton = useUpdate()
+  const [name] = useRoute()
+  const { progress, saveState } = useProgress()
+  setSound(progress.settings.sound ?? 'recorded')
+  return (
+    <>
+      {saveState !== 'ok' && <div class="notice" role="alert">{S[saveState]}</div>}
+      {!name && updateButton}
+      <Screen />
+    </>
+  )
+}

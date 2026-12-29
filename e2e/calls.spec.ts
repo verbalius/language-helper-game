@@ -1,0 +1,33 @@
+import { expect, test } from '@playwright/test'
+import { CALLS } from '../src/content/calls.ts'
+import { noSidewaysScroll } from './play.ts'
+
+const call = CALLS[0]!
+
+test('a call: no text while listening, repeat, result and lasting score', async ({ page }) => {
+  await page.goto('/#/')
+  await page.getByRole('link', { name: 'Телефонні дзвінки' }).click()
+  await page.getByLabel('Зв’язок').selectOption('bad')
+  await noSidewaysScroll(page)
+  await page.getByRole('link', { name: new RegExp(call.title) }).click()
+  await page.getByRole('button', { name: 'Почати дзвінок' }).click()
+  for (const [i, t] of call.turns.entries()) {
+    if (!t.reply) break
+    const box = page.locator(`[data-call-turn="${i}"]`)
+    await expect(box).toBeVisible()
+    await expect(page.getByText(t.pt)).toHaveCount(0)
+    if (i === 0) await box.getByRole('button', { name: /pode repetir/ }).click()
+    if (i === 1) await box.getByRole('button', { name: /Показати текст/ }).click()
+    await box.getByRole('button', { name: i === 2 ? t.reply.wrong[0] : t.reply.answer, exact: true }).click()
+    await expect(page.getByText(t.uk)).toBeVisible()
+    await expect(page.getByRole('alert')).toHaveCount(0)
+    await noSidewaysScroll(page)
+    await box.locator('[data-next]').click()
+  }
+  await expect(page.getByText('Ви зрозуміли на слух 3 з 5 реплік.')).toBeVisible()
+  await noSidewaysScroll(page)
+  await page.getByRole('link', { name: 'Інші дзвінки' }).click()
+  await page.waitForTimeout(200)
+  await page.reload()
+  await expect(page.getByRole('link', { name: new RegExp(call.title) })).toContainText('Зрозуміло 3 з 5')
+})

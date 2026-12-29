@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dev-dist/
+.superpowers/
+content-review.csv
+test-results/
+playwright-report/
+.DS_Store
+.claude/abofles-memo*
+.tts/
+samples/
