@@ -1,25 +1,25 @@
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { afterEach, expect, test, vi } from 'vitest'
-import { CALLS } from '../src/content/calls.ts'
+import { CALLS } from '../src/content/index.ts'
 import { BLOCKS } from '../src/content/index.ts'
-import { audioName, spokenTexts, callTexts } from '../src/speech/audio.ts'
+import { audioName, spokenTexts, callTexts, spokenGap } from '../src/speech/audio.ts'
 import { setSound, speak } from '../src/speech/speak.ts'
 import { makeBlock } from './fixtures.ts'
 
 afterEach(() => { vi.unstubAllGlobals(); setSound('recorded') })
-const file = (text: string) => `public/audio/${audioName(text)}.mp3`
+const file = (text: string) => `public-pt/audio/${audioName(text)}.webm`
 
 test('everything the game says is listed: items, examples, full sentences and both sides of a talk', () => {
   const b = makeBlock()
   const texts = spokenTexts([b])
-  for (const t of [b.words[0]!.pt, b.saying.pt, b.words[0]!.example.pt, 'Eu falo 3.', 'Frase 1.', 'resposta 5']) expect(texts).toContain(t)
+  for (const t of [b.words[0]!.text, b.saying.text, b.words[0]!.example.text, 'Eu falo 3.', 'Frase 1.', 'resposta 5']) expect(texts).toContain(t)
   expect(new Set(texts).size).toBe(texts.length)
 })
 test('every text has its own recording, and none is left over', () => {
   const texts = [...new Set([...spokenTexts(BLOCKS), ...callTexts(CALLS)])]
   expect(texts.filter(t => !existsSync(file(t)) || statSync(file(t)).size < 1000)).toEqual([])
   expect(new Set(texts.map(audioName)).size).toBe(texts.length)
-  expect(readdirSync('public/audio').filter(f => f.endsWith('.mp3'))).toHaveLength(texts.length)
+  expect(readdirSync('public-pt/audio').filter(f => f.endsWith('.webm'))).toHaveLength(texts.length)
 })
 test('speaking plays that recording and stops the previous one', () => {
   const log: string[] = []
@@ -31,7 +31,7 @@ test('speaking plays that recording and stops the previous one', () => {
   })
   speak('só')
   speak('ainda')
-  const [a, b] = ['só', 'ainda'].map(t => `${audioName(t)}.mp3`)
+  const [a, b] = ['só', 'ainda'].map(t => `${audioName(t)}.webm`)
   expect(log[0]).toMatch(new RegExp(`^play .*audio/${a}$`))
   expect(log[1]).toMatch(new RegExp(`^pause .*audio/${a}$`))
   expect(log[2]).toMatch(new RegExp(`^play .*audio/${b}$`))
@@ -51,4 +51,8 @@ test('the device voice is used only when chosen and present', () => {
   voices = [{ lang: 'en-US', name: 'Samantha' }]
   speak('três')
   expect([played.length, said]).toEqual([2, ['dois']])
+})
+
+test('a hint in brackets is shown in a gap sentence but never spoken', () => {
+  expect(spokenGap({ id: 'x', text: '___, please. (you)', answer: 'Come', meaning: '' })).toBe('Come, please.')
 })

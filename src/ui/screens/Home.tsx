@@ -1,9 +1,10 @@
 import { useState } from 'preact/hooks'
-import { BLOCKS } from '../../content/index.ts'
+import { BLOCKS, CALLS, COURSE } from '../../content/index.ts'
 import { blockStatus, learnedCount } from '../../core/path.ts'
 import { localDay, startOfDay, STEPS, type Progress } from '../../core/progress.ts'
 import { dueKeys } from '../../core/schedule.ts'
 import { InstallHint } from '../components/InstallHint.tsx'
+import { LanguageSwitch } from '../components/LanguageSwitch.tsx'
 import { Tile } from '../components/Tile.tsx'
 import { useProgress } from '../state.ts'
 import { S } from '../strings.ts'
@@ -28,6 +29,9 @@ export function Home() {
   const status = blockStatus(progress, selected)
   const learned = block ? learnedCount(progress, block) : 0
   const due = dueKeys(progress, now).length
+  const { script } = COURSE
+  const letters = progress.alphabet ?? 0
+  const reads = !script || letters >= script.lessons.length
   const nextStep = STEPS.find(s => !progress.blocks[selected]?.stepsDone.includes(s)) ?? 'conversation'
 
   const painted = (id: number) => {
@@ -38,6 +42,7 @@ export function Home() {
   }
   return (
     <div class="page">
+      <LanguageSwitch />
       <header class="top">
         <strong>{S.streak(currentStreak(progress, now))}</strong>
         <a href="#/verbs">{S.verbs}</a>
@@ -49,7 +54,7 @@ export function Home() {
             const title = BLOCKS.find(b => b.id === id)?.title
             return (
               <button key={id} aria-pressed={id === selected} onClick={() => setSelected(id)}
-                aria-label={`Блок ${id}${title ? `, ${title}` : ''}, ${S.tile[blockStatus(progress, id)]}`}>
+                aria-label={S.tileName(id, title, S.tile[blockStatus(progress, id)])}>
                 <Tile id={id} painted={painted(id)} />
               </button>
             )
@@ -62,15 +67,17 @@ export function Home() {
         </p>
         <div class="actions">
           {needsBackup(progress, now) && <a class="link" href="#/settings">{S.backupRemind}</a>}
+          {!reads && <a class="btn" href={`#/alphabet/${letters + 1}`}>{letters ? script.strings.lesson(letters + 1, script.lessons.length) : script.strings.start}</a>}
           {block && status === 'open' && (
             <>
-              <a class="btn" href={`#/block/${selected}/${nextStep}`}>{learned ? S.continue : S.start}</a>
+              <a class={reads ? 'btn' : 'btn second'} href={`#/block/${selected}/${nextStep}`}>{learned ? S.continue : S.start}</a>
               <a class="link" href={`#/block/${selected}`}>{S.allSteps}</a>
             </>
           )}
           {block && status === 'done' && <a class="btn second" href={`#/block/${selected}`}>{S.repeatBlock}</a>}
           {due > 0 ? <a class="btn second" href="#/review">{S.review(due)}</a> : <p class="soft center">{S.nothingDue}</p>}
-          <a class="btn second" href="#/calls">{S.practiseCalls}</a>
+          {CALLS.length > 0 && <a class="btn second" href="#/calls">{S.practiseCalls}</a>}
+          {script && reads && <a class="link" href="#/alphabet">{script.strings.alphabet}</a>}
         </div>
         {Object.keys(progress.cards).length > 0 && <InstallHint />}
       </main>

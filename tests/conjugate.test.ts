@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import { VERBS } from '../src/content/verbs.ts'
-import { allForms, conjugate, imperative, type Tense } from '../src/core/conjugate.ts'
+import { VERBS } from '../src/courses/pt/verbs.ts'
+import { allForms, conjugate, imperative, type Tense } from '../src/courses/pt/conjugate.ts'
 
 const verb = (inf: string) => VERBS.find(v => v.inf === inf)!
 const f = (inf: string, tense: Tense) => conjugate(verb(inf), tense).map(x => x.form)
@@ -31,7 +31,7 @@ test('commands', () => {
   expect(imperative(verb('falar'))).toEqual({ tu: 'fala', voce: 'fale', voces: 'falem', naoTu: 'fales' })
 })
 test('a verb without a regular pattern must supply every tense', () => {
-  expect(() => conjugate({ inf: 'compor', uk: 'x', irregular: {} }, 'present')).toThrow('compor')
+  expect(() => conjugate({ inf: 'compor', meaning: 'x', irregular: {} }, 'present')).toThrow('compor')
 })
 test('allForms includes infinitives, tenses and commands', () => {
   const forms = allForms(VERBS)

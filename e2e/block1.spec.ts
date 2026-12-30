@@ -83,13 +83,13 @@ test('the keyboard alone is enough, and accent buttons insert at the cursor', as
   await expect(page.locator('[data-verdict]')).toHaveCount(0)
 })
 
-test('two tabs: the older one gives way to newer progress', async ({ context }) => {
+test('two tabs: what is learned in either is kept', async ({ context }) => {
   const [a, b] = [await context.newPage(), await context.newPage()]
-  await a.goto('/#/block/1/words')
+  await a.goto('/#/settings')
   await b.goto('/#/block/1/words')
-  await a.locator('[data-next]').click()
-  await a.locator('[data-next]').click()
-  await expect(a.locator('[data-exercise=choose]')).toBeVisible()
+  await a.getByRole('checkbox').first().click()
   await b.locator('[data-next]').click()
-  await expect(b.getByRole('alert')).toContainText('ще в одній вкладці')
+  await b.locator('[data-next]').click()
+  await expect(b.locator('[data-exercise=choose]')).toBeVisible()
+  await expect(b.getByRole('alert')).toHaveCount(0)
 })

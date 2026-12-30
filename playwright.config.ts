@@ -1,5 +1,9 @@
 import { defineConfig } from '@playwright/test'
 
+// The recorder is tested on throwaway folders, never on real recordings.
+export const RECORDINGS_DIR = 'test-results/recorder/recordings'
+export const GAME_AUDIO_DIR = 'test-results/recorder/audio'
+
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
@@ -9,5 +13,19 @@ export default defineConfig({
     { name: 'phone', use: { viewport: { width: 360, height: 740 }, hasTouch: true } },
     { name: 'desktop', use: { viewport: { width: 1280, height: 800 } } },
   ],
-  webServer: { command: 'npx vite build && npx vite preview --port 4188 --strictPort', port: 4188, reuseExistingServer: false },
+  webServer: [
+    {
+      command: 'npx vite build && COURSE=uk npx vite build && npx vite preview --port 4188 --strictPort',
+      port: 4188,
+      reuseExistingServer: false,
+      env: { VITE_GOOGLE_CLIENT_ID: 'test-client' },
+    },
+    {
+      // Works beside a recorder that is in use: its own port, folders and cache.
+      command: 'npx vite --config recorder/vite.config.ts --port 4190 --bypass-lock',
+      port: 4190,
+      reuseExistingServer: false,
+      env: { RECORDINGS_DIR, GAME_AUDIO_DIR, RECORDER_CACHE: 'node_modules/.vite-recorder-test' },
+    },
+  ],
 })

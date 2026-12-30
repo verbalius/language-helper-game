@@ -1,5 +1,5 @@
-import { expect, test } from 'vitest'
-import { honoursVoice, pickVoice } from '../src/speech/device.ts'
+import { expect, test, vi } from 'vitest'
+import { honoursVoice, pickVoice, watchDeviceVoice } from '../src/speech/device.ts'
 
 const v = (...langs: string[]) => pickVoice(langs.map(lang => ({ lang, name: lang })))
 test('only a European Portuguese voice will do', () => {
@@ -22,4 +22,17 @@ test('offered only in browsers known to honour the voice', () => {
   expect(honoursVoice('Mozilla/5.0 (Macintosh; rv:140.0) Gecko/20100101 Firefox/140.0')).toBe(false)
   expect(honoursVoice('Mozilla/5.0 (Macintosh) AppleWebKit/537.36 (KHTML, like Gecko) Claude/20.9 Chrome/159.0 Safari/537.36')).toBe(false)
   expect(honoursVoice('Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15')).toBe(false)
+})
+
+test('a voice that the browser lists late is still found', () => {
+  const synth = Object.assign(new EventTarget(), { voices: [] as { lang: string; name: string }[], getVoices() { return this.voices } })
+  vi.stubGlobal('speechSynthesis', synth)
+  const found: boolean[] = []
+  const stop = watchDeviceVoice(has => found.push(has))
+  synth.voices = [{ lang: 'pt-PT', name: 'Joana' }]
+  synth.dispatchEvent(new Event('voiceschanged'))
+  stop()
+  synth.dispatchEvent(new Event('voiceschanged'))
+  expect(found).toEqual([false, true])
+  vi.unstubAllGlobals()
 })

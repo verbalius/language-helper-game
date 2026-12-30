@@ -1,5 +1,10 @@
 import { expect, type Page } from '@playwright/test'
-import { BLOCKS, GAPS, ITEMS } from '../src/content/index.ts'
+import { BLOCKS, makeCatalog } from '../src/content/index.ts'
+import { BLOCKS as UK_BLOCKS } from '../src/courses/uk/blocks/index.ts'
+
+/** The blocks behind the page that is open. */
+const blocksOf = (page: Page) => (page.url().includes('/uk/') ? UK_BLOCKS : BLOCKS)
+const catalogs = new Map([BLOCKS, UK_BLOCKS].map(b => [b, makeCatalog(b)]))
 
 export async function noSidewaysScroll(page: Page) {
   const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
@@ -8,12 +13,13 @@ export async function noSidewaysScroll(page: Page) {
 
 /** Answers one exercise correctly. */
 export async function solve(page: Page) {
+  const { items: ITEMS, gaps: GAPS } = catalogs.get(blocksOf(page))!
   const box = page.locator('[data-exercise]')
   const type = await box.getAttribute('data-exercise')
   const id = (await box.getAttribute('data-id'))!
   const next = page.locator('[data-next]')
-  if (type === 'choose') await page.getByRole('button', { name: ITEMS.get(id)!.uk, exact: true }).click()
-  if (type === 'type' || type === 'listen') await page.locator('input').fill(ITEMS.get(id)!.pt)
+  if (type === 'choose') await page.getByRole('button', { name: ITEMS.get(id)!.meaning, exact: true }).click()
+  if (type === 'type' || type === 'listen') await page.locator('input').fill(ITEMS.get(id)!.text)
   if (type === 'gap') await page.locator('input').fill(GAPS.get(id)!.answer)
   if (type === 'type' || type === 'listen' || type === 'gap') {
     await page.locator('input').press('Enter')
@@ -37,7 +43,7 @@ export async function playThrough(page: Page) {
 }
 
 export async function talk(page: Page, blockId: number, mistakes = 0) {
-  const lines = BLOCKS.find(b => b.id === blockId)!.conversation
+  const lines = blocksOf(page).find(b => b.id === blockId)!.conversation
   for (const [i, line] of lines.entries()) {
     if (line.who !== 'you') continue
     const box = page.locator(`[data-turn="${i}"]`)

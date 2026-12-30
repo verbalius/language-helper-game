@@ -1,11 +1,11 @@
-import { CALLS } from '../content/calls.ts'
-import { BLOCKS } from '../content/index.ts'
+import { BLOCKS, CALLS, COURSE } from '../content/index.ts'
 import { STEPS } from '../core/progress.ts'
 import { blockStatus } from '../core/path.ts'
 import { keepAudio, spokenTexts } from '../speech/audio.ts'
 import { setSound } from '../speech/speak.ts'
 import { Page } from './components/Page.tsx'
 import { useUpdate } from './components/Update.tsx'
+import { AlphabetLesson, AlphabetList } from './screens/Alphabet.tsx'
 import { BlockSteps } from './screens/BlockSteps.tsx'
 import { CallList, PhoneCall } from './screens/Calls.tsx'
 import { Conversation } from './screens/Conversation.tsx'
@@ -25,6 +25,10 @@ function Screen() {
   if (name === 'settings') return <Settings />
   if (name === 'verbs') return <Verbs />
   if (name === 'review') return <Review />
+  if (name === 'alphabet' && COURSE.script) {
+    if (!id) return <AlphabetList script={COURSE.script} />
+    if (COURSE.script.lessons[Number(id) - 1]) return <AlphabetLesson key={id} script={COURSE.script} n={Number(id) - 1} />
+  }
   if (name === 'calls') {
     const call = CALLS.find(c => c.id === id)
     if (call) return <PhoneCall key={id} call={call} />

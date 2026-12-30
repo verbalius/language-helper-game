@@ -1,13 +1,15 @@
+import { COURSE } from '#course'
 import { LINES } from '../core/phone.ts'
 import { STEPS, type Progress } from '../core/progress.ts'
 
-export type BackupResult = { ok: true; progress: Progress } | { ok: false; reason: 'damaged' | 'newer' }
+export type BackupResult = { ok: true; progress: Progress } | { ok: false; reason: 'damaged' | 'newer' | 'other' }
 
-export const makeBackup = (p: Progress) => JSON.stringify(p, null, 1)
+export const makeBackup = (p: Progress) => JSON.stringify({ course: COURSE.id, ...p }, null, 1)
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const isCount = (v: unknown) => Number.isInteger(v) && (v as number) >= 0
 const isNumber = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0
+const isFlag = (v: unknown) => v === undefined || typeof v === 'boolean'
 const isDate = (v: unknown) => typeof v === 'string' && !Number.isNaN(Date.parse(v))
 const isDay = (v: unknown) => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v)
 
@@ -28,6 +30,7 @@ const isProgress = (v: Record<string, unknown>): boolean =>
   isObject(v.settings) && isCount(v.settings.newPerDay) && typeof v.settings.hideVulgar === 'boolean' &&
   [undefined, 'recorded', 'device'].includes(v.settings.sound as undefined) &&
   (v.settings.phoneLine === undefined || Object.keys(LINES).includes(v.settings.phoneLine as string)) &&
+  isFlag(v.settings.latinHidden) && isFlag(v.settings.ownKeyboard) && (v.alphabet === undefined || isCount(v.alphabet)) &&
   (v.calls === undefined || (isObject(v.calls) && Object.values(v.calls).every(isCount))) &&
   (v.lastBackupAt === undefined || isDate(v.lastBackupAt))
 
@@ -40,6 +43,9 @@ export function readBackup(text: string): BackupResult {
   }
   if (!isObject(data)) return { ok: false, reason: 'damaged' }
   if (typeof data.version === 'number' && data.version > 1) return { ok: false, reason: 'newer' }
+  // The first backups did not name their app; only the Portuguese one existed.
+  const { course = 'pt', ...progress } = data
+  if (course !== COURSE.id) return { ok: false, reason: 'other' }
   if (data.version !== 1 || !isProgress(data)) return { ok: false, reason: 'damaged' }
-  return { ok: true, progress: data as Progress }
+  return { ok: true, progress: progress as Progress }
 }

@@ -1,9 +1,10 @@
+import { COURSE } from '#course'
 import { openDB } from 'idb'
 import { emptyProgress, type Progress } from '../core/progress.ts'
 
 const STORE = 'progress'
 const KEY = 'current'
-const open = () => openDB('learn-pt', 1, { upgrade: db => void db.createObjectStore(STORE) })
+const open = () => openDB(COURSE.database, 1, { upgrade: db => void db.createObjectStore(STORE) })
 
 export type SaveResult = { ok: true; progress: Progress } | { ok: false; reason: 'stale' | 'unavailable' }
 

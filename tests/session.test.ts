@@ -30,7 +30,7 @@ test('choices are four different meanings including the right one', () => {
   for (const e of wordSession(b, 1, ctx())) {
     if (e.type !== 'choose') continue
     expect(new Set(e.options).size).toBe(4)
-    expect(e.options).toContain(cat.items.get(e.itemId)!.uk)
+    expect(e.options).toContain(cat.items.get(e.itemId)!.meaning)
   }
 })
 test('at least half of the practice is production', () => {

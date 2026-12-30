@@ -1,3 +1,5 @@
+import { COURSE } from '#course'
+
 type VoiceLike = { lang: string; name: string }
 
 /**
@@ -8,11 +10,11 @@ export const honoursVoice = (userAgent: string) => /Chrome\//.test(userAgent) &&
 
 const quality = (name: string) => (/premium|natural|neural/i.test(name) ? 2 : /enhanced/i.test(name) ? 1 : 0)
 
-/** Index of the best European Portuguese voice, or -1. */
-export function pickVoice(voices: readonly VoiceLike[]): number {
+/** Index of the best voice for the language taught, or -1. A Brazilian voice does not count as European Portuguese. */
+export function pickVoice(voices: readonly VoiceLike[], lang = COURSE.lang): number {
   let best = -1
   voices.forEach((v, i) => {
-    if (v.lang.replace('_', '-').toLowerCase() !== 'pt-pt') return
+    if (v.lang.replace('_', '-').toLowerCase() !== lang.toLowerCase()) return
     if (best === -1 || quality(v.name) > quality(voices[best]!.name)) best = i
   })
   return best
@@ -24,24 +26,16 @@ function currentVoice(): SpeechSynthesisVoice | undefined {
   return voices[pickVoice(voices)]
 }
 
-/** Resolves to whether a European Portuguese voice exists. Some browsers list voices late. */
-export function findDeviceVoice(): Promise<boolean> {
+/** Reports whether a fitting voice exists, now and whenever the list changes: some browsers fill it late. */
+export function watchDeviceVoice(report: (exists: boolean) => void): () => void {
   const synth = globalThis.speechSynthesis
-  if (!synth) return Promise.resolve(false)
-  if (currentVoice()) return Promise.resolve(true)
-  return new Promise(resolve => {
-    const finish = () => {
-      clearTimeout(timer)
-      synth.removeEventListener('voiceschanged', check)
-      resolve(currentVoice() !== undefined)
-    }
-    const check = () => { if (currentVoice()) finish() }
-    const timer = setTimeout(finish, 2000)
-    synth.addEventListener('voiceschanged', check)
-  })
+  const check = () => report(currentVoice() !== undefined)
+  check()
+  synth?.addEventListener?.('voiceschanged', check)
+  return () => synth?.removeEventListener?.('voiceschanged', check)
 }
 
-/** Returns false when there is no European Portuguese voice to speak with. */
+/** Returns false when there is no fitting voice to speak with. */
 export function speakWithDevice(text: string): boolean {
   const voice = currentVoice()
   if (!voice) return false

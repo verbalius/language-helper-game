@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useState } from 'preact/hooks'
+import { merge } from '../core/merge.ts'
 import { emptyProgress, type Progress } from '../core/progress.ts'
 import { loadProgress, saveProgress } from '../storage/store.ts'
 
-export type SaveState = 'ok' | 'stale' | 'unavailable'
+export type SaveState = 'ok' | 'unavailable'
 
 let progress = emptyProgress()
 let saved: Progress = progress
@@ -22,18 +23,30 @@ export async function startProgress() {
 }
 
 async function flush() {
-  if (progress === saved) return
-  const snapshot = progress
-  const result = await saveProgress({ ...snapshot, rev })
-  if (result.ok) {
-    rev = result.progress.rev
-    saved = snapshot
-    if (saveState === 'unavailable') saveState = 'ok'
-  } else {
-    saveState = result.reason
-    if (result.reason === 'stale') adopt(await loadProgress())
+  for (let attempt = 0; progress !== saved && attempt < 3; attempt++) {
+    const snapshot = progress
+    const result = await saveProgress({ ...snapshot, rev })
+    if (result.ok) {
+      rev = result.progress.rev
+      saved = snapshot
+      saveState = 'ok'
+    } else if (result.reason === 'unavailable') {
+      saveState = 'unavailable'
+      break
+    } else {
+      // Another tab has saved meanwhile: keep what was learned in both.
+      const stored = await loadProgress()
+      rev = stored.rev
+      progress = merge(progress, stored)
+    }
   }
   notify()
+}
+
+export const current = () => progress
+export function onChange(listener: () => void) {
+  listeners.add(listener)
+  return () => void listeners.delete(listener)
 }
 
 export function update(fn: (p: Progress) => Progress) {
@@ -45,9 +58,7 @@ export function update(fn: (p: Progress) => Progress) {
 export function useProgress() {
   const [, redraw] = useState(0)
   useEffect(() => {
-    const listener = () => redraw(n => n + 1)
-    listeners.add(listener)
-    return () => void listeners.delete(listener)
+    return onChange(() => redraw(n => n + 1))
   }, [])
   return { progress, update, saveState }
 }

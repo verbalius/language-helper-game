@@ -8,7 +8,7 @@ import { speak } from '../../speech/speak.ts'
 import { AnswerInput } from '../components/AnswerInput.tsx'
 import { Feedback } from '../components/Feedback.tsx'
 import { Page } from '../components/Page.tsx'
-import { Pt } from '../components/Text.tsx'
+import { Foreign, Latin } from '../components/Text.tsx'
 import { useProgress } from '../state.ts'
 import { S } from '../strings.ts'
 
@@ -28,7 +28,7 @@ export function Conversation({ block }: { block: Block }) {
 
   useEffect(() => {
     const said = lines[at - 1]
-    if (said?.who === 'them') speak(said.pt)
+    if (said?.who === 'them') speak(said.text)
     if (at > 1) end.current?.scrollIntoView({ block: 'end' })
   }, [at])
 
@@ -66,17 +66,18 @@ export function Conversation({ block }: { block: Block }) {
       <div class="talk">
         {lines.slice(0, at).map((l, i) => (
           <div key={i} class={`say ${l.who === 'you' ? 'me' : ''}`}>
-            <Pt>{l.who === 'them' ? l.pt : punctuated(l.answer)}</Pt>
-            {l.who === 'them' && <small>{l.uk}</small>}
+            <Foreign>{l.who === 'them' ? l.text : punctuated(l.answer)}</Foreign>
+            {l.who === 'them' && <Latin text={l.text} />}
+            {l.who === 'them' && <small>{l.meaning}</small>}
           </div>
         ))}
       </div>
       <div class="exercise" key={at} data-turn={at}>
-        <p>{line!.uk}</p>
+        <p>{line!.task}</p>
         {check
           ? <><Feedback verdict={check.verdict} answer={punctuated(check.expected)} /><div class="actions"><button class="btn" data-next ref={el => el?.focus()} onClick={next}>{S.next}</button></div></>
           : options
-            ? <div class="actions">{options.map(o => <button key={o} class="opt" onClick={() => answer(o)}><Pt>{o}</Pt></button>)}</div>
+            ? <div class="actions">{options.map(o => <button key={o} class="opt" onClick={() => answer(o)}><Foreign>{o}</Foreign></button>)}</div>
             : <AnswerInput onSubmit={answer} />}
       </div>
       <div ref={end} />

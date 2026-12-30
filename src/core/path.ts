@@ -1,6 +1,5 @@
-import { CATALOG, type Catalog } from '../content/index.ts'
+import { CATALOG, COURSE, type Catalog } from '../content/index.ts'
 import { itemsOf, type Block } from '../content/types.ts'
-import { TENSES, type Tense } from './conjugate.ts'
 import type { Progress, Step } from './progress.ts'
 import { introduce, introduceGaps, keysOf } from './schedule.ts'
 
@@ -34,7 +33,7 @@ export function finishConversation(
 }
 
 /** Tenses explained in the blocks the learner has finished or can open. */
-export function visibleTenses(p: Progress, blocks: Block[]): Tense[] {
+export function visibleTenses(p: Progress, blocks: Block[]): string[] {
   const seen = new Set(blocks.filter(b => blockStatus(p, b.id) !== 'locked').map(b => b.grammar.tense))
-  return TENSES.filter(t => seen.has(t))
+  return COURSE.tenses.filter(t => seen.has(t))
 }

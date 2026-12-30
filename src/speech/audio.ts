@@ -1,13 +1,18 @@
-import { itemsOf, type Block, type Call } from '../content/types.ts'
+import { COURSE } from '#course'
+import { AUDIO_CACHES } from './cache.ts'
+import { itemsOf, type Block, type Call, type Gap } from '../content/types.ts'
 
-/** Every Portuguese text the game can say, once each. */
+/** The whole sentence of a gap exercise, without the hint in brackets that some have. */
+export const spokenGap = (g: Gap) => g.text.replace('___', g.answer).replace(/\s*\([^)]*\)/g, '')
+
+/** Every text in the language taught that the app can say, once each. */
 export const spokenTexts = (blocks: Block[]): string[] => [...new Set(blocks.flatMap(b => [
-  ...itemsOf(b).flatMap(i => [i.pt, i.example.pt]),
-  ...b.grammar.gaps.map(g => g.text.replace('___', g.answer)),
-  ...b.conversation.map(l => (l.who === 'them' ? l.pt : l.answer)),
+  ...itemsOf(b).flatMap(i => [i.text, i.example.text]),
+  ...b.grammar.gaps.map(spokenGap),
+  ...b.conversation.map(l => (l.who === 'them' ? l.text : l.answer)),
 ]))]
 
-export const callTexts = (calls: Call[]): string[] => [...new Set(calls.flatMap(c => c.turns.flatMap(t => [t.pt, ...(t.reply ? [t.reply.answer] : [])])))]
+export const callTexts = (calls: Call[]): string[] => [...new Set(calls.flatMap(c => c.turns.flatMap(t => [t.text, ...(t.reply ? [t.reply.answer] : [])])))]
 
 /** File name made from the text itself (cyrb53), so that changed text can never play an old recording. */
 export function audioName(text: string): string {
@@ -22,7 +27,7 @@ export function audioName(text: string): string {
   return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36).padStart(11, '0')
 }
 
-export const audioUrl = (text: string) => `${import.meta.env.BASE_URL}audio/${audioName(text)}.mp3`
+export const audioUrl = (text: string) => `${import.meta.env.BASE_URL}audio/${audioName(text)}.webm`
 
 let playing: HTMLAudioElement | null = null
 export function stopRecording() {
@@ -44,7 +49,9 @@ export function keepAudio(texts: string[]) {
   if (!queue.length) return
   queue.forEach(url => kept.add(url))
   void (async () => {
-    const cache = await caches.open('audio')
+    const { current, old: outdated } = AUDIO_CACHES[COURSE.id]
+    for (const old of outdated) await caches.delete(old)
+    const cache = await caches.open(current)
     const worker = async () => {
       for (let url = queue.pop(); url; url = queue.pop()) {
         try {

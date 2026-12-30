@@ -1,3 +1,4 @@
+import { spokenGap } from '../../speech/audio.ts'
 import { useEffect, useState } from 'preact/hooks'
 import { GAPS, ITEMS, KNOWN_FORMS } from '../../content/index.ts'
 import { checkAnswer, type Check } from '../../core/answer.ts'
@@ -9,7 +10,7 @@ import { AnswerInput } from './AnswerInput.tsx'
 import { Feedback } from './Feedback.tsx'
 import { ItemCard } from './ItemCard.tsx'
 import { RatingBar } from './RatingBar.tsx'
-import { Example, Pt, Rich, Speak } from './Text.tsx'
+import { Example, Foreign, Latin, Rich, Speak } from './Text.tsx'
 
 export type Result = { ok: boolean; rating?: Rate; known?: boolean }
 type Props<T extends Exercise = Exercise> = {
@@ -30,7 +31,7 @@ function Finish({ ok, preview, onResult }: { ok: boolean } & Pick<Props, 'previe
 
 function Meet({ exercise, onResult }: Props<Extract<Exercise, { type: 'meet' }>>) {
   const item = ITEMS.get(exercise.itemId)!
-  useEffect(() => speak(item.pt), [])
+  useEffect(() => speak(item.text), [])
   return (
     <>
       <p class="soft">{S.meet[item.kind]}</p>
@@ -49,11 +50,12 @@ function Choose({ exercise, onResult }: Props<Extract<Exercise, { type: 'choose'
   return (
     <>
       <p class="soft">{S.ask.choose}</p>
-      <p class="big"><Pt>{item.pt}</Pt></p>
-      <Speak text={item.pt} />
+      <p class="big"><Foreign>{item.text}</Foreign></p>
+      <Latin text={item.text} />
+      <Speak text={item.text} />
       {picked === undefined
         ? <div class="actions">{exercise.options.map(o => <button key={o} class="opt" onClick={() => setPicked(o)}>{o}</button>)}</div>
-        : <><Feedback verdict={picked === item.uk ? 'correct' : 'wrong'} answer={item.pt} meaning={item.uk} /><Next onClick={() => onResult({ ok: picked === item.uk })} /></>}
+        : <><Feedback verdict={picked === item.meaning ? 'correct' : 'wrong'} answer={item.text} meaning={item.meaning} /><Next onClick={() => onResult({ ok: picked === item.meaning })} /></>}
     </>
   )
 }
@@ -62,24 +64,24 @@ function Typed({ exercise, preview, onResult }: Props) {
   const gap = exercise.type === 'gap' ? GAPS.get(exercise.gapId)! : null
   const item = exercise.type === 'gap' ? null : ITEMS.get(exercise.itemId)!
   const [check, setCheck] = useState<Check>()
-  const spoken = gap ? gap.text.replace('___', gap.answer) : item!.pt
+  const spoken = gap ? spokenGap(gap) : item!.text
   useEffect(() => { if (exercise.type === 'listen') speak(spoken) }, [])
   const submit = (text: string) => {
     // A dictation accepts only what was said, not its synonyms.
     const alts = exercise.type === 'listen' ? [] : ((gap ?? item)!.alts ?? [])
-    setCheck(checkAnswer(text, gap ? gap.answer : item!.pt, alts, KNOWN_FORMS))
+    setCheck(checkAnswer(text, gap ? gap.answer : item!.text, alts, KNOWN_FORMS))
     speak(spoken)
   }
   const [before, after] = gap ? gap.text.split('___') : []
   return (
     <>
       <p class="soft">{S.ask[exercise.type as 'type' | 'listen' | 'gap']}</p>
-      {gap && <p class="sentence"><Pt>{before}<span class="blank">{check ? gap.answer : gap.hint ? `(${gap.hint})` : '…'}</span>{after}</Pt></p>}
-      {gap && <p>{gap.uk}</p>}
-      {exercise.type === 'type' && <p class="prompt">{item!.uk}</p>}
+      {gap && <p class="sentence"><Foreign>{before}<span class="blank">{check ? gap.answer : gap.hint ? `(${gap.hint})` : '…'}</span>{after}</Foreign></p>}
+      {gap && <p>{gap.meaning}</p>}
+      {exercise.type === 'type' && <p class="prompt">{item!.meaning}</p>}
       {exercise.type === 'listen' && !check && <Speak text={spoken} />}
       {check
-        ? <><Feedback verdict={check.verdict} answer={check.expected} meaning={exercise.type === 'listen' ? item!.uk : undefined} /><Finish ok={check.verdict !== 'wrong'} preview={preview} onResult={onResult} /></>
+        ? <><Feedback verdict={check.verdict} answer={check.expected} meaning={exercise.type === 'listen' ? item!.meaning : undefined} /><Finish ok={check.verdict !== 'wrong'} preview={preview} onResult={onResult} /></>
         : <AnswerInput onSubmit={submit} />}
     </>
   )
@@ -90,17 +92,17 @@ function Recall({ exercise, preview, onResult }: Props<Extract<Exercise, { type:
   const item = ITEMS.get(exercise.itemId)!
   const [shown, setShown] = useState(false)
   const saying = exercise.type === 'say'
-  const reveal = () => { setShown(true); speak(item.pt) }
+  const reveal = () => { setShown(true); speak(item.text) }
   return (
     <>
       <p class="soft">{S.ask[exercise.type]}</p>
-      <p class={saying ? 'prompt' : 'big'}>{saying ? item.uk : <Pt>{item.pt}</Pt>}</p>
+      <p class={saying ? 'prompt' : 'big'}>{saying ? item.meaning : <Foreign>{item.text}</Foreign>}</p>
       {!shown && <div class="actions"><button class="btn" data-reveal ref={el => el?.focus()} onClick={reveal}>{S.reveal}</button></div>}
       {shown && (
         <>
           <div class="card">
-            <p class={saying ? 'big' : 'prompt'}>{saying ? <Pt>{item.pt}</Pt> : item.uk}</p>
-            <Speak text={item.pt} />
+            <p class={saying ? 'big' : 'prompt'}>{saying ? <Foreign>{item.text}</Foreign> : item.meaning}</p>
+            <Speak text={item.text} />
             <Example {...item.example} />
             {item.note && <p class="aside"><Rich text={item.note} /></p>}
           </div>

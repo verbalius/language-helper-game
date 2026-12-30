@@ -1,46 +1,35 @@
-import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
-import { CALLS } from '../src/content/calls.ts'
-import { BLOCKS } from '../src/content/index.ts'
+import { BLOCKS, CALLS, COURSE, VERBS } from '../src/content/index.ts'
+import type { Course, VerbInfo } from '../src/content/course.ts'
 import { itemsOf, type Block, type Call } from '../src/content/types.ts'
-import { VERBS } from '../src/content/verbs.ts'
-import { conjugate, type Verb } from '../src/core/conjugate.ts'
+import { portugueseProblems, ukrainianProblems } from './language-checks.ts'
 
-const BRAZILIAN = new Set(['ônibus', 'trem', 'celular', 'banheiro', 'geladeira', 'xícara', 'sorvete'])
-const NOT_GERUNDS = new Set(['lindo', 'quando'])
 /** Optional private list (hashes of words to keep out of the texts), one per line. */
 const AVOID_FILE = '.superpowers/avoid.txt'
 
-type Options = { complete: boolean; avoid?: string[]; calls?: Call[] }
+type Options = { complete: boolean; avoid?: string[]; calls?: Call[]; course?: Course['id'] }
 
-const words = (s: string) => s.normalize('NFC').match(/\p{L}+/gu) ?? []
-const sha = (s: string) => createHash('sha256').update(s).digest('hex')
-
-export function checkContent(blocks: Block[], verbs: Verb[], { complete, avoid = [], calls = [] }: Options): string[] {
+export function checkContent(blocks: Block[], verbs: Pick<VerbInfo, 'inf'>[], { complete, avoid = [], calls = [], course = 'pt' }: Options): string[] {
   const problems: string[] = []
   const ids = new Set<string>()
   const wordOwner = new Map<string, string>()
   const verbNames = new Set(verbs.map(v => v.inf))
-  const estar = verbs.find(v => v.inf === 'estar')
-  const estarForms = new Set(['estar'])
-  if (estar) for (const t of ['present', 'preterite', 'imperfect', 'future', 'conditional', 'presentSubjunctive'] as const)
-    for (const { form } of conjugate(estar, t)) estarForms.add(form)
 
   const claimId = (id: string) => {
     if (ids.has(id)) problems.push(`${id}: duplicate id`)
     ids.add(id)
   }
   const checkLanguage = (where: string, texts: string[]) => {
-    for (const text of texts) {
-      const list = words(text)
-      const lower = list.map(w => w.toLowerCase())
-      const bad = lower.find(w => BRAZILIAN.has(w))
-      if (bad) problems.push(`${where}: Brazilian word "${bad}"`)
-      if (lower.join(' ').includes('café da manhã')) problems.push(`${where}: Brazilian phrase "café da manhã"`)
-      const gerund = lower.find((w, i) => i > 0 && /[aei]ndo$/.test(w) && !NOT_GERUNDS.has(w) && estarForms.has(lower[i - 1]!))
-      if (gerund) problems.push(`${where}: "estar" + "${gerund}" should be "estar a" + infinitive`)
-      if (list.some(w => /^\p{Lu}/u.test(w) && avoid.includes(sha(w)))) problems.push(`${where}: contains a word to avoid`)
-    }
+    for (const text of texts)
+      for (const problem of course === 'uk' ? ukrainianProblems(text) : portugueseProblems(text, avoid)) problems.push(`${where}: ${problem}`)
+  }
+  /** Explanations, where *asterisks* mark the language taught. */
+  const checkExplanation = (where: string, texts: string[]) => {
+    if (course === 'pt') return checkLanguage(where, texts)
+    texts.forEach(text => text.split('*').forEach((part, i) => {
+      if (i % 2) checkLanguage(where, [part])
+      else for (const problem of portugueseProblems(part, avoid)) problems.push(`${where}: ${problem}`)
+    }))
   }
 
   for (const b of blocks) {
@@ -56,27 +45,29 @@ export function checkContent(blocks: Block[], verbs: Verb[], { complete, avoid =
 
     for (const i of itemsOf(b)) {
       claimId(i.id)
-      if (!i.pt.trim() || !i.uk.trim() || !i.example.pt.trim() || !i.example.uk.trim()) problems.push(`${i.id}: empty field`)
+      if (!i.text.trim() || !i.meaning.trim() || !i.example.text.trim() || !i.example.meaning.trim()) problems.push(`${i.id}: empty field`)
       if (i.kind === 'word') {
-        const key = i.pt.toLowerCase()
+        const key = i.text.toLowerCase()
         const owner = wordOwner.get(key)
-        if (owner) problems.push(`${i.id}: "${i.pt}" is already taught in ${owner}`)
+        if (owner) problems.push(`${i.id}: "${i.text}" is already taught in ${owner}`)
         else wordOwner.set(key, i.id)
         if (!i.pos) problems.push(`${i.id}: missing pos`)
-        if (i.pos === 'noun' && !/^(o|a|os|as) /.test(i.pt)) problems.push(`${i.id}: noun without its article`)
-        if (i.pos === 'verb' && !verbNames.has(i.pt.split(' ')[0]!.replace(/-se$/, ''))) problems.push(`${i.id}: verb missing from VERBS`)
+        if (course === 'pt' && i.pos === 'noun' && !/^(o|a|os|as) /.test(i.text)) problems.push(`${i.id}: noun without its article`)
+        if (i.pos === 'verb' && !verbNames.has(i.text.split(' ')[0]!.replace(/-se$/, ''))) problems.push(`${i.id}: verb missing from VERBS`)
       }
       if (i.kind === 'slang' && !i.label) problems.push(`${i.id}: slang without a label`)
       if (i.local && !i.local.standard) problems.push(`${i.id}: local item without the standard word`)
-      checkLanguage(i.id, [i.pt, i.example.pt, i.note ?? '', ...(i.alts ?? [])])
+      checkLanguage(i.id, [i.text, i.example.text, ...(i.alts ?? [])])
+      checkExplanation(i.id, [i.note ?? '', ...(course === 'uk' ? [i.meaning, i.example.meaning] : [])])
     }
     for (const g of b.grammar.gaps) {
       claimId(g.id)
       if (g.text.split('___').length !== 2) problems.push(`${g.id}: needs exactly one ___`)
-      if (!g.answer.trim() || !g.uk.trim()) problems.push(`${g.id}: empty field`)
+      if (course === 'uk') checkExplanation(g.id, [g.meaning])
+      if (!g.answer.trim() || !g.meaning.trim()) problems.push(`${g.id}: empty field`)
       checkLanguage(g.id, [g.text.replace('___', g.answer)])
     }
-    checkLanguage(`${name} grammar`, b.grammar.body)
+    checkExplanation(`${name} grammar`, b.grammar.body)
 
     const turns = b.conversation.filter(l => l.who === 'you').length
     const lines = b.conversation.length
@@ -85,7 +76,7 @@ export function checkContent(blocks: Block[], verbs: Verb[], { complete, avoid =
     b.conversation.forEach((l, n) => {
       const where = `${name} line ${n + 1}`
       if (l.who === 'you' && l.options && !l.options.includes(l.answer)) problems.push(`${where}: options don't include the answer`)
-      checkLanguage(where, l.who === 'them' ? [l.pt] : [l.answer, ...(l.alts ?? [])])
+      checkLanguage(where, l.who === 'them' ? [l.text] : [l.answer, ...(l.alts ?? [])])
     })
   }
 
@@ -98,7 +89,7 @@ export function checkContent(blocks: Block[], verbs: Verb[], { complete, avoid =
       if (last === Boolean(t.reply)) problems.push(`${where}: every line but the last needs a reply`)
       const replies = t.reply ? [t.reply.answer, ...t.reply.wrong] : []
       if (new Set(replies).size !== replies.length) problems.push(`${where}: two replies are the same`)
-      checkLanguage(where, [t.pt, ...replies])
+      checkLanguage(where, [t.text, ...replies])
     })
   }
 
@@ -117,7 +108,7 @@ export function checkContent(blocks: Block[], verbs: Verb[], { complete, avoid =
 
 if (import.meta.main) {
   const avoid = existsSync(AVOID_FILE) ? readFileSync(AVOID_FILE, 'utf8').split('\n').filter(Boolean) : []
-  const problems = checkContent(BLOCKS, VERBS, { avoid, complete: process.argv.includes('--complete'), calls: CALLS })
+  const problems = checkContent(BLOCKS, VERBS, { avoid, complete: process.argv.includes('--complete'), calls: CALLS, course: COURSE.id })
   problems.forEach(p => console.error(p))
   console.log(problems.length ? `${problems.length} problem(s)` : `content ok: ${BLOCKS.length} block(s)`)
   process.exitCode = problems.length ? 1 : 0

@@ -24,7 +24,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run check:content -- --complete
+      - run: npm run check:content:pt
+      - run: npm run check:content:uk
+      - run: npm run check:audio:pt
+      - run: npm run check:audio:uk
       - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3

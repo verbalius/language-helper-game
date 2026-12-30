@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { VERBS } from '../src/content/verbs.ts'
+import { VERBS } from '../src/content/index.ts'
 import { finishConversation, visibleTenses } from '../src/core/path.ts'
 import { emptyProgress } from '../src/core/progress.ts'
 import { makeCatalog } from '../src/content/index.ts'

@@ -1,6 +1,6 @@
 import type { Verdict } from '../../core/answer.ts'
 import { S } from '../strings.ts'
-import { Pt } from './Text.tsx'
+import { Foreign, Latin } from './Text.tsx'
 
 const LOOK: Record<Verdict, [icon: string, tone: string]> = {
   correct: ['✓', 'good'], accent: ['≈', 'fix'], article: ['≈', 'fix'], wrong: ['✕', 'bad'],
@@ -13,7 +13,8 @@ export function Feedback({ verdict, answer, meaning }: { verdict: Verdict; answe
       <span aria-hidden="true">{icon}</span>
       <div>
         <b>{S.verdict[verdict]}</b>
-        <div><Pt class="answer">{answer}</Pt></div>
+        <div><Foreign class="answer">{answer}</Foreign></div>
+        <Latin text={answer} />
         {meaning && <div>{meaning}</div>}
       </div>
     </div>

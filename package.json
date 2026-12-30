@@ -3,15 +3,28 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "imports": {
+    "#course": {
+      "uk": "./src/courses/uk/index.ts",
+      "default": "./src/courses/pt/index.ts"
+    }
+  },
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "dev:pt": "npm run dev",
+    "dev:uk": "COURSE=uk vite --port 5189",
+    "build": "tsc --noEmit && vite build && COURSE=uk vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "check:content": "node scripts/check-content.ts",
+    "check:content:pt": "node scripts/check-content.ts --complete",
+    "check:content:uk": "node --conditions=uk scripts/check-content.ts --complete",
     "export:csv": "node scripts/export-csv.ts",
-    "make:audio": "node scripts/audio-list.ts | .tts/venv/bin/python scripts/make-audio.py",
+    "recorder": "vite --config recorder/vite.config.ts --open",
+    "check:audio:pt": "node scripts/check-audio.ts",
+    "check:audio:uk": "node --conditions=uk scripts/check-audio.ts",
+    "make:audio:pt": "node scripts/use-takes.ts && node scripts/audio-list.ts | .tts/voca/venv/bin/python scripts/make-audio-pt.py && node scripts/audio-list.ts | .tts/venv/bin/python scripts/make-audio-piper.py",
+    "make:audio:uk": "node --conditions=uk scripts/audio-list.ts | .tts/omni/bin/python scripts/make-audio-uk.py",
     "e2e": "playwright test"
   },
   "dependencies": {

@@ -9,3 +9,8 @@ playwright-report/
 .claude/abofles-memo*
 .tts/
 samples/
+recordings/
+voice-test*
+# Recordings of real voices
+voices/*
+!voices/texts.md

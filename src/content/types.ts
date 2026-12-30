@@ -1,27 +1,25 @@
-import type { Tense } from '../core/conjugate.ts'
-
 export type Kind = 'word' | 'phrase' | 'saying' | 'slang'
 export type Item = {
   /** Never change an id once released: learners' progress hangs on it. */
   id: string
   kind: Kind
-  pt: string
-  uk: string
+  text: string
+  meaning: string
   pos?: 'noun' | 'verb' | 'adj' | 'adv' | 'other'
   alts?: string[]
-  example: { pt: string; uk: string }
+  example: { text: string; meaning: string }
   note?: string
   local?: { standard: string }
   label?: 'friendly' | 'rude' | 'vulgar'
   reviewed?: boolean
 }
 /** `text` contains exactly one `___`. */
-export type Gap = { id: string; text: string; answer: string; alts?: string[]; uk: string; hint?: string }
-/** In `body`, *asterisks* mark Portuguese. `verbs` are shown as conjugation tables in `tense`. */
-export type Grammar = { title: string; body: string[]; tense?: Tense; verbs?: string[]; gaps: Gap[] }
+export type Gap = { id: string; text: string; answer: string; alts?: string[]; meaning: string; hint?: string }
+/** In `body`, *asterisks* mark the language taught. `verbs` are shown as conjugation tables in `tense`. */
+export type Grammar = { title: string; body: string[]; tense?: string; verbs?: string[]; tables?: { title: string; rows: [string, string][] }[]; gaps: Gap[] }
 export type Line =
-  | { who: 'them'; pt: string; uk: string }
-  | { who: 'you'; uk: string; answer: string; alts?: string[]; options?: string[] }
+  | { who: 'them'; text: string; meaning: string }
+  | { who: 'you'; task: string; answer: string; alts?: string[]; options?: string[] }
 export type Block = {
   id: number
   level: 1 | 2 | 3 | 4 | 5
@@ -34,7 +32,7 @@ export type Block = {
   conversation: Line[]
 }
 /** Without a `reply`, the line ends the call. */
-export type CallTurn = { pt: string; uk: string; reply?: { answer: string; uk: string; wrong: [string, string] } }
+export type CallTurn = { text: string; meaning: string; reply?: { answer: string; meaning: string; wrong: [string, string] } }
 export type Call = {
   /** Never change an id once released: learners' results hang on it. */
   id: string

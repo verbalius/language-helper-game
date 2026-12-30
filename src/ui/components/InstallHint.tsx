@@ -1,7 +1,8 @@
 import { useState } from 'preact/hooks'
+import { COURSE } from '../../content/index.ts'
 import { S } from '../strings.ts'
 
-const KEY = 'install-hint-hidden'
+const KEY = `${COURSE.database}-install-hint-hidden` // Both apps share one site, and so one storage.
 const wasHidden = () => { try { return localStorage.getItem(KEY) !== null } catch { return false } }
 
 export function InstallHint() {

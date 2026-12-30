@@ -24,9 +24,11 @@ export type Progress = {
   blocks: Record<number, { stepsDone: Step[]; completedAt?: string }>
   today: { day: string; newCount: number }
   streak: { count: number; lastDay: string | null }
-  settings: { newPerDay: number; hideVulgar: boolean; sound?: Sound; phoneLine?: PhoneLine }
+  settings: { newPerDay: number; hideVulgar: boolean; sound?: Sound; phoneLine?: PhoneLine; latinHidden?: boolean; ownKeyboard?: boolean }
   /** Best number of understood lines in each phone call. */
   calls?: Record<string, number>
+  /** Alphabet lessons finished. */
+  alphabet?: number
   lastBackupAt?: string
 }
 

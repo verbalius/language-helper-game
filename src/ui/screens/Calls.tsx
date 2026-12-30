@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'preact/hooks'
-import { CALLS } from '../../content/calls.ts'
+import { CALLS } from '../../content/index.ts'
 import type { Call } from '../../content/types.ts'
 import { LINES, type PhoneLine } from '../../core/phone.ts'
 import { shuffle } from '../../core/shuffle.ts'
@@ -7,7 +7,7 @@ import { callTexts, keepAudio, playRecording } from '../../speech/audio.ts'
 import { hangUp, speakOnPhone } from '../../speech/call.ts'
 import { Feedback } from '../components/Feedback.tsx'
 import { Page } from '../components/Page.tsx'
-import { Pt } from '../components/Text.tsx'
+import { Foreign } from '../components/Text.tsx'
 import { useProgress } from '../state.ts'
 import { S } from '../strings.ts'
 
@@ -60,7 +60,7 @@ export function PhoneCall({ call }: { call: Call }) {
   const turn = call.turns[at]
   const reply = turn?.reply
   const options = useMemo(() => reply && shuffle([reply.answer, ...reply.wrong], Math.random), [at])
-  const listen = async (n = at) => setSilent(!(await speakOnPhone(call.turns[n]!.pt, line)))
+  const listen = async (n = at) => setSilent(!(await speakOnPhone(call.turns[n]!.text, line)))
   const goTo = (n: number) => {
     setAt(n)
     setChosen(undefined)
@@ -94,8 +94,8 @@ export function PhoneCall({ call }: { call: Call }) {
         <p class="soft">{S.callClean}</p>
         <div class="talk">
           {call.turns.flatMap((t, i) => [
-            <Said key={`${i}-them`} pt={t.pt} uk={t.uk} />,
-            t.reply && <Said key={`${i}-me`} pt={t.reply.answer} uk={t.reply.uk} mine />,
+            <Said key={`${i}-them`} text={t.text} meaning={t.meaning} />,
+            t.reply && <Said key={`${i}-me`} text={t.reply.answer} meaning={t.reply.meaning} mine />,
           ])}
         </div>
         <div class="actions">
@@ -110,19 +110,19 @@ export function PhoneCall({ call }: { call: Call }) {
       <div class="caller"><strong>{call.title}</strong><p class="soft">{S.callTalking}</p></div>
       <div class="exercise" key={at} data-call-turn={at}>
         {silent && <p class="note bad" role="alert">{S.callNoSound}</p>}
-        {(textShown || chosen) && <div class="talk"><Said pt={turn.pt} uk={chosen && turn.uk} /></div>}
+        {(textShown || chosen) && <div class="talk"><Said text={turn.text} meaning={chosen && turn.meaning} /></div>}
         {chosen
           ? (
             <>
-              <Feedback verdict={chosen === reply.answer ? 'correct' : 'wrong'} answer={reply.answer} meaning={reply.uk} />
+              <Feedback verdict={chosen === reply.answer ? 'correct' : 'wrong'} answer={reply.answer} meaning={reply.meaning} />
               <div class="actions"><button class="btn" data-next ref={el => el?.focus()} onClick={finishOrNext}>{S.next}</button></div>
             </>
           )
           : (
             <>
-              <button class="btn second" onClick={() => void listen()}>{S.callRepeatHelp}: <Pt>{S.callRepeat}</Pt></button>
+              <button class="btn second" onClick={() => void listen()}>{S.callRepeatHelp}: <Foreign>{S.callRepeat}</Foreign></button>
               {!textShown && <button class="link" onClick={() => setTextShown(true)}>{S.callShowText}</button>}
-              <div class="actions">{options!.map(o => <button key={o} class="opt" onClick={() => answer(o)}><Pt>{o}</Pt></button>)}</div>
+              <div class="actions">{options!.map(o => <button key={o} class="opt" onClick={() => answer(o)}><Foreign>{o}</Foreign></button>)}</div>
             </>
           )}
       </div>
@@ -130,9 +130,9 @@ export function PhoneCall({ call }: { call: Call }) {
   )
 }
 
-const Said = ({ pt, uk, mine }: { pt: string; uk?: string; mine?: boolean }) => (
-  <button type="button" class={`say ${mine ? 'me' : ''}`} onClick={() => { hangUp(); playRecording(pt) }}>
-    <Pt>{pt}</Pt>
-    {uk && <small>{uk}</small>}
+const Said = ({ text, meaning, mine }: { text: string; meaning?: string; mine?: boolean }) => (
+  <button type="button" class={`say ${mine ? 'me' : ''}`} onClick={() => { hangUp(); playRecording(text) }}>
+    <Foreign>{text}</Foreign>
+    {meaning && <small>{meaning}</small>}
   </button>
 )

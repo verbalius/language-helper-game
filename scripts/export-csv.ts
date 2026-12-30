@@ -1,5 +1,5 @@
 import { writeFileSync } from 'node:fs'
-import { CALLS } from '../src/content/calls.ts'
+import { CALLS } from '../src/content/index.ts'
 import { BLOCKS } from '../src/content/index.ts'
 import { itemsOf, type Block, type Call } from '../src/content/types.ts'
 
@@ -13,16 +13,16 @@ export function toCsv(blocks: Block[], calls: Call[] = []): string {
   const rows: unknown[][] = [COLUMNS]
   for (const b of blocks) {
     for (const i of itemsOf(b))
-      rows.push([i.id, b.id, i.kind, i.pt, i.uk, i.example.pt, i.example.uk, i.label, i.local?.standard, i.reviewed, ''])
-    for (const g of b.grammar.gaps) rows.push([g.id, b.id, 'gap', g.text.replace('___', `[${g.answer}]`), g.uk, '', '', '', '', '', ''])
+      rows.push([i.id, b.id, i.kind, i.text, i.meaning, i.example.text, i.example.meaning, i.label, i.local?.standard, i.reviewed, ''])
+    for (const g of b.grammar.gaps) rows.push([g.id, b.id, 'gap', g.text.replace('___', `[${g.answer}]`), g.meaning, '', '', '', '', '', ''])
     b.conversation.forEach((l, n) =>
-      rows.push([`b${b.id}-line-${n + 1}`, b.id, `conversation (${l.who})`, l.who === 'them' ? l.pt : l.answer, l.uk, '', '', '', '', '', '']))
+      rows.push([`b${b.id}-line-${n + 1}`, b.id, `conversation (${l.who})`, l.who === 'them' ? l.text : l.answer, (l.who === 'them' ? l.meaning : l.task), '', '', '', '', '', '']))
   }
   for (const c of calls) c.turns.forEach((t, n) => {
-    const line = (who: string, pt: string, uk: string) => rows.push([`${c.id}-${n + 1}`, '', `call (${who})`, pt, uk, '', '', '', '', '', ''])
-    line('them', t.pt, t.uk)
+    const line = (who: string, text: string, meaning: string) => rows.push([`${c.id}-${n + 1}`, '', `call (${who})`, text, meaning, '', '', '', '', '', ''])
+    line('them', t.text, t.meaning)
     if (t.reply) {
-      line('you', t.reply.answer, t.reply.uk)
+      line('you', t.reply.answer, t.reply.meaning)
       t.reply.wrong.forEach(w => line('wrong reply', w, ''))
     }
   })

@@ -1,6 +1,6 @@
 import { useEffect } from 'preact/hooks'
 import type { Rate } from '../../core/schedule.ts'
-import { days, S } from '../strings.ts'
+import { S } from '../strings.ts'
 
 const ALL: Rate[] = ['again', 'hard', 'good', 'easy']
 
@@ -25,7 +25,7 @@ export function RatingBar({ wrong, preview, onRate }: { wrong: boolean; preview:
       <p class="soft">{S.howEasy}</p>
       <div class="rate">
         {offered.map(r => (
-          <button key={r} data-rate={r} ref={r === 'good' ? el => el?.focus() : undefined} onClick={() => onRate(r)}>{S.rate[r]}<small>{days(preview[r])}</small></button>
+          <button key={r} data-rate={r} ref={r === 'good' ? el => el?.focus() : undefined} onClick={() => onRate(r)}>{S.rate[r]}<small>{S.days(preview[r])}</small></button>
         ))}
       </div>
     </div>

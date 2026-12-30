@@ -11,16 +11,16 @@ export type Exercise =
   | { type: 'gap'; gapId: string }
 export type Ctx = { hideVulgar: boolean; random: () => number }
 
-/** Longer texts are said aloud; typing them on a phone tests patience, not Portuguese. */
+/** Longer texts are said aloud; typing them on a phone tests patience, not the language. */
 const MAX_TYPED = 30
-const typeable = (i: Item) => i.pt.length <= MAX_TYPED
+const typeable = (i: Item) => i.text.length <= MAX_TYPED
 
 
 function choices(block: Block, word: Item, random: () => number): string[] {
-  const others = shuffle(block.words.filter(w => w.uk !== word.uk), random)
+  const others = shuffle(block.words.filter(w => w.meaning !== word.meaning), random)
   const samePos = others.filter(w => w.pos === word.pos)
-  const wrong = [...new Set([...samePos, ...others].map(w => w.uk))].slice(0, 3)
-  return shuffle([word.uk, ...wrong], random)
+  const wrong = [...new Set([...samePos, ...others].map(w => w.meaning))].slice(0, 3)
+  return shuffle([word.meaning, ...wrong], random)
 }
 
 export function wordSession(block: Block, group: 0 | 1 | 2 | 3, ctx: Ctx): Exercise[] {

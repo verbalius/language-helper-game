@@ -1,0 +1,69 @@
+import type { Strings } from '../courses/pt/strings.ts'
+import type { Block, Call } from './types.ts'
+
+export type VerbRow = { person: string; form: string; irregular: boolean }
+export type VerbInfo = {
+  inf: string
+  meaning: string
+  irregular: boolean
+  /** Every form, to find a verb by any of them. */
+  forms: ReadonlySet<string>
+  table: (tense: string) => VerbRow[]
+}
+/** `letter` shows the capital and the small one. */
+export type Letter = { letter: string; sound: string; word: string; meaning: string }
+export type LetterLesson = { title: string; intro: string; letters: Letter[] }
+/** For a language with an alphabet of its own. */
+export type Script = {
+  /** Spells a text in Latin letters. */
+  latin: (text: string) => string
+  /** To be learned before the first block. */
+  lessons: LetterLesson[]
+  strings: {
+    alphabet: string
+    lesson: (n: number, of: number) => string
+    askSound: string
+    askReading: string
+    lessonDone: string
+    lessonDoneText: (n: number, of: number) => string
+    nextLesson: string
+    firstBlock: string
+    start: string
+    latin: string
+    latinHelp: string
+    ownKeyboard: string
+    appKeyboard: string
+    space: string
+    erase: string
+  }
+}
+/** How strictly an answer is compared. */
+export type AnswerRules = {
+  /** Words that may be forgotten at the start of an answer. */
+  article?: RegExp
+  /** Removes what a learner need not type, such as stress marks. */
+  plain?: (s: string) => string
+}
+/** Everything that differs between the two apps. The engine knows no language. */
+export type Course = {
+  id: 'pt' | 'uk'
+  /** Of the language taught. */
+  lang: string
+  blocks: Block[]
+  calls: Call[]
+  verbs: VerbInfo[]
+  /** In the order they are shown. */
+  tenses: readonly string[]
+  /** Real words the content doesn't contain, but which are not typos either. */
+  moreForms: string[]
+  strings: Strings
+  /** Rows of keys under the answer field. */
+  keyboard: string[][]
+  answers: AnswerRules
+  script?: Script
+  /** Said when the sound is tried out in the settings. */
+  sample: string
+  /** Never change once released: learners' progress is stored under it. */
+  database: string
+  backupName: string
+}
