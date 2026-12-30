@@ -1,6 +1,6 @@
 import { CALLS } from '../src/content/index.ts'
 import { BLOCKS } from '../src/content/index.ts'
-import { itemsOf, type Kind } from '../src/content/types.ts'
+import { itemsOf, scriptsOf, type Kind } from '../src/content/types.ts'
 import { audioName, spokenGap } from '../src/speech/audio.ts'
 
 /** What to record, the most natural speech first. */
@@ -30,7 +30,7 @@ export const TEXTS: Text[] = (() => {
     for (const g of b.grammar.gaps) all.push({ text: spokenGap(g), meaning: g.meaning, group: 'grammar', from })
     for (const l of b.conversation) all.push({ text: l.who === 'them' ? l.text : l.answer, meaning: (l.who === 'them' ? l.meaning : l.task), group: 'conversation', from })
   }
-  for (const c of CALLS) for (const t of c.turns) {
+  for (const c of CALLS) for (const { turns } of scriptsOf(c)) for (const t of turns) {
     all.push({ text: t.text, meaning: t.meaning, group: 'call', from: c.title })
     if (t.reply) all.push({ text: t.reply.answer, meaning: t.reply.meaning, group: 'call', from: c.title })
   }

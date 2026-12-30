@@ -75,7 +75,7 @@ export const b24: Block = {
     pick('Попросіть дати договорити й не перебивати.', 'Deixa-me acabar! Não me interrompas.', 'Deixa-me acabar! Não me interrompe.', 'Deixo-te acabar! Não te interrompas.'),
     them('Está bem, fala. Qual é o teu ponto de vista?', 'Гаразд, говори. Яка твоя точка зору?'),
     pick('Скажіть: хоч ви й запізнилися, ви попередили.', 'Embora estivesse atrasado, avisei-te.', 'Embora estou atrasado, avisei-te.', 'Apesar estava atrasado, avisei-te.'),
-    them('É verdade, avisaste. No entanto, fiquei uma hora à chuva!', 'Правда, попередив. Однак я годину простояв під дощем!'),
+    them('É verdade, avisaste. No entanto, fiquei uma hora à chuva!', 'Правда, попередив. Однак я годину простояла під дощем!'),
     write('Визнайте: ти цілковито маєш рацію. Вибач!', 'Tens toda a razão, desculpa', 'Desculpa, tens toda a razão', 'Tens toda a razão. Desculpa-me', 'Tens razão, desculpa', 'Desculpa, tens razão', 'Desculpa-me, tens toda a razão'),
     them('Pronto, esquece. Em que é que ficamos?', 'Гаразд, забудь. То на чому зійдемося?'),
     pick('Запропонуйте: вечеряємо, а плачу я.', 'Vamos jantar e, além disso, pago eu!', 'Vamos jantar e, embora, pago eu!', 'Vamos jantar e, portanto, paga tu ontem!'),

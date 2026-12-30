@@ -78,7 +78,7 @@ export const b03: Block = {
     write('Diga que estão em casa.', 'Вони́ вдо́ма', 'Вдо́ма', 'Удо́ма', 'Вони́ удо́ма'),
     them('А це на́ша кварти́ра. Вона́ мале́нька.', 'E este é o nosso apartamento. É pequeno.'),
     pick('Diga que o apartamento é muito bonito.', 'Але́ кварти́ра ду́же га́рна!', 'Але́ кварти́ра ду́же га́рний!', 'Але́ кварти́ра ду́же га́рне!'),
-    them('Дя́кую! Чай чи ка́ву?', 'Obrigada! Chá ou café?'),
+    them('Дя́кую! Чай чи ка́ву?', 'Obrigado! Chá ou café?'),
     write('Peça chá, por favor.', 'Чай, будь ла́ска', 'Чай', 'Мо́жна чай', 'Чай, дя́кую'),
   ],
 }

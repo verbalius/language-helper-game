@@ -6,13 +6,14 @@ import { AUDIO_CACHES } from './src/speech/cache.ts'
 
 const APPS = {
   pt: { name: 'Португальська на щодень', short: 'Португальська', lang: 'uk', outDir: 'dist', publicDir: 'public-pt', color: '#2348a8' },
-  // Published inside the Portuguese app's folder, so it is built second.
+  // Published inside the Portuguese app's folder, so they are built after it.
   uk: { name: 'Ucraniano para o dia a dia', short: 'Ucraniano', lang: 'pt-PT', outDir: 'dist/uk', publicDir: 'public-uk', color: '#1f5f8b' },
+  en: { name: 'English for every day', short: 'English', lang: 'en-GB', outDir: 'dist/en', publicDir: 'public-en', color: '#9b2335' },
 }
-/** Which of the two apps to build: COURSE=uk or, by default, pt. */
-const id = process.env.COURSE === 'uk' ? 'uk' : 'pt'
+/** Which app to build: COURSE=uk, COURSE=en or, by default, pt. */
+const id = process.env.COURSE === 'uk' || process.env.COURSE === 'en' ? process.env.COURSE : 'pt'
 const app = APPS[id]
-const conditions = id === 'uk' ? ['uk'] : []
+const conditions = id === 'pt' ? [] : [id]
 
 export default defineConfig({
   base: './',
@@ -47,12 +48,12 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         // Alphabets the game never shows.
         globIgnores: ['**/*-{greek,greek-ext,vietnamese,math,symbols}-*'],
-        // The Portuguese app must leave the pages and sounds of the Ukrainian one alone.
-        navigateFallbackDenylist: id === 'pt' ? [/\/uk(\/|$)/] : [],
-        // This cleaning would also remove the Ukrainian app's files, whose address starts the same.
+        // The Portuguese app must leave the pages and sounds of the others alone.
+        navigateFallbackDenylist: id === 'pt' ? [/\/(uk|en)(\/|$)/] : [],
+        // This cleaning would also remove the other apps' files, whose addresses start the same.
         cleanupOutdatedCaches: false,
         runtimeCaching: [{
-          urlPattern: id === 'pt' ? /^(?!.*\/uk\/).*\/audio\/[^/]+\.webm$/ : /\/uk\/audio\/[^/]+\.webm$/,
+          urlPattern: id === 'pt' ? /^(?!.*\/(uk|en)\/).*\/audio\/[^/]+\.webm$/ : new RegExp(`/${id}/audio/[^/]+\\.webm$`),
           handler: 'CacheFirst',
           // Players ask for byte ranges, which only a completely stored file can answer.
           options: { cacheName: AUDIO_CACHES[id].current, rangeRequests: true, cacheableResponse: { statuses: [200] } },

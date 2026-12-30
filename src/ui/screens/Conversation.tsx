@@ -3,7 +3,7 @@ import { KNOWN_FORMS } from '../../content/index.ts'
 import type { Block, Line } from '../../content/types.ts'
 import { checkAnswer, type Check } from '../../core/answer.ts'
 import { finishConversation, PASS_MARK } from '../../core/path.ts'
-import { shuffle } from '../../core/shuffle.ts'
+import { reshuffle } from '../../core/shuffle.ts'
 import { speak, stopSpeaking } from '../../speech/speak.ts'
 import { AnswerInput } from '../components/AnswerInput.tsx'
 import { Feedback } from '../components/Feedback.tsx'
@@ -26,7 +26,7 @@ export function Conversation({ block }: { block: Block }) {
   const [result, setResult] = useState<'passed' | 'failed'>()
   const end = useRef<HTMLDivElement>(null)
   const line = lines[at] as Extract<Line, { who: 'you' }> | undefined
-  const options = useMemo(() => line?.options && shuffle(line.options, Math.random), [at])
+  const options = useMemo(() => line?.options && reshuffle(`talk ${block.id} ${at}`, line.options, line.answer), [at])
 
   useEffect(() => {
     const said = lines[at - 1]
@@ -61,6 +61,7 @@ export function Conversation({ block }: { block: Block }) {
         <div class="actions">
           {!passed && <button class="btn" onClick={() => { setResult(undefined); setCorrect(0); setAt(lines.findIndex(l => l.who === 'you')) }}>{S.tryAgain}</button>}
           <a class={passed ? 'btn' : 'btn second'} href="#/">{S.home}</a>
+          <a class="btn second" href={`#/block/${block.id}/ai`}>{S.ai.talk}</a>
         </div>
       </Page>
     )

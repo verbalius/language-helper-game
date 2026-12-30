@@ -15,7 +15,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'npx vite build && COURSE=uk npx vite build && npx vite preview --port 4188 --strictPort',
+      command: 'npx vite build && COURSE=uk npx vite build && COURSE=en npx vite build && npx vite preview --port 4188 --strictPort --bypass-lock',
       port: 4188,
       reuseExistingServer: false,
       env: { VITE_GOOGLE_CLIENT_ID: 'test-client' },

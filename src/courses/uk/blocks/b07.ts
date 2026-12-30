@@ -38,7 +38,7 @@ export const b07: Block = {
     phrase('shche-trokhy', 'Мо́жна ще тро́хи?', 'Posso repetir um pouco?', 'Так сма́чно! Мо́жна ще тро́хи?', 'Está tão bom! Posso repetir um pouco?'),
     phrase('budmo', 'Бу́дьмо!', 'Saúde! (brinde)', 'За дру́зів! Бу́дьмо!', 'Aos amigos! Saúde!', { note: 'À letra: «Que existamos!» Responde-se *Гей!*' }),
   ],
-  saying: saying('apetyt', 'Апети́т прихо́дить під час їди́.', 'O comer e o coçar, o mal é começar.', 'Ти не голо́дний? Апети́т прихо́дить під час їди́.', 'Não tens fome? O apetite vem ao comer.', { note: 'À letra: «O apetite vem durante a refeição».' }),
+  saying: saying('apetyt', 'Апети́т прихо́дить під час ї́жі.', 'O comer e o coçar, o mal é começar.', 'Ти не голо́дний? Апети́т прихо́дить під час ї́жі.', 'Não tens fome? O apetite vem ao comer.', { note: 'À letra: «O apetite vem durante a refeição».' }),
   slang: [
     slang('smakota', 'friendly', 'Смакота́!', 'Que delícia!', 'Це ти готува́ла? Смакота́!', 'Foste tu que cozinhaste? Que delícia!'),
     slang('khavaty', 'rude', 'ха́вати', 'morfar, comer', 'Що бу́демо ха́вати?', 'O que é que vamos morfar?', { note: 'Só entre amigos próximos.' }),

@@ -1,21 +1,22 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { COURSE } from '../../content/index.ts'
-import { useProgress } from '../state.ts'
 import { S } from '../strings.ts'
 
-export function AnswerInput({ onSubmit }: { onSubmit: (text: string) => void }) {
-  const { progress, update } = useProgress()
+const isLetter = (key: string) => /\p{L}/u.test(key)
+/** The apostrophe and the hyphen go beside the space bar, which leaves room for a wide delete key. */
+const ROWS = COURSE.keyboard.map(row => row.filter(isLetter))
+const MARKS = COURSE.keyboard.flat().filter(key => !isLetter(key))
+
+type Props = { onSubmit: (text: string) => void; /** For free writing: the button's name, and keys for punctuation. */ send?: string }
+export function AnswerInput({ onSubmit, send }: Props) {
   const [text, setText] = useState('')
   const input = useRef<HTMLInputElement>(null)
-  // Only a language with its own script brings a whole keyboard; the others just add a few letters.
-  const script = COURSE.script?.strings
-  const own = Boolean(progress.settings.ownKeyboard)
-  const rows = script && own ? [] : COURSE.keyboard
+  const widest = Math.max(...ROWS.map(row => row.length))
   useLayoutEffect(() => {
     // Set as an attribute: as a property, the string 'off' would count as true.
     input.current!.setAttribute('autocorrect', 'off')
     input.current!.focus()
-  }, [own])
+  }, [])
   const edit = (change: (el: HTMLInputElement, start: number, end: number) => void) => {
     const el = input.current!
     const start = el.selectionStart ?? text.length
@@ -29,30 +30,31 @@ export function AnswerInput({ onSubmit }: { onSubmit: (text: string) => void }) 
     <form onSubmit={e => { e.preventDefault(); if (text.trim()) onSubmit(text) }}>
       <input
         ref={input} class="field pt" aria-label={S.answerLabel} value={text} onInput={e => setText(e.currentTarget.value)}
-        lang={COURSE.lang} autocomplete="off" autocapitalize="off" spellcheck={false} enterkeyhint="done"
-        inputMode={script && !own ? 'none' : undefined}
+        lang={COURSE.lang} autocomplete="off" autocapitalize="off" spellcheck={false} enterkeyhint="done" maxLength={300}
+        inputMode="none" /* the phone's own keyboard stays away; a real one still types */
       />
-      <div class={script ? 'board' : undefined}>
-        {rows.map(row => (
-          <div class="keys" key={row[0]} style={script && { gridTemplateColumns: `repeat(${row.length}, 1fr)` }}>
+      <div class="board" style={{ '--widest': widest }}>
+        {ROWS.map((row, i) => (
+          <div class="keys" key={row[0]}>
             {row.map(k => <button type="button" key={k} class="pt" onClick={() => insert(k)}>{k}</button>)}
+            {i === ROWS.length - 1 && (
+              <button type="button" class="erase" aria-label={S.erase} onClick={erase}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5H21v14H8.5L2.5 12zM12 9l6 6M18 9l-6 6" /></svg>
+              </button>
+            )}
           </div>
         ))}
-        {script && !own && (
-          <div class="keys wide">
-            <button type="button" onClick={() => insert(' ')}>{script.space}</button>
-            <button type="button" onClick={erase}>{script.erase}</button>
-          </div>
-        )}
+        <div class="keys wide">
+          {[...MARKS, ...(send ? [',', '?'] : [])].map(k => <button type="button" key={k} class="pt mark" onClick={() => insert(k)}>{k}</button>)}
+          <button type="button" onClick={() => insert(' ')}>{S.space}</button>
+          <button class="enter" aria-label="Enter" disabled={!text.trim()}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v7H5M9.5 7.5 5 12l4.5 4.5" /></svg>
+          </button>
+        </div>
       </div>
-      {script && (
-        <button type="button" class="link" onClick={() => update(p => ({ ...p, settings: { ...p.settings, ownKeyboard: !own } }))}>
-          {own ? script.appKeyboard : script.ownKeyboard}
-        </button>
-      )}
       <div class="actions">
-        <button class="btn" disabled={!text.trim()}>{S.check}</button>
-        <button type="button" class="btn second" onClick={() => onSubmit('')}>{S.skipAnswer}</button>
+        <button class="btn" disabled={!text.trim()}>{send ?? S.check}</button>
+        {!send && <button type="button" class="btn second" onClick={() => onSubmit('')}>{S.skipAnswer}</button>}
       </div>
     </form>
   )

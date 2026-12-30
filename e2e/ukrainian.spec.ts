@@ -8,6 +8,7 @@ test('from the first letter to a finished block', async ({ page }) => {
   test.setTimeout(120_000)
   await page.goto('/uk/')
   await expect(page.locator('html')).toHaveAttribute('lang', 'pt-PT')
+  await page.locator('[data-native=pt]').click()
   await page.locator('[data-course=uk]').click()
   await page.getByRole('link', { name: 'Mais tarde' }).click()
   await page.getByRole('button', { name: 'Não, quero aprender as letras' }).click()
@@ -49,7 +50,7 @@ test('from the first letter to a finished block', async ({ page }) => {
   await expect(page.getByText('Bloco concluído!')).toBeVisible()
 })
 
-test('typing with the keys on the screen, or with the learner’s own', async ({ page }) => {
+test('typing with the keys on the screen', async ({ page }) => {
   await page.goto('/uk/#/block/1/conversation')
   const field = page.locator('[data-turn="1"] input')
   await expect(field).toHaveAttribute('inputmode', 'none')
@@ -60,10 +61,6 @@ test('typing with the keys on the screen, or with the learner’s own', async ({
   await expect(field).toHaveValue('кав')
   await noSidewaysScroll(page)
   await page.screenshot(shot('keyboard'))
-  await page.getByRole('button', { name: 'Usar o meu teclado ucraniano' }).click()
-  await expect(page.locator('.board button')).toHaveCount(0)
-  await expect(field).not.toHaveAttribute('inputmode', 'none')
-  await expect(field).toHaveValue('кав')
 })
 
 test('the two apps keep separate progress', async ({ page }) => {

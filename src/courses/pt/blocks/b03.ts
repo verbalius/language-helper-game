@@ -74,7 +74,7 @@ export const b03: Block = {
     pick('Скажіть, що так, ви вільні.', 'Tenho, estou livre.', 'Tens, estás livre.', 'Tem, é livre.'),
     them('O chefe está de folga e a reunião é às dez!', 'У начальника вихідний, а нарада о десятій!'),
     write('Скажіть: я цим займуся.', 'Eu trato disso', 'Não faz mal, eu trato disso', 'Trato disso', 'Trato eu disso'),
-    them('Obrigado! E o Rui, já chegou?', 'Дякую! А Руй уже прийшов?'),
+    them('Obrigada! E o Rui, já chegou?', 'Дякую! А Руй уже прийшов?'),
     pick('Скажіть, що він завжди запізнюється.', 'Ainda não. Ele atrasa-se sempre.', 'Ainda não. Ele atrasas-te sempre.', 'Ainda não. Ele atrasado sempre.'),
     them('Pois… Podes acabar isto hoje?', 'Авжеж… Можеш закінчити це сьогодні?'),
     write('Скажіть: можу, вже майже готово.', 'Posso, está quase pronto', 'Posso, já está quase pronto', 'Sim, posso, está quase pronto', 'Posso, está quase'),

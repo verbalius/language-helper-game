@@ -1,10 +1,11 @@
 import { expect, type Page } from '@playwright/test'
 import { BLOCKS, makeCatalog } from '../src/content/index.ts'
+import { BLOCKS as EN_BLOCKS } from '../src/courses/en/blocks/index.ts'
 import { BLOCKS as UK_BLOCKS } from '../src/courses/uk/blocks/index.ts'
 
 /** The blocks behind the page that is open. */
-const blocksOf = (page: Page) => (page.url().includes('/uk/') ? UK_BLOCKS : BLOCKS)
-const catalogs = new Map([BLOCKS, UK_BLOCKS].map(b => [b, makeCatalog(b)]))
+const blocksOf = (page: Page) => (page.url().includes('/uk/') ? UK_BLOCKS : page.url().includes('/en/') ? EN_BLOCKS : BLOCKS)
+const catalogs = new Map([BLOCKS, UK_BLOCKS, EN_BLOCKS].map(b => [b, makeCatalog(b)]))
 
 export async function noSidewaysScroll(page: Page) {
   const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
@@ -14,8 +15,8 @@ export async function noSidewaysScroll(page: Page) {
 /** Gets a new visitor past the welcome, as a beginner who can read. */
 export async function enter(page: Page, root = '/') {
   await page.goto(`${root}#/welcome/letters`)
-  await page.getByRole('button', { name: /^(Так, умію|Sim, já sei)$/ }).click()
-  await page.getByRole('button', { name: /^(Почати з першого блоку|Começar no primeiro bloco)$/ }).click()
+  await page.getByRole('button', { name: /^(Так, умію|Sim, já sei|Yes, I can)$/ }).click()
+  await page.getByRole('button', { name: /^(Почати з першого блоку|Começar no primeiro bloco|Start with the first block)$/ }).click()
 }
 
 /** Answers one exercise correctly. */

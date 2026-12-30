@@ -5,6 +5,7 @@ import { solve } from './play.ts'
 const APPS = [
   { name: 'Portuguese', root: '/', cache: AUDIO_CACHES.pt.current },
   { name: 'Ukrainian', root: '/uk/', cache: AUDIO_CACHES.uk.current },
+  { name: 'English', root: '/en/', cache: AUDIO_CACHES.en.current },
 ]
 for (const { name, root, cache: AUDIO_CACHE } of APPS) test(`the ${name} app works without a network, including sound, and talks to no one else`, async ({ page, context }) => {
   const strangers: string[] = []

@@ -20,6 +20,17 @@ export function portugueseProblems(text: string, avoid: string[] = []): string[]
   return problems
 }
 
+const AMERICAN = /\b(colou?r(?<!colour)|favorite|neighbor|center|theater|gray|apologize|realize|organize|recognize|gotten|apartment|elevator|vacation|trash|garbage|sidewalk|gasoline|cellphone|pants|cookie|candy|fall semester|traveling|canceled|license plate|mom)s?\b/i
+/** What is wrong with a British English text. */
+export function englishProblems(text: string): string[] {
+  const problems: string[] = []
+  const american = text.match(AMERICAN)
+  if (american) problems.push(`American "${american[0]}"`)
+  if (/\p{Script=Cyrillic}/u.test(text)) problems.push('Cyrillic letter')
+  if (/['ʼ‘`"]/.test(text)) problems.push('wrong apostrophe or quote, use ’')
+  return problems
+}
+
 const VOWELS = /[аеиіоуєїюя]/gi
 /** What is wrong with a Ukrainian text: every word of two or more syllables needs exactly one stress mark. Endings such as *-ою* need none. */
 export function ukrainianProblems(text: string): string[] {

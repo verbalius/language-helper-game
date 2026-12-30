@@ -70,7 +70,7 @@ export const b02: Block = {
   conversation: [
     them('Приві́т! Як тебе́ звуть?', 'Olá! Como te chamas?'),
     pick('Diga que se chama Ana.', 'Приві́т! Мене́ звуть А́на.', 'Приві́т! Тебе́ звуть А́на.', 'Приві́т! Я живу́ А́на.'),
-    them('Ду́же приє́мно, я Окса́на. Зві́дки ти?', 'Muito prazer, sou a Oksana. De onde és?'),
+    them('Ду́же приє́мно, я Оле́г. Зві́дки ти?', 'Muito prazer, sou o Oleh. De onde és?'),
     write('Diga que é de Portugal.', 'Я з Португа́лії', 'З Португа́лії'),
     them('Кла́сно! Ти розумі́єш украї́нську?', 'Que fixe! Percebes ucraniano?'),
     write('Diga que percebe um pouco.', 'Я тро́хи розумі́ю', 'Тро́хи розумі́ю', 'Так, тро́хи', 'Тро́хи', 'Так, я тро́хи розумі́ю', 'Я розумі́ю тро́хи', 'Розумі́ю тро́хи'),

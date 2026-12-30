@@ -73,7 +73,7 @@ export const b12: Block = {
     them('Não acredito! O que é feito de ti?', 'Не вірю своїм очам! Куди ти пропав?'),
     pick('Скажіть, що випадково опинилися тут.', 'Olá! Estou aqui por acaso.', 'Olá! Sou aqui por acaso.', 'Olá! Estava aqui amanhã.'),
     them('Lembras-te da nossa escola? Eras tão tímido!', 'Пам’ятаєш нашу школу? Ти був такий сором’язливий!'),
-    write('Скажіть: а ти був лінивий!', 'E tu eras preguiçoso', 'E tu eras preguiçosa', 'E tu eras muito preguiçoso', 'E tu eras muito preguiçosa', 'Tu eras preguiçoso', 'Tu eras preguiçosa', 'E tu eras um preguiçoso'),
+    write('Скажіть подрузі: а ти була лінива!', 'E tu eras preguiçosa', 'E tu eras muito preguiçosa', 'Tu eras preguiçosa', 'E tu eras uma preguiçosa'),
     them('É verdade! Íamos sempre juntos, tu e eu.', 'Правда! Ми завжди ходили разом, ти і я.'),
     pick('Скажіть, що ви багато сміялися.', 'Pois era! Ríamos tanto!', 'Pois era! Mentíamos tanto!', 'Pois era! Riam tanto!'),
     them('No sábado faço anos. Estás convidado!', 'У суботу в мене день народження. Я тебе запрошую!'),

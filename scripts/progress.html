@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Recordings</title>
+<style>
+:root { --paper: #fbfcfe; --ground: #e9eef7; --ink: #14224f; --soft: #51608b; --line: #c3cee4; --act: #2348a8; --good: #2f6b3c; --bad: #a5301f; color-scheme: light dark }
+@media (prefers-color-scheme: dark) { :root { --paper: #1a2a5e; --ground: #101b42; --ink: #eef2fc; --soft: #aab8de; --line: #3a4c87; --act: #8eabf5; --good: #9ad8a2; --bad: #ffb3a3 } }
+* { box-sizing: border-box } body { margin: 0; background: var(--ground); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif }
+main { max-width: 44rem; margin: 0 auto; padding: 2rem 1rem; display: grid; gap: 1rem }
+h1 { margin: 0; font-size: 1.6rem } h2 { margin: 0; font-size: 1.2rem } p { margin: 0 } .soft { color: var(--soft) }
+section { background: var(--paper); border-radius: 10px; padding: 1.1rem 1.25rem; display: grid; gap: .6rem }
+.row { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; flex-wrap: wrap } .count { font-variant-numeric: tabular-nums }
+.bar { height: 10px; border-radius: 5px; background: var(--line); overflow: hidden } .bar i { display: block; height: 100%; background: var(--act); transition: width .6s } .done .bar i { background: var(--good) }
+.done .state { color: var(--good) } .stopped .state { color: var(--bad) } .state { font-weight: 600 }
+ul { list-style: none; margin: 0; padding: 0; display: grid } li button { width: 100%; display: flex; gap: .7rem; align-items: center; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-top: 1px solid var(--line); padding: .5rem 0; cursor: pointer }
+li button:hover { color: var(--act) } li svg { width: 1.2rem; flex: none; color: var(--act) } li .soft { margin-left: auto; white-space: nowrap; font-size: .9rem }
+:focus-visible { outline: 3px solid #f0b429; outline-offset: 2px }
+</style></head><body><main>
+<h1>Recordings</h1><p class="soft" id="summary">Counting the recordings…</p><div id="list" style="display:grid;gap:1rem"></div>
+</main><script>
+const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls ?? '', textContent: text ?? '' })
+const n = x => x.toLocaleString('en-GB')
+const time = m => m < 1 ? 'less than a minute left' : `about ${Math.ceil(m)} ${Math.ceil(m) === 1 ? 'minute' : 'minutes'} left`
+const ago = at => { const s = (Date.now() - at) / 1000; return s < 60 ? 'just now' : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? `${Math.floor(s / 3600)} h ago` : 'earlier' }
+const STATE = { done: 'Finished', recording: 'Recording now', waiting: 'Waiting its turn', stopped: 'Stopped' }
+const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.2a8.2 8.2 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+const player = new Audio()
+let shown = ''
+async function refresh() {
+  try {
+    const languages = await (await fetch('/progress')).json()
+    const done = languages.reduce((s, l) => s + l.done, 0), total = languages.reduce((s, l) => s + l.total, 0)
+    summary.textContent = done === total ? `All ${n(total)} recordings are ready.` : `${n(done)} of ${n(total)} ready, ${n(total - done)} to go. This page updates itself.`
+    document.title = done === total ? 'Recordings: ready' : `Recordings: ${n(total - done)} to go`
+    const key = JSON.stringify(languages.map(l => [l, l.latest.map(c => ago(c.at))]))
+    if (key === shown) return
+    shown = key
+    const focused = document.activeElement?.dataset?.clip
+    list.replaceChildren(...languages.map(l => {
+      const s = el('section', l.state), top = el('div', 'row'), bar = el('div', 'bar'), fill = el('i'), foot = el('div', 'row'), clips = el('ul')
+      top.append(el('h2', '', l.name), el('span', 'count', `${n(l.done)} of ${n(l.total)}`))
+      fill.style.width = `${l.done / l.total * 100}%`; bar.append(fill)
+      bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', l.name); bar.setAttribute('aria-valuemax', l.total); bar.setAttribute('aria-valuenow', l.done)
+      foot.append(el('span', 'state', STATE[l.state]))
+      if (l.minutesLeft !== null) foot.append(el('span', 'soft', `${Math.round(l.perMinute)} a minute, ${time(l.minutesLeft)}`))
+      clips.append(...l.latest.map(c => { const li = el('li'), b = el('button'); b.dataset.clip = l.id + c.name; b.innerHTML = ICON; b.append(el('span', '', c.text), el('span', 'soft', `${c.who}, ${ago(c.at)}`)); b.onclick = () => { player.src = `/audio/${l.id}/${c.name}.webm?${c.at}`; player.play() }; li.append(b); return li }))
+      s.append(top, bar, foot, clips); return s
+    }))
+    if (focused) document.querySelector(`[data-clip="${focused}"]`)?.focus()
+  } catch { summary.textContent = 'The page can’t reach its server. Start it again with: npm run progress' }
+}
+(async () => { for (;;) { await refresh(); await new Promise(r => setTimeout(r, 3000)) } })()
+</script></body></html>

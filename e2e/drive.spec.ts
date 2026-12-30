@@ -109,6 +109,7 @@ test('a returning learner gets everything back on the first visit, and is remind
 
   const second = await device()
   await second.goto('/')
+  await second.locator('[data-native=uk]').click()
   await second.locator('[data-course=pt]').click()
   await second.locator('[data-drive]').click()
   await expect(second.getByText('Ваш прогрес повернувся.')).toBeVisible()
@@ -131,8 +132,8 @@ test('starting over is not undone by the copy in Drive, which stays there', asyn
   await page.clock.install()
   page.once('dialog', d => d.accept())
   await page.locator('[data-reset]').click()
-  await expect(page.locator('[data-direction]')).toBeVisible()
+  await expect(page.locator('[data-native=uk]')).toBeVisible()
   await page.clock.runFor(40_000)
-  await expect(page.locator('[data-direction]')).toBeVisible()
+  await expect(page.locator('[data-native=uk]')).toBeVisible()
   expect(files.get('learn-pt.json')).toBe(copy)
 })

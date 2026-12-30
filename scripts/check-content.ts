@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { BLOCKS, CALLS, COURSE, VERBS } from '../src/content/index.ts'
 import type { Course, VerbInfo } from '../src/content/course.ts'
-import { itemsOf, type Block, type Call } from '../src/content/types.ts'
-import { portugueseProblems, ukrainianProblems } from './language-checks.ts'
+import { itemsOf, scriptsOf, type Block, type Call } from '../src/content/types.ts'
+import { englishProblems, portugueseProblems, ukrainianProblems } from './language-checks.ts'
 
 /** Optional private list (hashes of words to keep out of the texts), one per line. */
 const AVOID_FILE = '.superpowers/avoid.txt'
@@ -21,11 +21,12 @@ export function checkContent(blocks: Block[], verbs: Pick<VerbInfo, 'inf'>[], { 
   }
   const checkLanguage = (where: string, texts: string[]) => {
     for (const text of texts)
-      for (const problem of course === 'uk' ? ukrainianProblems(text) : portugueseProblems(text, avoid)) problems.push(`${where}: ${problem}`)
+      for (const problem of course === 'uk' ? ukrainianProblems(text) : course === 'en' ? englishProblems(text) : portugueseProblems(text, avoid)) problems.push(`${where}: ${problem}`)
   }
   /** Explanations, where *asterisks* mark the language taught. */
   const checkExplanation = (where: string, texts: string[]) => {
     if (course === 'pt') return checkLanguage(where, texts)
+    if (course === 'en') return checkLanguage(where, texts.flatMap(text => text.split('*').filter((_, i) => i % 2)))
     texts.forEach(text => text.split('*').forEach((part, i) => {
       if (i % 2) checkLanguage(where, [part])
       else for (const problem of portugueseProblems(part, avoid)) problems.push(`${where}: ${problem}`)
@@ -83,14 +84,16 @@ export function checkContent(blocks: Block[], verbs: Pick<VerbInfo, 'inf'>[], { 
   for (const c of calls) {
     claimId(c.id)
     if (!c.title || !c.intro) problems.push(`call ${c.id}: missing title or intro`)
-    c.turns.forEach((t, n) => {
-      const where = `call ${c.id} line ${n + 1}`
-      const last = n === c.turns.length - 1
+    scriptsOf(c).forEach(({ turns }, s) => turns.forEach((t, n) => {
+      const where = `call ${c.id}${s ? ` script ${s + 1}` : ''} line ${n + 1}`
+      // The best result is shown for the call as a whole, so all its scripts must be equally long.
+      if (turns.length !== c.turns.length) problems.push(`${where}: not as long as the first script`)
+      const last = n === turns.length - 1
       if (last === Boolean(t.reply)) problems.push(`${where}: every line but the last needs a reply`)
       const replies = t.reply ? [t.reply.answer, ...t.reply.wrong] : []
       if (new Set(replies).size !== replies.length) problems.push(`${where}: two replies are the same`)
       checkLanguage(where, [t.text, ...replies])
-    })
+    }))
   }
 
   if (complete) {

@@ -33,6 +33,8 @@ export type Block = {
 }
 /** Without a `reply`, the line ends the call. */
 export type CallTurn = { text: string; meaning: string; reply?: { answer: string; meaning: string; wrong: [string, string] } }
+/** Another script for the same kind of call, as long as the first. */
+export type CallScript = { intro?: string; turns: CallTurn[] }
 export type Call = {
   /** Never change an id once released: learners' results hang on it. */
   id: string
@@ -40,7 +42,10 @@ export type Call = {
   title: string
   intro: string
   turns: CallTurn[]
+  more?: CallScript[]
   /** Shown after the call when there is something to learn from it. */
   lesson?: string
 }
+/** All the scripts of a call, the first one first. */
+export const scriptsOf = (c: Call): Required<CallScript>[] => [{ intro: c.intro, turns: c.turns }, ...(c.more ?? []).map(m => ({ intro: m.intro ?? c.intro, turns: m.turns }))]
 export const itemsOf = (b: Block): Item[] => [...b.words, ...b.phrases, b.saying, ...b.slang]

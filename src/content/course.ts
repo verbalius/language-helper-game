@@ -1,4 +1,5 @@
 import type { Strings } from '../courses/pt/strings.ts'
+import type { Native } from './native.ts'
 import type { Block, Call } from './types.ts'
 
 export type VerbRow = { person: string; form: string; irregular: boolean }
@@ -42,10 +43,6 @@ export type Script = {
   strings: {
     latin: string
     latinHelp: string
-    ownKeyboard: string
-    appKeyboard: string
-    space: string
-    erase: string
   }
 }
 /** How strictly an answer is compared. */
@@ -55,11 +52,13 @@ export type AnswerRules = {
   /** Removes what a learner need not type, such as stress marks. */
   plain?: (s: string) => string
 }
-/** Everything that differs between the two apps. The engine knows no language. */
+/** Everything that differs between the apps. The engine knows no language. */
 export type Course = {
-  id: 'pt' | 'uk'
+  id: 'pt' | 'uk' | 'en'
   /** Of the language taught. */
   lang: string
+  /** The language it is explained in. */
+  native: Native
   blocks: Block[]
   calls: Call[]
   verbs: VerbInfo[]
@@ -68,7 +67,7 @@ export type Course = {
   /** Real words the content doesn't contain, but which are not typos either. */
   moreForms: string[]
   strings: Strings
-  /** Rows of keys under the answer field. */
+  /** Rows of keys under the answer field: every letter an answer needs, as the phone's own keyboard stays closed. */
   keyboard: string[][]
   answers: AnswerRules
   letters: Letters

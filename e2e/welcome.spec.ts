@@ -12,6 +12,8 @@ const shot = async (page: Page, name: string) => {
 test('first visit: language, saving, letters, level, and the right block at the end', async ({ page }) => {
   await page.goto('/')
   await shot(page, 'language')
+  await page.locator('[data-native=uk]').click()
+  await shot(page, 'language-to-learn')
   await page.locator('[data-course=pt]').click()
   await shot(page, 'save')
   await page.getByRole('link', { name: 'Пізніше' }).click()
@@ -40,7 +42,7 @@ test('first visit: language, saving, letters, level, and the right block at the 
 })
 test('choosing Ukrainian leads into the other app without asking again', async ({ page }) => {
   await page.goto('/')
-  await page.locator('[data-direction]').click()
+  await page.locator('[data-native=pt]').click()
   await page.locator('[data-course=uk]').click()
   await expect(page).toHaveURL(/\/uk\/#\/welcome\/save$/)
   await page.getByRole('link', { name: 'Mais tarde' }).click()
@@ -95,7 +97,7 @@ test('a word is said right after the answer, and falls silent before the next ex
   expect((await log()).at(-1)).toMatch(new RegExp(`^pause ${audioName(item.text)}`))
 })
 test('the page cannot be zoomed', async ({ page }) => {
-  for (const root of ['/', '/uk/']) {
+  for (const root of ['/', '/uk/', '/en/']) {
     await page.goto(root)
     await expect(page.locator('meta[name=viewport]')).toHaveAttribute('content', /user-scalable=no/)
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).touchAction)).toBe('pan-x pan-y')
@@ -121,6 +123,7 @@ test('the start screen restores a backup, also one that belongs to the other app
   page.on('pageerror', e => errors.push(e.message))
   const backup = (course: string) => ({ name: 'copy.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ course, ...emptyProgress(), welcomed: true, streak: { count: 7, lastDay: '2026-12-29' } })) })
   await page.goto('/')
+  await page.locator('[data-native=uk]').click()
   const input = page.locator('input[type=file]')
   await input.setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('hello') })
   await expect(page.getByRole('alert')).toContainText('Це не копія прогресу')
@@ -139,23 +142,38 @@ test('the start screen restores a backup, also one that belongs to the other app
   expect(errors).toEqual([])
 })
 test('the start screen leads to donating a voice', async ({ page }) => {
-  for (const [root, link, title] of [['/', 'Подарувати голос', 'Подаруйте свій голос'], ['/uk/#/welcome', 'Doar a sua voz', 'Doe a sua voz']] as const) {
+  for (const [root, native, link, title] of [['/', 'uk', 'Подарувати голос', 'Подаруйте свій голос'], ['/uk/#/welcome', 'pt', 'Doar a sua voz', 'Doe a sua voz']] as const) {
     await page.goto(root)
+    await page.locator(`[data-native=${native}]`).click()
     await page.getByRole('link', { name: link }).click()
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
   }
 })
 
-test('the arrow shows who learns what, starts from the browser\'s language and turns with one press', async ({ browser }) => {
-  for (const [locale, course, text] of [['pt-PT', 'uk', 'Aprendo ucraniano'], ['uk-UA', 'pt', 'Вивчаю португальську'], ['en-GB', 'pt', 'Вивчаю португальську']] as const) {
+test('the first question is in the browser\'s language, and can be asked again', async ({ browser }) => {
+  for (const [locale, text] of [['pt-PT', 'Qual é a sua língua materna?'], ['uk-UA', 'Яка ваша рідна мова?'], ['en-GB', 'What’s your native language?'], ['de-DE', 'Яка ваша рідна мова?']] as const) {
     const page = await (await browser.newContext({ locale })).newPage()
     await page.goto('/')
-    await expect(page.locator('[data-direction]')).toHaveAttribute('data-direction', course)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(text)
-    await page.locator('[data-direction]').click()
-    await expect(page.locator('[data-course]')).toHaveAttribute('data-course', course === 'pt' ? 'uk' : 'pt')
-    await page.waitForTimeout(300)
-    await shot(page, `turned-${locale}`)
+    await page.locator('[data-native=en]').click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('What language do you want to learn?')
+    await expect(page.locator('[data-course]')).toHaveText(['Ukrainian', 'Portuguese'])
+    await shot(page, `learn-${locale}`)
+    await page.locator('[data-back]').click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(text)
     await page.close()
+  }
+})
+
+test('a single button under the flags is in the middle', async ({ page }) => {
+  await page.goto('/')
+  for (const [locale, name] of [['uk', 'Відновити з резервної копії'], ['pt', 'Restaurar cópia de segurança'], ['en', 'Restore from backup']] as const) {
+    await page.addInitScript(l => Object.defineProperty(navigator, 'languages', { get: () => [l], configurable: true }), locale)
+    await page.reload()
+    const extras = page.locator('.start-extras')
+    await expect(extras).toContainText(name)
+    const [box, first, last] = await Promise.all([extras.boundingBox(), extras.locator('.btn').first().boundingBox(), extras.locator('.btn').last().boundingBox()])
+    expect(Math.abs(first!.x - box!.x - (box!.x + box!.width - last!.x - last!.width))).toBeLessThan(2)
+    await page.screenshot({ path: `test-results/new/${test.info().project.name}-start-${locale}.png` })
   }
 })

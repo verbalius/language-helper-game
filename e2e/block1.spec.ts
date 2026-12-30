@@ -77,6 +77,8 @@ test('the keyboard alone is enough, and accent buttons insert at the cursor', as
   await page.keyboard.press('ArrowLeft')
   await page.getByRole('button', { name: 'ã', exact: true }).click()
   await expect(page.locator('input')).toHaveValue('xãz')
+  await expect(page.locator('input')).toHaveAttribute('inputmode', 'none')
+  await page.screenshot({ path: `test-results/new/${test.info().project.name}-keys-pt.png` })
   await page.keyboard.press('Enter')
   await expect(page.locator('[data-verdict=wrong]')).toBeVisible()
   await page.keyboard.press('Enter')

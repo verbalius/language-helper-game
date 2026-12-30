@@ -22,12 +22,20 @@ function useFinish() {
 }
 
 export function Welcome({ step }: { step?: string }) {
+  if (step === 'start') return <Start />
   if (step === 'save') return <Save />
   if (step === 'restore') return <Restore />
   if (step === 'letters') return <Reading />
   if (step === 'level') return <Level />
   if (step === 'check') return <LevelCheck />
-  return <div class="page"><main class="welcome"><LanguageChoice path={CLIENT_ID ? '#/welcome/save' : '#/welcome/letters'} /></main></div>
+  return <div class="page"><main class="welcome"><LanguageChoice /></main></div>
+}
+
+/** Every choice of language leads here: newcomers go on with the welcome, the others go home. */
+function Start() {
+  const { progress } = useProgress()
+  useEffect(() => location.replace(!isNew(progress) ? '#/' : CLIENT_ID ? '#/welcome/save' : '#/welcome/letters'), [])
+  return null
 }
 
 function Save() {
@@ -49,7 +57,7 @@ function Save() {
   )
 }
 
-/** Finishes restoring a backup that was chosen in the other app. */
+/** Finishes restoring a backup that was chosen in another app. */
 function Restore() {
   const { restore, message } = useRestore()
   useEffect(() => {

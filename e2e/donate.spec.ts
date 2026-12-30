@@ -41,7 +41,10 @@ test('a voice can be donated from the settings: check, record, listen, download,
 
   await expect(page.locator('#save')).toBeDisabled()
   await page.getByRole('button', { name: /^Записати/ }).click()
-  await page.waitForTimeout(4500)
+  await expect(page.locator('#verdict')).toHaveText('Зачекайте…')
+  await expect(page.locator('#verdict')).toContainText('Читайте вголос.')
+  // About 6 seconds are kept: whatever the moment, one end falls into the hum.
+  await page.waitForTimeout(5700)
   await page.getByRole('button', { name: /^Зупинити/ }).click()
   await expect(page.locator('#count')).toContainText('Записано 1 з 30,')
   await page.getByRole('button', { name: /^Прослухати/ }).click()
@@ -52,6 +55,19 @@ test('a voice can be donated from the settings: check, record, listen, download,
   await expect(page.locator('#play')).toBeEnabled()
   await page.screenshot({ path: `test-results/donate-2-${info.project.name}.png`, fullPage: true })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+
+  // Deleting only deletes: the next recording waits for the main button.
+  await page.getByRole('button', { name: /^Стерти(?! всі)/ }).click()
+  await expect(page.locator('#count')).toContainText('Записано 0 з 30,')
+  await page.waitForTimeout(800)
+  await expect(page.locator('#erase')).toBeDisabled()
+  await page.getByRole('button', { name: /^Записати/ }).click()
+  await page.waitForTimeout(7000)
+  // The page listens a little longer than the press, and a second press changes nothing.
+  const extra = await page.evaluate<number>('(async () => { const take = chunks, before = take.length; await Promise.all([stop(), stop()]); return (take.length - before) * 128 / audio.sampleRate })()')
+  expect(extra).toBeGreaterThan(0.15)
+  expect(extra).toBeLessThan(0.6)
+  await expect(page.locator('#count')).toContainText('Записано 1 з 30,')
 
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#save').click()])
   expect(download.suggestedFilename()).toMatch(/^voice-mariana-uk-\d{12}\.zip$/)
@@ -126,4 +142,22 @@ test('takes that would spoil the voice are named, wireless earbuds among them', 
     return [of({}), of({ room: 0 }), of({ loud: 1.4 }), of({ loud: 0.008, room: 0.0001 }), of({ room: 0.02, loud: 0.2 }), of({ before: 0 }), of({ after: 0 }), of({ pause: 1.6 }), of({ loud: 0 })]
   })
   expect(judged).toEqual(['good', 'narrow', 'loud', 'quiet', 'noisy', 'cut', 'cut', 'long', 'silent'])
+})
+
+test('the sound of the button goes from the start, and speech lost there or at the end is noticed', async ({ page }) => {
+  await page.goto('/donate-voice.html#pt')
+  const results = await page.evaluate(() => {
+    const rate = 48000
+    const judge = (window as unknown as { judge: (raw: Float32Array, rate: number, text: string, lead?: number) => { samples: Float32Array; problem?: string } }).judge
+    return ([[1, 1], [1, 0.2], [0.1, 1], [1, 0]] as const).map(([before, after]) => {
+      const raw = Float32Array.from({ length: (before + 3 + after) * rate }, (_, i) => {
+        const at = i / rate, s = at - before
+        return (Math.random() - 0.5) * 0.001 + (at > 0.05 && at < 0.15 ? Math.sin(at * 9000) * 0.6 : 0) + (s > 0 && s < 3 ? Math.sin(s * 2400) * 0.3 * (0.6 + 0.4 * Math.sin(s * 12)) : 0)
+      })
+      const { samples, problem } = judge(raw, rate, 'Uma frase de teste para gravar.', 0.2)
+      return [problem ?? 'good', samples.some(x => Math.abs(x) > 0.4), Math.round(samples.length / rate * 10) / 10]
+    })
+  })
+  // The second one keeps all of its short ending.
+  expect(results).toEqual([['good', false, 3.7], ['good', false, 3.5], ['cut', false, 3.3], ['cut', false, 3.3]])
 })

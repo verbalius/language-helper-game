@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { CALLS } from '../src/content/index.ts'
+import { scriptsOf } from '../src/content/types.ts'
 import { audioName } from '../src/speech/audio.ts'
 import { enter, noSidewaysScroll } from './play.ts'
 
@@ -38,4 +39,54 @@ test('a call: no text while listening, repeat, result and lasting score', async 
   await page.waitForTimeout(200)
   await page.reload()
   await expect(page.getByRole('link', { name: new RegExp(call.title) })).toContainText('Зрозуміло 3 з 5')
+})
+
+test('calling again brings another script', async ({ page }) => {
+  await enter(page)
+  await page.goto('#/calls/' + call.id)
+  const [first, second] = scriptsOf(call)
+  const play = async (turns: typeof call.turns) => {
+    await page.getByRole('button', { name: 'Почати дзвінок' }).click()
+    for (const t of turns) {
+      if (!t.reply) break
+      await page.getByRole('button', { name: t.reply.answer, exact: true }).click()
+      await page.locator('[data-next]').click()
+    }
+  }
+  await play(first!.turns)
+  await page.getByRole('button', { name: /ще раз/i }).click()
+  await expect(page.getByText(second!.intro!)).toBeVisible()
+  await play(second!.turns)
+  await expect(page.getByText('Ви зрозуміли на слух 5 з 5 реплік.')).toBeVisible()
+})
+test('the harder level: replies are written, compared with a sample and scored', async ({ page }) => {
+  await enter(page)
+  await page.goto('#/calls/' + call.id)
+  await page.getByRole('button', { name: 'Складніше: писати власні відповіді' }).click()
+  const box = page.locator('.exercise')
+  const replies = call.turns.flatMap(t => (t.reply ? [t.reply] : []))
+  const write = async (text: string) => { await box.getByRole('textbox').fill(text); await page.keyboard.press('Enter') }
+  // The sample itself counts at once.
+  await expect(page.getByText(replies[0]!.wrong[0])).toHaveCount(0)
+  await write(replies[0]!.answer)
+  await box.locator('[data-next]').click()
+  // Other words: the learner compares and decides.
+  await box.getByRole('button', { name: 'Підказати, що відповісти' }).click()
+  await expect(box.getByText(replies[1]!.meaning)).toBeVisible()
+  await write('Olá, sou eu')
+  await expect(box.getByText('Olá, sou eu')).toBeVisible()
+  await expect(box.getByText(replies[1]!.answer)).toBeVisible()
+  await noSidewaysScroll(page)
+  await box.getByRole('button', { name: 'Так, підходить' }).click()
+  await write('Não sei')
+  await box.getByRole('button', { name: 'Ні, не зовсім' }).click()
+  // A line that was read does not count, and neither does a skipped one.
+  await box.getByRole('button', { name: /Показати текст/ }).click()
+  await write(replies[3]!.answer)
+  await box.locator('[data-next]').click()
+  await box.getByRole('button', { name: 'Не знаю' }).click()
+  await box.locator('[data-next]').click()
+  await expect(page.getByText('Своїми словами ви відповіли на 2 з 5 реплік.')).toBeVisible()
+  await page.getByRole('link', { name: 'Інші дзвінки' }).click()
+  await expect(page.getByRole('link', { name: new RegExp(call.title) })).toContainText('Власних відповідей: 2 з 5')
 })

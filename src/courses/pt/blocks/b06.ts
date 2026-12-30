@@ -72,7 +72,7 @@ export const b06: Block = {
   conversation: [
     them('Olha quem é ele! Há quanto tempo!', 'Дивись, хто тут! Скільки літ, скільки зим!'),
     pick('Привітайтеся й спитайте, як минули вихідні.', 'Olá! Então, como correu o fim de semana?', 'Olá! Então, como corri o fim de semana?', 'Olá! Então, como corre ontem o fim de semana?'),
-    them('Muito bem! Encontrei a Marta e dançámos a noite toda.', 'Дуже добре! Я зустрів Марту, і ми танцювали всю ніч.'),
+    them('Muito bem! Encontrei a Marta e dançámos a noite toda.', 'Дуже добре! Я зустріла Марту, і ми танцювали всю ніч.'),
     write('Здивуйтеся: «Та невже!»', 'Não me digas'),
     them('A sério! E tu, o que fizeste ontem?', 'Серйозно! А ти що робив учора?'),
     pick('Скажіть, що прокинулися пізно й відпочивали.', 'Acordei tarde e descansei.', 'Acordo tarde e descansou.', 'Acordaste tarde e descansaste.'),

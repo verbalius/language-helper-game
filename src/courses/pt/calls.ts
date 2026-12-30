@@ -1,9 +1,9 @@
 import type { Call, CallTurn } from '../../content/types.ts'
 
 /** What they say, then your fitting reply and two that show you misheard. */
-const turn = (text: string, meaning: string, answer: string, answerUk: string, ...wrong: [string, string]): CallTurn =>
+export const turn = (text: string, meaning: string, answer: string, answerUk: string, ...wrong: [string, string]): CallTurn =>
   ({ text, meaning, reply: { answer, meaning: answerUk, wrong } })
-const bye = (text: string, meaning: string): CallTurn => ({ text, meaning })
+export const bye = (text: string, meaning: string): CallTurn => ({ text, meaning })
 
 export const CALLS: Call[] = [
   {
@@ -64,6 +64,25 @@ export const CALLS: Call[] = [
     ],
   },
   {
+    id: 'haircut',
+    level: 2,
+    title: 'Запис на стрижку',
+    intro: 'Ви телефонуєте в перукарню, щоб записатися на стрижку.',
+    turns: [
+      turn('Salão Bela, bom dia! Em que posso ajudar?', 'Салон «Бела», добрий день! Чим можу допомогти?',
+        'Bom dia! Queria marcar um corte de cabelo.', 'Добрий день! Хочу записатися на стрижку.', 'Bom dia! Queria comprar um camelo.', 'Bom dia! Queria cortar a relva.'),
+      turn('Com certeza. É só cortar ou também quer lavar?', 'Звичайно. Тільки підстригти чи ще й помити?',
+        'Lavar e cortar, por favor.', 'Помити й підстригти, будь ласка.', 'Quero lavar o carro.', 'Não, já lavei a loiça.'),
+      turn('Esta semana só tenho vaga na sexta à tarde. Dá-lhe jeito?', 'Цього тижня є місце тільки в п’ятницю після обіду. Вам зручно?',
+        'Dá. Pode ser às cinco?', 'Так. Можна о п’ятій?', 'Sim, sexta de manhã é perfeito.', 'Não, não tenho jeito para cozinhar.'),
+      turn('Às cinco já está ocupado, mas às cinco e meia estou livre.', 'О п’ятій уже зайнято, а о пів на шосту я вільна.',
+        'Às cinco e meia está ótimo.', 'О пів на шосту чудово.', 'Está bem, então às cinco.', 'Não, esse livro não é meu.'),
+      turn('E como quer o corte? Curto, ou é só aparar as pontas?', 'А яку стрижку хочете? Коротку чи тільки підрівняти кінчики?',
+        'Só aparar as pontas, não quero muito curto.', 'Тільки підрівняти кінчики, не хочу дуже коротко.', 'Quero um café curto.', 'Não, a ponte é muito comprida.'),
+      bye('Fica marcado: sexta, às cinco e meia. São quinze euros. Até lá!', 'Записала: п’ятниця, пів на шосту. Коштує п’ятнадцять євро. До зустрічі!'),
+    ],
+  },
+  {
     id: 'clinic',
     level: 3,
     title: 'Запис до лікаря',
@@ -99,6 +118,25 @@ export const CALLS: Call[] = [
       turn('Entre as oito e as oito e meia. A deslocação são vinte e cinco euros.', 'Між восьмою і пів на дев’яту. Виїзд коштує двадцять п’ять євро.',
         'Está bem. E a reparação é à parte?', 'Добре. А ремонт оплачується окремо?', 'Está bem, às vinte e cinco, então.', 'Oito euros é barato!'),
       bye('Sim, depende do estrago. Até amanhã, e ponha um balde por baixo!', 'Так, залежить від пошкодження. До завтра, і підставте відро!'),
+    ],
+  },
+  {
+    id: 'tshirt',
+    level: 3,
+    title: 'Продаж футболки',
+    intro: 'Ви продаєте футболку на сайті оголошень. Телефонує покупець.',
+    turns: [
+      turn('Boa tarde! Ligo por causa da T-shirt que tem à venda. Ainda está disponível?', 'Добрий день! Я щодо футболки, яку ви продаєте. Вона ще є?',
+        'Sim, ainda está disponível.', 'Так, вона ще є.', 'Não, hoje não estou disponível para jantar.', 'Sim, a venda fica ao lado da igreja.'),
+      turn('Boa! E que tamanho é? No anúncio não diz.', 'Супер! А який розмір? В оголошенні не написано.',
+        'É um M, mas é um bocado larga.', 'Розмір M, але вона трохи широка.', 'Não, não disse nada.', 'O anúncio é muito grande.'),
+      turn('E está em bom estado? Tem alguma mancha ou algum buraco?', 'А вона в доброму стані? Немає плям чи дірок?',
+        'Está como nova, só a usei duas vezes.', 'Як нова, я вдягала її лише двічі.', 'Sim, a estrada tem muitos buracos.', 'Não, nunca estive nesse estado.'),
+      turn('Pede dez euros, não é? Faz por sete?', 'Ви просите десять євро, так? Віддасте за сім?',
+        'Por sete não, mas faço por oito.', 'За сім ні, а за вісім віддам.', 'Sim, faço anos no dia sete.', 'Não, são dez da manhã.'),
+      turn('Está bem, oito. Envia por correio ou prefere entregar em mão?', 'Гаразд, вісім. Надішлете поштою чи краще передати особисто?',
+        'Em mão é mais fácil. Pode ser amanhã na estação?', 'Особисто простіше. Можна завтра на вокзалі?', 'Não, hoje não corro.', 'A mão já não me dói.'),
+      bye('Combinado. Apareço lá às seis e pago em dinheiro. Até amanhã!', 'Домовилися. Буду там о шостій і заплачу готівкою. До завтра!'),
     ],
   },
   {
@@ -138,6 +176,26 @@ export const CALLS: Call[] = [
         'Na quarta não, mas na quinta estou.', 'У середу ні, а в четвер буду.', 'Não, só tenho três quartos.', 'Sim, a linha é de comboio.'),
       bye('Fica para quinta, então. O técnico liga antes de ir. Continuação de boa tarde!', 'Тоді на четвер. Технік зателефонує перед приїздом. Гарного дня!'),
     ],
+  },
+  {
+    id: 'fire',
+    level: 4,
+    title: 'Лісова пожежа',
+    intro: 'Ви бачите вогонь у лісі й телефонуєте на 112.',
+    turns: [
+      turn('Número de emergência, boa tarde. O que se passa?', 'Служба екстреної допомоги, добрий день. Що сталося?',
+        'Há um incêndio na floresta! Vejo chamas e muito fumo.', 'У лісі пожежа! Я бачу полум’я й багато диму.', 'Não, obrigado, eu não fumo.', 'Já passa das três.'),
+      turn('Onde é exatamente? Diga-me a estrada ou a aldeia mais próxima.', 'Де саме? Назвіть дорогу або найближче село.',
+        'Na estrada da serra, a dois quilómetros da aldeia.', 'На гірській дорозі, за два кілометри від села.', 'A entrada é pela porta da frente.', 'Não, não sei conduzir.'),
+      turn('Há casas por perto, ou pessoas em perigo?', 'Поруч є будинки чи люди в небезпеці?',
+        'Há duas casas, mas não vejo ninguém.', 'Є два будинки, але нікого не видно.', 'Não, esse casaco não é meu.', 'Sim, o peru está no forno.'),
+      turn('E está muito vento? Para que lado vai o fogo?', 'А вітер сильний? У який бік іде вогонь?',
+        'Está, e o fogo está a subir a encosta.', 'Так, і вогонь піднімається схилом.', 'Não, fico deste lado da mesa.', 'Está, e o fogão está desligado.'),
+      turn('Os bombeiros já vão a caminho. O senhor está em segurança?', 'Пожежники вже їдуть. Ви в безпеці?',
+        'Estou, já me afastei do fumo.', 'Так, я вже відійшов від диму.', 'Não, não tenho seguro.', 'Sim, vou apagar o fogo sozinho.'),
+      bye('Muito bem. Não se aproxime do fogo e mantenha o telemóvel ligado. Obrigada pelo aviso!', 'Дуже добре. Не підходьте до вогню й не вимикайте телефон. Дякую, що повідомили!'),
+    ],
+    lesson: 'У Португалії для всіх екстрених служб один номер – 112. Скажіть, де саме горить і чи є поруч будинки та люди, і відійдіть у безпечне місце. Не гасіть лісову пожежу самі.',
   },
   {
     id: 'lost',

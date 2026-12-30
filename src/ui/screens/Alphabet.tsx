@@ -7,7 +7,7 @@ import { speak, stopSpeaking } from '../../speech/speak.ts'
 import { WrongPick } from '../components/Mistake.tsx'
 import { Feedback } from '../components/Feedback.tsx'
 import { Page } from '../components/Page.tsx'
-import { Foreign, Rich, Speak } from '../components/Text.tsx'
+import { Foreign, Rich, Speak, Speaker } from '../components/Text.tsx'
 import { useProgress } from '../state.ts'
 import { S } from '../strings.ts'
 
@@ -63,7 +63,7 @@ export function AlphabetLesson({ n }: { n: number }) {
           <li key={l.letter}>
             <button type="button" aria-label={`${S.listenAgain}: ${l.word}`} onClick={() => speak(l.word)}>
               <Foreign class="letter">{l.letter}</Foreign>
-              <span>{l.sound}<br /><Foreign>{l.word}</Foreign> <span class="soft">{readingOf(l)}, {l.meaning}</span></span>
+              <span>{l.sound}<br /><Speaker /><Foreign>{l.word}</Foreign> <span class="soft">{readingOf(l)}, {l.meaning}</span></span>
             </button>
           </li>
         ))}

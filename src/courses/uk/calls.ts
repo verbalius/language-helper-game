@@ -1,9 +1,9 @@
 import type { Call, CallTurn } from '../../content/types.ts'
 
 /** What they say, then your fitting reply and two that show you misheard. */
-const turn = (text: string, meaning: string, answer: string, answerPt: string, ...wrong: [string, string]): CallTurn =>
+export const turn = (text: string, meaning: string, answer: string, answerPt: string, ...wrong: [string, string]): CallTurn =>
   ({ text, meaning, reply: { answer, meaning: answerPt, wrong } })
-const bye = (text: string, meaning: string): CallTurn => ({ text, meaning })
+export const bye = (text: string, meaning: string): CallTurn => ({ text, meaning })
 
 export const CALLS: Call[] = [
   {
@@ -64,6 +64,25 @@ export const CALLS: Call[] = [
     ],
   },
   {
+    id: 'haircut',
+    level: 2,
+    title: 'Marcar um corte de cabelo',
+    intro: 'Liga para um cabeleireiro para marcar um corte.',
+    turns: [
+      turn('Перука́рня «Ло́кон», до́брий день!', 'Cabeleireiro «Lokon», bom dia!',
+        'До́брий день! Хо́чу записа́тися на стри́жку.', 'Bom dia! Queria marcar um corte de cabelo.', 'До́брий день! Хо́чу купи́ти кни́жку.', 'До́брий день! Хо́чу записа́ти пі́сню.'),
+      turn('Звича́йно. На яки́й день вам зру́чно?', 'Com certeza. Que dia lhe dá jeito?',
+        'На п’я́тницю, якщо́ мо́жна.', 'Sexta-feira, se for possível.', 'Так, мені́ зру́чно сиді́ти.', 'Сього́дні га́рний день.'),
+      turn('У п’я́тницю є мі́сце о тре́тій або́ о шо́стій.', 'Na sexta há vaga às três ou às seis.',
+        'Кра́ще о шо́стій, пі́сля робо́ти.', 'Prefiro às seis, depois do trabalho.', 'До́бре, о дев’я́тій ра́нку.', 'Тре́тій по́верх, будь ла́ска.'),
+      turn('Вам коро́тку стри́жку чи ті́льки підрівня́ти?', 'Quer um corte curto ou é só acertar?',
+        'Ті́льки підрівня́ти, не ду́же ко́ротко.', 'É só acertar, não muito curto.', 'Ні, кни́жка ду́же до́вга.', 'Хо́чу коро́тку су́кню.'),
+      turn('До́бре. Як вас записа́ти?', 'Está bem. Em que nome fica?',
+        'На ім’я́ Са́ша.', 'Em nome de Sasha.', 'У ме́не нема́є ру́чки.', 'Я пишу́ ду́же пога́но.'),
+      bye('Чека́ємо вас у п’я́тницю о шо́стій. Стри́жка ко́штує три́ста гри́вень.', 'Esperamos por si na sexta às seis. O corte custa trezentas hryvnias.'),
+    ],
+  },
+  {
     id: 'clinic',
     level: 3,
     title: 'Consulta no médico',
@@ -99,6 +118,25 @@ export const CALLS: Call[] = [
       turn('Це бу́де коштува́ти п’ятсо́т гри́вень. Зго́дні?', 'Vai custar quinhentas hryvnias. De acordo?',
         'Так, приїжджа́йте шви́дше!', 'Sim, venha depressa!', 'Ні, мені́ п’ятдеся́т.', 'Так, за годи́ну я вже спа́тиму.'),
       bye('Уже́ ї́ду. І не вмика́йте сві́тло на ку́хні!', 'Já vou a caminho. E não acenda a luz da cozinha!'),
+    ],
+  },
+  {
+    id: 'tshirt',
+    level: 3,
+    title: 'Vender uma T-shirt',
+    intro: 'Tem uma T-shirt à venda num site de anúncios. Liga-lhe um comprador.',
+    turns: [
+      turn('До́брий день! Я телефону́ю щодо́ футбо́лки. Ви її́ ще продаєте́?', 'Bom dia! Ligo por causa da T-shirt. Ainda a tem à venda?',
+        'Так, вона́ ще є.', 'Sim, ainda a tenho.', 'Ні, я не гра́ю у футбо́л.', 'Так, я ще тут живу́.'),
+      turn('Чудо́во! А яки́й у не́ї ро́змір?', 'Ótimo! E que tamanho é?',
+        'Со́рок шо́стий, але́ вона́ тро́хи вели́ка.', 'É o quarenta e seis, mas é um pouco grande.', 'Вона́ ко́штує со́рок гри́вень.', 'Моя́ кварти́ра невели́ка.'),
+      turn('А в яко́му вона́ ста́ні? Нема́є плям чи ді́рок?', 'E em que estado está? Não tem manchas nem buracos?',
+        'Як нова́, її́ носи́ли лише́ дві́чі.', 'Como nova, só foi usada duas vezes.', 'Ні, ста́нція дале́ко.', 'Я живу́ в ново́му буди́нку.'),
+      turn('Ви про́сите дві́сті гри́вень. Віддасте́ за сто п’ятдеся́т?', 'Pede duzentas hryvnias. Faz por cento e cinquenta?',
+        'Ні, але́ відда́м за сто сімдеся́т.', 'Não, mas faço por cento e setenta.', 'Мені́ не п’ятдеся́т ро́ків.', 'Сто п’ятдеся́т кіломе́трів – це дале́ко.'),
+      turn('Домо́вилися. Надішлете́ по́штою чи зустрі́немося?', 'Combinado. Envia por correio ou encontramo-nos?',
+        'Кра́ще зустрі́ньмося за́втра бі́ля метро́.', 'É melhor encontrarmo-nos amanhã junto ao metro.', 'Так, ми вже зустріча́лися.', 'На по́шті ду́же те́мно.'),
+      bye('До́бре. Тоді́ за́втра о шо́стій, заплачу́ готі́вкою.', 'Está bem. Então amanhã às seis, pago em dinheiro.'),
     ],
   },
   {
@@ -138,6 +176,26 @@ export const CALLS: Call[] = [
         'Так, телефону́йте на цей но́мер.', 'Sim, ligue para este número.', 'Ні, мій но́мер у готе́лі сім.', 'Так, пів годи́ни – це бага́то.'),
       bye('Чудо́во. Перепро́шуємо за незру́чності!', 'Ótimo. Pedimos desculpa pelo incómodo!'),
     ],
+  },
+  {
+    id: 'fire',
+    level: 4,
+    title: 'Incêndio na floresta',
+    intro: 'Vê fogo na floresta e liga para os bombeiros, para o 101.',
+    turns: [
+      turn('Слу́жба поряту́нку, слу́хаю вас. Що ста́лося?', 'Serviço de emergência, diga. O que se passa?',
+        'Гори́ть ліс! Я ба́чу вого́нь і бага́то ди́му.', 'A floresta está a arder! Vejo fogo e muito fumo.', 'Дя́кую, я не палю́.', 'Ліс ду́же га́рний восени́.'),
+      turn('Де са́ме? Назві́ть доро́гу або́ найбли́жче село́.', 'Onde exatamente? Diga a estrada ou a aldeia mais próxima.',
+        'Бі́ля доро́ги, за два кіломе́три від села́.', 'Junto à estrada, a dois quilómetros da aldeia.', 'Мене́ звуть Са́ша.', 'Ні, це недо́рого.'),
+      turn('Чи є по́руч буди́нки або́ лю́ди?', 'Há casas ou pessoas por perto?',
+        'Є два буди́нки, але́ люде́й не ви́дно.', 'Há duas casas, mas não se vê ninguém.', 'Так, мій буди́нок нови́й.', 'Так, у ме́не вели́ка роди́на.'),
+      turn('Чи си́льний ві́тер? Куди́ йде вого́нь?', 'O vento está forte? Para onde vai o fogo?',
+        'Ві́тер си́льний, вого́нь іде́ до буди́нків.', 'O vento está forte, o fogo vai na direção das casas.', 'Ні, ве́чір був ти́хий.', 'Я йду додо́му.'),
+      turn('Поже́жники вже ї́дуть. Ви в безпе́ці?', 'Os bombeiros já vão a caminho. Está em segurança?',
+        'Так, я вже дале́ко від вогню́.', 'Sim, já estou longe do fogo.', 'Так, я сам усе́ погашу́.', 'Ні, банк не телефонува́в.'),
+      bye('До́бре. Не підхо́дьте до вогню́ й не вимика́йте телефо́н. Дя́куємо, що повідо́мили!', 'Muito bem. Não se aproxime do fogo e não desligue o telemóvel. Obrigada por avisar!'),
+    ],
+    lesson: 'Na Ucrânia, o número dos bombeiros é o 101; em muitos sítios também funciona o 112. Diga onde é o fogo e se há casas ou pessoas por perto, e afaste-se para um lugar seguro. Não tente apagar um incêndio florestal sozinho.',
   },
   {
     id: 'wallet',

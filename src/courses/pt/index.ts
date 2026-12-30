@@ -1,16 +1,21 @@
 import type { Course } from '../../content/course.ts'
+import { blocksIn, callsIn, callsWithMore, lessonsIn, nativeOf, verbsIn } from '../../content/native.ts'
 import { BLOCKS } from './blocks/index.ts'
-import { CALLS } from './calls.ts'
+import { CALLS as FIRST_CALLS } from './calls.ts'
 import { allForms, conjugate, isIrregular, TENSES, type Tense } from './conjugate.ts'
 import { LESSONS, LETTER_STRINGS } from './letters.ts'
+import { MORE } from './more-calls.ts'
+import * as EN from './natives/en/index.ts'
 import { S } from './strings.ts'
 import { VERBS } from './verbs.ts'
 
+const CALLS = callsWithMore(FIRST_CALLS, MORE)
 const PERSONS = ['eu', 'tu', 'ele, ela, você', 'nós', 'eles, elas, vocês']
 
 /** European Portuguese, explained in Ukrainian. */
-export const COURSE: Course = {
+export const IN_UKRAINIAN: Course = {
   id: 'pt',
+  native: 'uk',
   lang: 'pt-PT',
   blocks: BLOCKS,
   calls: CALLS,
@@ -24,10 +29,20 @@ export const COURSE: Course = {
   tenses: TENSES,
   moreForms: ['a', 'à', 'e', 'é', 'avó', 'avô', 'pode', 'pôde', 'por', 'pôr', 'esta', 'está', 'da', 'dá', 'de', 'dê', 'nos', 'nós', 'pais', 'país'],
   strings: S,
-  keyboard: [[...'áàâãçéêíóôõú']],
+  keyboard: [[...'áàâãéêíóôõú'], [...'qwertyuiop'], [...'asdfghjklç'], [...'zxcvbnm-']],
   letters: { lessons: LESSONS, optional: true, strings: LETTER_STRINGS },
   answers: { article: /^(o|a|os|as) / },
   sample: 'Quem não arrisca não petisca.',
   database: 'learn-pt',
   backupName: 'portuguese',
 }
+const inEnglish = (): Course => ({
+  ...IN_UKRAINIAN,
+  native: 'en',
+  blocks: blocksIn(BLOCKS, EN.PACKS),
+  calls: callsIn(CALLS, EN.CALLS),
+  verbs: verbsIn(IN_UKRAINIAN.verbs, EN.VERBS),
+  strings: EN.STRINGS,
+  letters: { ...IN_UKRAINIAN.letters, lessons: lessonsIn(LESSONS, EN.LESSONS), strings: EN.LETTER_STRINGS },
+})
+export const COURSE = nativeOf(['uk', 'en']) === 'en' ? inEnglish() : IN_UKRAINIAN

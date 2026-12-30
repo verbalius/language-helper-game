@@ -1,18 +1,32 @@
 import { useEffect, useMemo, useState } from 'preact/hooks'
-import { CALLS } from '../../content/index.ts'
-import type { Call } from '../../content/types.ts'
+import { CALLS, KNOWN_FORMS } from '../../content/index.ts'
+import { scriptsOf, type Call, type CallTurn } from '../../content/types.ts'
+import { checkAnswer, type Check } from '../../core/answer.ts'
 import { LINES, type PhoneLine } from '../../core/phone.ts'
-import { shuffle } from '../../core/shuffle.ts'
+import { reshuffle } from '../../core/shuffle.ts'
 import { callTexts, keepAudio, playRecording } from '../../speech/audio.ts'
 import { hangUp, speakOnPhone } from '../../speech/call.ts'
+import { AnswerInput } from '../components/AnswerInput.tsx'
 import { Feedback } from '../components/Feedback.tsx'
 import { WrongPick } from '../components/Mistake.tsx'
 import { Page } from '../components/Page.tsx'
-import { Foreign } from '../components/Text.tsx'
+import { Foreign, Speaker } from '../components/Text.tsx'
 import { useProgress } from '../state.ts'
 import { S } from '../strings.ts'
 
-const repliesIn = (call: Call) => call.turns.filter(t => t.reply).length
+const repliesIn = (turns: CallTurn[]) => turns.filter(t => t.reply).length
+type Level = 'choose' | 'write'
+/** Where the best result is kept. */
+const scoreOf = (call: Call, level: Level) => (level === 'write' ? `${call.id}.write` : call.id)
+/** The script each call had last. The next time it gets the following one. */
+const heard = new Map<string, number>()
+const nextScript = (call: Call, played: boolean) => {
+  const last = heard.get(call.id)
+  const count = scriptsOf(call).length
+  const next = last !== undefined ? (last + 1) % count : played ? Math.floor(Math.random() * count) : 0
+  heard.set(call.id, next)
+  return next
+}
 
 export function CallList() {
   const { progress, update } = useProgress()
@@ -30,11 +44,18 @@ export function CallList() {
       <ul class="steps">
         {CALLS.map(c => {
           const best = progress.calls?.[c.id]
+          const wrote = progress.calls?.[scoreOf(c, 'write')]
           return (
             <li key={c.id}>
               <a href={`#/calls/${c.id}`}>
                 <span>{c.title}<br /><span class="soft">{S.callLevel(c.level)}</span></span>
-                {best !== undefined && <span class="soft">{S.callBest(best, repliesIn(c))}</span>}
+                {(best ?? wrote) !== undefined && (
+                  <span class="soft">
+                    {best !== undefined && S.callBest(best, repliesIn(c.turns))}
+                    {best !== undefined && wrote !== undefined && <br />}
+                    {wrote !== undefined && S.callWroteBest(wrote, repliesIn(c.turns))}
+                  </span>
+                )}
               </a>
             </li>
           )
@@ -47,6 +68,9 @@ export function CallList() {
 export function PhoneCall({ call }: { call: Call }) {
   const { progress, update } = useProgress()
   const line = progress.settings.phoneLine ?? 'fair'
+  const [level, setLevel] = useState<Level>('choose')
+  const [script, setScript] = useState(() => nextScript(call, progress.calls?.[call.id] !== undefined))
+  const { intro, turns } = scriptsOf(call)[script]!
   const [at, setAt] = useState(-1)
   const [chosen, setChosen] = useState<string>()
   const [textShown, setTextShown] = useState(false)
@@ -58,10 +82,10 @@ export function PhoneCall({ call }: { call: Call }) {
     return hangUp
   }, [])
 
-  const turn = call.turns[at]
+  const turn = turns[at]
   const reply = turn?.reply
-  const options = useMemo(() => reply && shuffle([reply.answer, ...reply.wrong], Math.random), [at])
-  const listen = async (n = at) => setSilent(!(await speakOnPhone(call.turns[n]!.text, line)))
+  const options = useMemo(() => reply && level === 'choose' && reshuffle(turn!.text, [reply.answer, ...reply.wrong], reply.answer), [at, script, level])
+  const listen = async (n = at) => setSilent(!(await speakOnPhone(turns[n]!.text, line)))
   const goTo = (n: number) => {
     setAt(n)
     setChosen(undefined)
@@ -75,56 +99,71 @@ export function PhoneCall({ call }: { call: Call }) {
     // A line that had to be read was not understood by ear.
     if (text === reply!.answer && !textShown) setUnderstood(understood + 1)
   }
-  const finishOrNext = () => {
-    if (at + 1 === call.turns.length - 1) update(p => ({ ...p, calls: { ...p.calls, [call.id]: Math.max(p.calls?.[call.id] ?? 0, understood) } }))
+  const finishOrNext = (count = understood) => {
+    const score = scoreOf(call, level)
+    if (at + 1 === turns.length - 1) update(p => ({ ...p, calls: { ...p.calls, [score]: Math.max(p.calls?.[score] ?? 0, count) } }))
     goTo(at + 1)
   }
+  const ownReply = (fits: boolean) => {
+    // Here too, a line that had to be read does not count.
+    const count = understood + (fits && !textShown ? 1 : 0)
+    setUnderstood(count)
+    finishOrNext(count)
+  }
+  const start = (l: Level) => { setLevel(l); setUnderstood(0); goTo(0) }
+  const again = () => { setScript(nextScript(call, true)); setUnderstood(0); setAt(-1) }
 
   if (!turn) {
     return (
       <Page bar={0}>
-        <div class="caller"><strong>{call.title}</strong><p class="soft">{call.intro}</p></div>
-        <div class="actions"><button class="btn" onClick={() => goTo(0)}>{S.callStart}</button></div>
+        <div class="caller"><strong>{call.title}</strong><p class="soft">{intro}</p></div>
+        <div class="actions">
+          <button class="btn" onClick={() => start('choose')}>{S.callStart}</button>
+          <button class="btn second" onClick={() => start('write')}>{S.callWrite}</button>
+          <a class="btn second" href={`#/calls/${call.id}/ai`}>{S.ai.talk}</a>
+        </div>
       </Page>
     )
   }
   if (!reply) {
     return (
       <Page title={S.callEnded}>
-        <p>{S.callResult(understood, repliesIn(call))}</p>
+        <p>{(level === 'write' ? S.callWrote : S.callResult)(understood, repliesIn(turns))}</p>
         {call.lesson && <p class="hint">{call.lesson}</p>}
         <p class="soft">{S.callClean}</p>
         <div class="talk">
-          {call.turns.flatMap((t, i) => [
+          {turns.flatMap((t, i) => [
             <Said key={`${i}-them`} text={t.text} meaning={t.meaning} />,
             t.reply && <Said key={`${i}-me`} text={t.reply.answer} meaning={t.reply.meaning} mine />,
           ])}
         </div>
         <div class="actions">
           <a class="btn" href="#/calls">{S.callOthers}</a>
-          <button class="btn second" onClick={() => { setUnderstood(0); goTo(0) }}>{S.callAgain}</button>
+          <button class="btn second" onClick={again}>{S.callAgain}</button>
         </div>
       </Page>
     )
   }
   return (
-    <Page bar={at / call.turns.length}>
-      <div class="caller"><strong>{call.title}</strong><p class="soft">{S.callTalking}</p></div>
+    <Page bar={at / turns.length}>
+      <div class="caller"><strong>{call.title}</strong><p class="soft">{level === 'write' ? S.callWriting : S.callTalking}</p></div>
       <div class="exercise" key={at} data-call-turn={at}>
         {silent && <p class="note bad" role="alert">{S.callNoSound}</p>}
-        {(textShown || chosen) && <div class="talk"><Said text={turn.text} meaning={chosen && turn.meaning} /></div>}
-        {chosen
+        {(textShown || chosen !== undefined) && <div class="talk"><Said text={turn.text} meaning={chosen !== undefined ? turn.meaning : undefined} /></div>}
+        {level === 'write'
+          ? <OwnReply reply={reply} given={chosen} onAnswer={text => { hangUp(); setChosen(text); playRecording(reply.answer) }} onNext={ownReply} listen={() => void listen()} showText={textShown ? undefined : () => setTextShown(true)} />
+          : chosen
           ? (
             <>
               <Feedback verdict={chosen === reply.answer ? 'correct' : 'wrong'} answer={reply.answer} meaning={reply.meaning} mistake={<WrongPick picked={chosen} right={reply.answer} foreign />} />
-              <div class="actions"><button class="btn" data-next ref={el => el?.focus()} onClick={finishOrNext}>{S.next}</button></div>
+              <div class="actions"><button class="btn" data-next ref={el => el?.focus()} onClick={() => finishOrNext()}>{S.next}</button></div>
             </>
           )
           : (
             <>
               <button class="btn second" onClick={() => void listen()}>{S.callRepeatHelp}: <Foreign>{S.callRepeat}</Foreign></button>
               {!textShown && <button class="link" onClick={() => setTextShown(true)}>{S.callShowText}</button>}
-              <div class="actions">{options!.map(o => <button key={o} class="opt" onClick={() => answer(o)}><Foreign>{o}</Foreign></button>)}</div>
+              <div class="actions">{options && options.map(o => <button key={o} class="opt" onClick={() => answer(o)}><Foreign>{o}</Foreign></button>)}</div>
             </>
           )}
       </div>
@@ -132,9 +171,61 @@ export function PhoneCall({ call }: { call: Call }) {
   )
 }
 
+type OwnReplyProps = {
+  reply: NonNullable<CallTurn['reply']>
+  given: string | undefined
+  onAnswer: (text: string) => void
+  onNext: (fits: boolean) => void
+  listen: () => void
+  showText: (() => void) | undefined
+}
+/** The harder level. Only the learner can tell whether other words fit too, so they compare and decide. */
+function OwnReply({ reply, given, onAnswer, onNext, listen, showText }: OwnReplyProps) {
+  const [idea, setIdea] = useState(false)
+  if (given === undefined) {
+    return (
+      <>
+        <button class="btn second" onClick={listen}>{S.callRepeatHelp}: <Foreign>{S.callRepeat}</Foreign></button>
+        {showText && <button class="link" onClick={showText}>{S.callShowText}</button>}
+        {idea ? <p class="hint">{reply.meaning}</p> : <button class="link" onClick={() => setIdea(true)}>{S.callIdea}</button>}
+        <AnswerInput onSubmit={onAnswer} />
+      </>
+    )
+  }
+  const check: Check = checkAnswer(given, reply.answer, [], KNOWN_FORMS)
+  if (check.verdict !== 'wrong') {
+    return (
+      <>
+        <Feedback verdict={check.verdict} answer={reply.answer} meaning={reply.meaning} />
+        <div class="actions"><button class="btn" data-next ref={el => el?.focus()} onClick={() => onNext(true)}>{S.next}</button></div>
+      </>
+    )
+  }
+  return (
+    <>
+      <div class="compare">
+        {given && <><span class="soft">{S.callYours}</span><p><Foreign>{given}</Foreign></p></>}
+        <span class="soft">{S.callSample}</span>
+        <p><Foreign>{reply.answer}</Foreign><br /><small>{reply.meaning}</small></p>
+      </div>
+      {given
+        ? (
+          <>
+            <p>{S.callFits}</p>
+            <div class="actions">
+              <button class="btn" onClick={() => onNext(true)}>{S.callFitsYes}</button>
+              <button class="btn second" onClick={() => onNext(false)}>{S.callFitsNo}</button>
+            </div>
+          </>
+        )
+        : <div class="actions"><button class="btn" data-next ref={el => el?.focus()} onClick={() => onNext(false)}>{S.next}</button></div>}
+    </>
+  )
+}
+
 const Said = ({ text, meaning, mine }: { text: string; meaning?: string; mine?: boolean }) => (
   <button type="button" class={`say ${mine ? 'me' : ''}`} onClick={() => { hangUp(); playRecording(text) }}>
-    <Foreign>{text}</Foreign>
+    <Speaker /><Foreign>{text}</Foreign>
     {meaning && <small>{meaning}</small>}
   </button>
 )

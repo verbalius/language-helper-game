@@ -26,6 +26,8 @@ function currentVoice(): SpeechSynthesisVoice | undefined {
   return voices[pickVoice(voices)]
 }
 
+export const hasDeviceVoice = () => currentVoice() !== undefined
+
 /** Reports whether a fitting voice exists, now and whenever the list changes: some browsers fill it late. */
 export function watchDeviceVoice(report: (exists: boolean) => void): () => void {
   const synth = globalThis.speechSynthesis

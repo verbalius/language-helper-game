@@ -1,7 +1,7 @@
 import { COURSE } from '#course'
 import { AUDIO_CACHES } from './cache.ts'
 import type { LetterLesson } from '../content/course.ts'
-import { itemsOf, type Block, type Call, type Gap } from '../content/types.ts'
+import { itemsOf, scriptsOf, type Block, type Call, type Gap } from '../content/types.ts'
 
 /** The whole sentence of a gap exercise, without the hint in brackets that some have. */
 export const spokenGap = (g: Gap) => g.text.replace('___', g.answer).replace(/\s*\([^)]*\)/g, '')
@@ -15,7 +15,7 @@ export const spokenTexts = (blocks: Block[]): string[] => [...new Set(blocks.fla
 
 export const letterWords = (lessons: LetterLesson[]): string[] => [...new Set(lessons.flatMap(l => l.letters.map(x => x.word)))]
 
-export const callTexts = (calls: Call[]): string[] => [...new Set(calls.flatMap(c => c.turns.flatMap(t => [t.text, ...(t.reply ? [t.reply.answer] : [])])))]
+export const callTexts = (calls: Call[]): string[] => [...new Set(calls.flatMap(c => scriptsOf(c).flatMap(s => s.turns).flatMap(t => [t.text, ...(t.reply ? [t.reply.answer] : [])])))]
 
 /** File name made from the text itself (cyrb53), so that changed text can never play an old recording. */
 export function audioName(text: string): string {

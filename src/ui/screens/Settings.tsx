@@ -6,7 +6,7 @@ import { setSound, speak } from '../../speech/speak.ts'
 import { makeBackup } from '../../storage/backup.ts'
 import { Page } from '../components/Page.tsx'
 import { DriveButton } from '../components/DriveButton.tsx'
-import { LanguageSwitch } from '../components/LanguageSwitch.tsx'
+import { LanguageSwitch, sharedPage } from '../components/LanguageSwitch.tsx'
 import { chosenText, useRestore } from '../restore.ts'
 import { startOver } from '../cloud.ts'
 import { go, useProgress } from '../state.ts'
@@ -14,8 +14,6 @@ import { S } from '../strings.ts'
 
 /** iPads call themselves Macs, but only they have a touch screen. */
 const APPLE_TOUCH = /iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1
-/** Kept in the Portuguese app's folder, like the privacy page. */
-const DONATE = COURSE.id === 'pt' ? 'donate-voice.html#uk' : '../donate-voice.html#pt'
 const PER_DAY = [5, 10, 15, 20, 30, 50]
 
 export function Settings() {
@@ -50,8 +48,14 @@ export function Settings() {
       )}
       <SoundChoice sound={sound} onChange={s => set({ sound: s })} />
       <Backup />
-      <a class="btn second" href={DONATE}>{S.donateVoice}</a>
-      <p class="soft">{S.donateVoiceHelp}</p>
+      <a class="btn second" href="#/ai">{S.ai.title}</a>
+      <p class="soft">{S.ai.settingsHelp}</p>
+      {COURSE.native !== 'en' && (
+        <>
+          <a class="btn second" href={sharedPage('donate-voice')}>{S.donateVoice}</a>
+          <p class="soft">{S.donateVoiceHelp}</p>
+        </>
+      )}
       <button type="button" class="btn second danger" data-reset onClick={() => void reset()}>{S.reset}</button>
       <p class="soft">{S.resetHelp}</p>
       <p class="aside">{S.voiceCredit}</p>

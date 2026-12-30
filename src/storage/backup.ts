@@ -35,6 +35,15 @@ const isProgress = (v: Record<string, unknown>): boolean =>
   (v.calls === undefined || (isObject(v.calls) && Object.values(v.calls).every(isCount))) &&
   (v.lastBackupAt === undefined || isDate(v.lastBackupAt))
 
+/** Which app made a backup that this one can't read. */
+export function courseOf(text: string): unknown {
+  try {
+    return (JSON.parse(text) as { course?: unknown }).course ?? 'pt'
+  } catch {
+    return undefined
+  }
+}
+
 export function readBackup(text: string): BackupResult {
   let data: unknown
   try {

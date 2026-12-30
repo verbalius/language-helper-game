@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs'
 import { CALLS } from '../src/content/index.ts'
 import { BLOCKS } from '../src/content/index.ts'
-import { itemsOf, type Block, type Call } from '../src/content/types.ts'
+import { itemsOf, scriptsOf, type Block, type Call } from '../src/content/types.ts'
 
 const COLUMNS = ['id', 'block', 'kind', 'pt', 'uk', 'example_pt', 'example_uk', 'label', 'local_standard', 'reviewed', 'comment']
 const cell = (v: unknown) => {
@@ -18,14 +18,14 @@ export function toCsv(blocks: Block[], calls: Call[] = []): string {
     b.conversation.forEach((l, n) =>
       rows.push([`b${b.id}-line-${n + 1}`, b.id, `conversation (${l.who})`, l.who === 'them' ? l.text : l.answer, (l.who === 'them' ? l.meaning : l.task), '', '', '', '', '', '']))
   }
-  for (const c of calls) c.turns.forEach((t, n) => {
-    const line = (who: string, text: string, meaning: string) => rows.push([`${c.id}-${n + 1}`, '', `call (${who})`, text, meaning, '', '', '', '', '', ''])
+  for (const c of calls) scriptsOf(c).forEach(({ turns }, s) => turns.forEach((t, n) => {
+    const line = (who: string, text: string, meaning: string) => rows.push([`${c.id}${s ? `-script${s + 1}` : ''}-${n + 1}`, '', `call (${who})`, text, meaning, '', '', '', '', '', ''])
     line('them', t.text, t.meaning)
     if (t.reply) {
       line('you', t.reply.answer, t.reply.meaning)
       t.reply.wrong.forEach(w => line('wrong reply', w, ''))
     }
-  })
+  }))
   return '\uFEFF' + rows.map(r => r.map(cell).join(',')).join('\r\n') + '\r\n'
 }
 

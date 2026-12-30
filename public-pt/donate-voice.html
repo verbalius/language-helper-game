@@ -30,6 +30,14 @@ canvas { width: 100%; height: 72px; background: var(--paper); border-radius: 8px
 #verdict { min-height: 3rem } .good { color: var(--good) } .fix { color: var(--fix) }
 #score { display: grid; gap: .4rem } #redo { justify-self: start }
 progress { width: 100%; height: .8rem; accent-color: var(--act) } details { border-top: 1px solid var(--line); padding-top: .8rem } summary { cursor: pointer; font-weight: 600 } details > * + * { margin-top: .7rem }
+button, a.button, a, summary { transition: scale .16s ease-out, background-color .16s, border-color .16s, color .16s }
+@media (hover: hover) {
+  button:not(:disabled):hover, a.button:hover { scale: 1.02; border-color: var(--act); background: color-mix(in srgb, var(--paper), var(--act) 9%) }
+  button.main:not(:disabled):hover { background: color-mix(in srgb, var(--act), var(--ink) 25%) } button.live:not(:disabled):hover { background: color-mix(in srgb, var(--live), var(--ink) 20%); border-color: transparent }
+  a:not(.button):hover, summary:hover { color: color-mix(in srgb, var(--act), var(--ink) 45%) }
+}
+button:not(:disabled):active, a.button:active { scale: .98 }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scale: none !important } }
 </style>
 <main id="setup">
   <a class="home" data-t="home"></a>
@@ -64,7 +72,7 @@ progress { width: 100%; height: .8rem; accent-color: var(--act) } details { bord
   <div class="buttons">
     <button class="main" id="go"></button>
     <button id="play"><span data-t="play"></span><kbd>P</kbd></button>
-    <button id="again"><span data-t="again"></span><kbd>R</kbd></button>
+    <button id="erase"><span data-t="erase"></span><kbd>⌫</kbd></button>
     <button id="back"><span data-t="back"></span><kbd>←</kbd></button>
     <button id="skip"><span data-t="skip"></span><kbd>→</kbd></button>
   </div>
@@ -387,35 +395,43 @@ const SENTENCES = {
 ],
 "uk": [
 "У ме́не пробле́ма. Мо́жеш щось пора́дити?",
-"Сіда́йте, будь ла́ска, па́ні Окса́но!",
-"Чолові́к, яки́й тут живе́, – мій друг.",
+"Сві́жа паляни́ця лежи́ть на рушнику́.",
 "Я чита́ла, а по́тім диви́лася фільм.",
+"Ході́мо до кна́йпи на філіжа́нку ка́ви.",
 "Їй три́дцять ро́ків, вона́ лі́карка.",
 "Якби́ я був бага́тий, я б купи́в дім.",
-"Чого́ ти чека́єш? На твоє́му мі́сці я б пішо́в.",
+"Полуни́ця росте́ за на́шою ха́тою.",
 "Я народи́вся в Португа́лії і ви́ріс бі́ля мо́ря.",
+"Йой, яки́й фа́йний батя́р!",
 "Сла́ва Украї́ні! – Геро́ям сла́ва!",
 "Дя́кую за вече́рю, усе́ було́ ду́же сма́чно!",
-"Апети́т прихо́дить під час їди́.",
-"Ким ви працю́єте? – Я вчи́тель.",
+"Апети́т прихо́дить під час ї́жі.",
+"Укрзалізни́ця пусти́ла нови́й по́тяг до Хмельни́цького.",
 "З днем наро́дження! Бажа́ю здоро́в’я та ща́стя!",
+"Цьо́ця спекла́ пля́цок зі сли́вами.",
 "Так, гамане́ць! Ви його́ знайшли́?",
 "На свята́ всі вдяга́ють вишива́нки.",
-"Ні, це безкошто́вно. Ось ва́ша поси́лка.",
 "Скі́льки люде́й, сті́льки й думо́к.",
+"Ґа́ва вкра́ла блиску́чий ґу́дзик.",
 "Споча́тку подиви́ся! Не купу́й кота́ в мішку́.",
+"Надво́рі зи́мно, а він у нови́х ме́штах.",
 "Ви́бачте, як пройти́ до вокза́лу?",
 "Сього́дні пого́да кра́ща, ніж учо́ра.",
 "Нічо́го! Є варе́ники з карто́плею.",
 "Так, здає́ться. Дві кімна́ти, ку́хня і ва́нна.",
-"Ти вже ї́деш? Щасли́вої доро́ги!",
 "Ма́єш ра́цію, приро́ду тре́ба берегти́.",
-"У вели́ких міста́х бага́то музе́їв.",
 "Я подзвони́в, щоб сказа́ти «дя́кую».",
-"Він зателефону́є за пів годи́ни до приї́зду. Це ваш но́мер?",
 "До́брий день! Я хо́чу замо́вити сто́лик на субо́ту.",
 "Зрозумі́ло. Візьмі́ть із собо́ю докуме́нти й не сні́дайте.",
 "Ми ще не ви́грали. Не кажи́ «гоп», по́ки не переско́чиш.",
+"Сіда́йте, будь ла́ска, па́ні Окса́но!",
+"Ти вже ї́деш? Щасли́вої доро́ги!",
+"У вели́ких міста́х бага́то музе́їв.",
+"Він зателефону́є за пів годи́ни до приї́зду. Це ваш но́мер?",
+"Чолові́к, яки́й тут живе́, – мій друг.",
+"Чого́ ти чека́єш? На твоє́му мі́сці я б пішо́в.",
+"Ким ви працю́єте? – Я вчи́тель.",
+"Ні, це безкошто́вно. Ось ва́ша поси́лка.",
 "Ви при́йдете до нас на вече́рю?",
 "Я не розумі́ю. Допоможі́ть мені́, будь ла́ска.",
 "Учо́ра тре́ба було́ чека́ти дві годи́ни.",
@@ -608,7 +624,7 @@ const SENTENCES = {
 "Не поспіша́йте. Ті́льки візьмі́ть яки́йсь докуме́нт.",
 "Зрозумі́ло. А яки́й у вас до́свід робо́ти з людьми́?",
 "Алло́? Вас пога́но чу́ти. Повтори́ть, будь ла́ска.",
-"Ти не голо́дний? Апети́т прихо́дить під час їди́.",
+"Ти не голо́дний? Апети́т прихо́дить під час ї́жі.",
 "Кіт – це не пробле́ма. Коли́ хо́чете подиви́тися?",
 "До́брий день! Ви сього́дні нічо́го не загуби́ли?",
 "Я не зна́ю, що купи́ти. Мо́жеш щось пора́дити?",
@@ -685,8 +701,8 @@ const T = {
     send: 'Надіслати записи', sendHelp: 'Коли закінчите, зробіть три кроки:', folder: 'Відкрити папку на Google Drive', drop: 'У папці натисніть «Створити», потім «Завантажити файл» і виберіть збережений файл. Потрібен обліковий запис Google. Папку бачать усі, хто має посилання.',
     start: 'Почати', needName: 'Напишіть ім’я або псевдонім.', needAgree: 'Без згоди записувати не можна.',
     noMic: 'Немає доступу до мікрофона. Дозвольте його в браузері й спробуйте ще раз. Найкраще працює Chrome.',
-    leave: 'Голос і мова', record: 'Записати', stop: 'Зупинити', next: 'Далі', play: 'Прослухати', again: 'Ще раз', back: 'Назад', skip: 'Пропустити',
-    count: (n, of, min) => `Записано ${n} з ${of}, ${min} хв`, save: n => `Зберегти файл із записами (${n})`, testHelp: 'Говоріть 4 секунди, а потім послухайте себе.', how: 'Натисніть «Записати», прочитайте речення вголос і натисніть «Зупинити».', reading: 'Читайте речення вголос.',
+    leave: 'Голос і мова', record: 'Записати', stop: 'Зупинити', next: 'Далі', play: 'Прослухати', erase: 'Стерти', back: 'Назад', skip: 'Пропустити',
+    count: (n, of, min) => `Записано ${n} з ${of}, ${min} хв`, save: n => `Зберегти файл із записами (${n})`, testHelp: 'Говоріть 4 секунди, а потім послухайте себе.', how: 'Натисніть «Записати», прочитайте речення вголос і натисніть «Зупинити».', wait: 'Зачекайте…', reading: 'Читайте вголос. Потім секунду помовчіть і натисніть «Зупинити».',
     points: n => `Оцінка голосу: ${n} зі 100.`, need: (n, goal) => `Ще приблизно ${n} ${n % 10 === 1 && n % 100 !== 11 || n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? 'речення' : 'речень'}, ${goal}.`, redo: n => `Перезаписати невдалі (${n})`,
     levels: ['Поки що замало записів.', 'Голос уже можна скопіювати.', 'Копія голосу вийде доброю.', 'Чудово, цього досить! Дякуємо.'],
     goals: ['щоб голос можна було скопіювати', 'щоб копія вийшла доброю', 'щоб копія вийшла якнайкращою'],
@@ -707,8 +723,8 @@ const T = {
     send: 'Enviar as gravações', sendHelp: 'Quando terminar, siga três passos:', folder: 'Abrir a pasta no Google Drive', drop: 'Na pasta, toque em «Novo», depois em «Carregar ficheiro», e escolha o ficheiro que guardou. É preciso uma Conta Google. Quem tem a ligação vê a pasta.',
     start: 'Começar', needName: 'Escreva um nome ou uma alcunha.', needAgree: 'Sem consentimento não é possível gravar.',
     noMic: 'Sem acesso ao microfone. Autorize-o no navegador e tente outra vez. O Chrome é o que funciona melhor.',
-    leave: 'Voz e língua', record: 'Gravar', stop: 'Parar', next: 'Seguinte', play: 'Ouvir', again: 'Repetir', back: 'Anterior', skip: 'Saltar',
-    count: (n, of, min) => `${n} de ${of} gravadas, ${min} min`, save: n => `Guardar o ficheiro com as gravações (${n})`, testHelp: 'Fale durante 4 segundos e depois ouça-se.', how: 'Toque em «Gravar», leia a frase em voz alta e toque em «Parar».', reading: 'Leia a frase em voz alta.',
+    leave: 'Voz e língua', record: 'Gravar', stop: 'Parar', next: 'Seguinte', play: 'Ouvir', erase: 'Apagar', back: 'Anterior', skip: 'Saltar',
+    count: (n, of, min) => `${n} de ${of} gravadas, ${min} min`, save: n => `Guardar o ficheiro com as gravações (${n})`, testHelp: 'Fale durante 4 segundos e depois ouça-se.', how: 'Toque em «Gravar», leia a frase em voz alta e toque em «Parar».', wait: 'Espere…', reading: 'Leia em voz alta. Depois fique um segundo em silêncio e toque em «Parar».',
     points: n => `Pontuação da voz: ${n} em 100.`, need: (n, goal) => n === 1 ? `Grave mais uma frase ${goal}.` : `Grave mais umas ${n} frases ${goal}.`, redo: n => `Repetir as que ficaram mal (${n})`,
     levels: ['Ainda há poucas gravações.', 'Já dá para copiar a voz.', 'Já dá para fazer uma boa cópia da voz.', 'Excelente, já chega! Obrigado.'],
     goals: ['para ser possível copiar a voz', 'para a cópia ficar boa', 'para a cópia ficar excelente'],
@@ -728,6 +744,8 @@ const ENOUGH = 30
 const LEVELS = [[0, 0], [15, 40], [35, 70], [60, 100]]
 /** Silence that each clip keeps around its speech. */
 const MARGINS = 0.7
+/** Seconds always cut from the start of a take, for the sound of the button, and recorded after the press that ends it, for the last word. */
+const BUTTON = 0.2
 const $ = id => document.getElementById(id)
 const plain = s => s.replaceAll('\u0301', '')
 const slug = s => s.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '')
@@ -799,21 +817,25 @@ function highs(raw, rate) {
 /** Wireless earbuds send a voice like a phone call: without the high sounds, where even a silent room has some noise. */
 const isNarrow = (samples, rate, speech) => rate <= 32000 || highs(samples, rate) < speech * 0.0003
 
-/** Cuts the silence at both ends and names what is wrong with the take. */
-function judge(raw, rate, text) {
+/** Cuts `lead` seconds from the start and then the silence at both ends, and names what is wrong with the take. */
+function judge(raw, rate, text, lead = 0) {
   const step = Math.round(rate / 100), levels = []
   for (let i = 0; i + step <= raw.length; i += step) { let sum = 0; for (let j = i; j < i + step; j++) sum += raw[j] ** 2; levels.push(Math.sqrt(sum / step)) }
-  const sorted = [...levels].sort((a, b) => a - b), noise = sorted[Math.floor(sorted.length * .05)] ?? 0, top = sorted[Math.floor(sorted.length * .95)] ?? 0
+  const start = Math.round(lead * 100), end = levels.length
+  const sorted = levels.slice(start).sort((a, b) => a - b), noise = sorted[Math.floor(sorted.length * .05)] ?? 0, top = sorted[Math.floor(sorted.length * .95)] ?? 0
   const limit = Math.max(noise * 3, top * .04, .0008)
   // A click of the mouse is shorter than any sound of speech.
   const heard = levels.map((l, i) => l > limit && [i - 2, i - 1, i + 1, i + 2].filter(k => levels[k] > limit).length >= 2)
-  const first = heard.indexOf(true), last = heard.lastIndexOf(true), length = plain(text).length
-  if (first < 0 || top < .002 || (last - first) / 100 < length * .025) return { problem: 'silent' }
-  const from = Math.max(0, first - 30) * step, to = Math.min(raw.length, (last + 41) * step), samples = raw.slice(from, to)
+  const inner = heard.slice(start), first = start + inner.indexOf(true), last = start + inner.lastIndexOf(true), length = plain(text).length
+  if (!inner.includes(true) || top < .002 || (last - first) / 100 < length * .025) return { problem: 'silent' }
+  const from = Math.max(start, first - 30) * step, to = Math.min(end, last + 41) * step, samples = raw.slice(from, to)
   let peak = 0, gap = 0, longest = 0
   for (const x of samples) peak = Math.max(peak, Math.abs(x))
   for (let i = first; i <= last; i++) { gap = heard[i] ? 0 : gap + 1; longest = Math.max(longest, gap) }
-  const problem = isNarrow(samples, rate, top) ? 'narrow' : peak > .985 ? 'loud' : first < 8 || levels.length - last < 8 ? 'cut' : top < .012 ? 'quiet' : top < noise * 14 ? 'noisy' : longest > 130 ? 'long' : undefined
+  // A press is over quickly, so a longer sound in the part cut off was speech.
+  const spoken = heard.slice(0, start).some((_, i, part) => i >= 14 && part.slice(i - 14, i + 1).every(Boolean))
+  const lost = first - start < 8 || end - last < 8 || spoken
+  const problem = isNarrow(samples, rate, top) ? 'narrow' : peak > .985 ? 'loud' : lost ? 'cut' : top < .012 ? 'quiet' : top < noise * 14 ? 'noisy' : longest > 130 ? 'long' : undefined
   return { samples, problem }
 }
 
@@ -842,7 +864,7 @@ function show() {
   $('text').textContent = text
   $('go').innerHTML = `${live ? t.stop : clip ? t.next : t.record}<kbd>${document.documentElement.lang === 'pt' ? 'espaço' : 'пробіл'}</kbd>`
   $('go').classList.toggle('live', live)
-  for (const id of ['play', 'again']) $(id).disabled = !clip || live
+  for (const id of ['play', 'erase']) $(id).disabled = !clip || live
   for (const id of ['back', 'skip', 'save', 'leave', 'useOwn', 'wipe']) $(id).disabled = live
   const seconds = [...clips.values()].reduce((n, c) => n + c.pcm.length / c.rate, 0)
   $('count').textContent = t.count(list.filter(s => clips.has(s)).length, list.length, (seconds / 60).toFixed(1).replace('.', ','))
@@ -857,16 +879,32 @@ function show() {
 }
 function hush() { try { playing?.stop() } catch {} playing = undefined }
 function move(to) { if (chunks || busy) return; hush(); at = Math.min(list.length - 1, Math.max(0, to)); show() }
-function record() { if (chunks || busy) return; hush(); chunks = []; show() }
+function record() {
+  if (chunks || busy) return
+  hush(); const take = chunks = []; show()
+  $('verdict').textContent = t.wait
+  setTimeout(() => { if (chunks === take) $('verdict').textContent = t.reading }, 500)
+}
+/** Takes the recording away; a new one starts only with the main button. */
+async function erase() {
+  const text = list[at]; if (!clips.has(text) || chunks || busy) return
+  hush(); busy = true
+  try { await store('readwrite', s => s.delete([voice, text])); clips.delete(text); show() }
+  finally { busy = false }
+}
 async function stop() {
+  if (busy) return
+  busy = true
+  try { await new Promise(r => setTimeout(r, BUTTON * 1000)); await keep() }
+  finally { busy = false }
+}
+async function keep() {
   const raw = joined(chunks), text = list[at]; chunks = undefined
-  const { samples, problem } = judge(raw, audio.sampleRate, text)
+  const { samples, problem } = judge(raw, audio.sampleRate, text, BUTTON)
   if (!samples) { show(); $('verdict').className = 'fix'; $('verdict').textContent = t.better + t[problem]; return }
   const clip = { pcm: Int16Array.from(samples, x => Math.max(-32768, Math.min(32767, Math.round(x * 32767)))), rate: audio.sampleRate, problem, at: Date.now() }
-  busy = true
   try { await store('readwrite', s => s.put(clip, [voice, text])); clips.set(text, clip); show() }
   catch { show(); $('verdict').className = 'fix'; $('verdict').textContent = t.full }
-  finally { busy = false }
 }
 function sound(samples, rate) {
   hush(); const b = audio.createBuffer(1, samples.length, rate); b.copyToChannel(samples, 0)
@@ -947,7 +985,7 @@ $('start').onclick = async () => {
   $('setup').hidden = true; $('studio').hidden = false; show()
 }
 $('leave').onclick = () => { hush(); stream.getTracks().forEach(x => x.stop()); $('agree').checked = false; $('studio').hidden = true; $('setup').hidden = false }
-$('go').onclick = press; $('play').onclick = play; $('again').onclick = record; $('save').onclick = save
+$('go').onclick = press; $('play').onclick = play; $('erase').onclick = erase; $('save').onclick = save
 $('redo').onclick = () => {
   // The next one after this sentence, then from the start again.
   const order = [...list.keys()].map(i => (at + 1 + i) % list.length)
@@ -959,8 +997,8 @@ $('useOwn').onclick = () => { localStorage.setItem(ownKey(), $('own').value); fi
 $('wipe').onclick = async () => { if (!clips.size || !confirm(t.sure(clips.size))) return; await store('readwrite', s => s.delete(range())); clips.clear(); move(0) }
 addEventListener('keydown', e => {
   if ($('studio').hidden || e.repeat || e.metaKey || e.ctrlKey || e.altKey || /TEXTAREA|SELECT|INPUT/.test(e.target.tagName)) return
-  const act = { Space: press, KeyP: play, KeyR: record, ArrowLeft: () => move(at - 1), ArrowRight: () => move(at + 1) }[e.code]
-  if (act && !(e.code === 'KeyR' && !clips.has(list[at]))) { e.preventDefault(); act() }
+  const act = { Space: press, KeyP: play, Backspace: erase, Delete: erase, ArrowLeft: () => move(at - 1), ArrowRight: () => move(at + 1) }[e.code]
+  if (act) { e.preventDefault(); act() }
 })
 addEventListener('beforeunload', e => { if (chunks) e.preventDefault() })
 const [name, lang] = JSON.parse(localStorage.getItem('voice') ?? '[""]'); $('name').value = name; $('lang').value = { '#uk': 'uk', '#pt': 'pt' }[location.hash] ?? lang ?? (navigator.languages.find(l => /^(pt|uk)/.test(l))?.slice(0, 2) || 'uk')

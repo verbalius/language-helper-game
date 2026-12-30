@@ -34,7 +34,7 @@ export async function chosenText(input: HTMLInputElement): Promise<string | unde
 }
 
 const HANDED_OVER = 'backup-for-the-other-app'
-/** A backup of the other app is opened there: both live on one site, so this tab can carry it over. */
+/** A backup of another app is opened there: they all live on one site, so this tab can carry it over. */
 export const handOver = (text: string) => sessionStorage.setItem(HANDED_OVER, text)
 export function takeOver(): string | null {
   const text = sessionStorage.getItem(HANDED_OVER)

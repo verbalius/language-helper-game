@@ -1,6 +1,6 @@
 import type { Sound } from '../core/progress.ts'
 import { playRecording, stopRecording } from './audio.ts'
-import { speakWithDevice, stopDevice } from './device.ts'
+import { hasDeviceVoice, honoursVoice, speakWithDevice, stopDevice } from './device.ts'
 
 let sound: Sound = 'recorded'
 export const setSound = (s: Sound) => { sound = s }
@@ -14,4 +14,12 @@ export function speak(text: string) {
 export function stopSpeaking() {
   stopRecording()
   stopDevice()
+}
+
+/** Whether this device can say a sentence that has no recording, in the accent taught. */
+export const canSayAnything = () => honoursVoice(navigator.userAgent) && hasDeviceVoice()
+/** Says a sentence that has no recording. */
+export function sayAnything(text: string) {
+  stopRecording()
+  if (canSayAnything()) speakWithDevice(text)
 }

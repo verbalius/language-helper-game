@@ -53,7 +53,8 @@ export function reflexive(v: UkVerb, inf: string, meaning: string, extra: Extra 
 const pastOf = (inf: string): Four => each(inf.slice(0, -2), ['в', 'ла', 'ло', 'ли'])
 const rows = (persons: string[], forms: string[], irregular = false): VerbRow[] => forms.map((form, i) => ({ person: persons[i]!, form, irregular })).filter(r => r.form)
 
-export function infoOf(v: UkVerb): VerbInfo {
+/** `par` or `pair` introduces the verb of the other aspect. */
+export function infoOf(v: UkVerb, pair = 'par'): VerbInfo {
   const past = v.past ?? pastOf(v.inf)
   const future = v.perfective ? v.forms : v.inf === 'бу́ти' ? WILL : WILL.map((w, i) => (v.forms[i] ? `${w} ${v.inf}` : ''))
   const table = (tense: string): VerbRow[] => {
@@ -64,7 +65,7 @@ export function infoOf(v: UkVerb): VerbInfo {
   }
   return {
     inf: v.inf,
-    meaning: v.meaning + (v.pair ? ` (par: ${v.pair})` : ''),
+    meaning: v.meaning + (v.pair ? ` (${pair}: ${v.pair})` : ''),
     irregular: Boolean(v.irregular),
     forms: new Set([v.inf, ...v.forms, ...past, ...(v.imperative ?? [])].filter(Boolean).map(f => f.replaceAll('\u0301', ''))),
     table,

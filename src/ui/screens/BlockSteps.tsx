@@ -14,6 +14,7 @@ export function BlockSteps({ block }: { block: Block }) {
           <li key={s}><a href={`#/block/${block.id}/${s}`}><span>{S.steps[s]}</span>{done.includes(s) && <span class="soft">✓ {S.stepDone}</span>}</a></li>
         ))}
       </ol>
+      <a class="btn second" href={`#/block/${block.id}/ai`}>{S.ai.talk}</a>
       {!done.includes('conversation') && <p class="soft">{S.skipByTalk}</p>}
     </Page>
   )

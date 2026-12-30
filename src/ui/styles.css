@@ -35,19 +35,14 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 main.welcome { justify-content: center; }
 .welcome h1 { margin: .75rem 0 .25rem; }
 .welcome .actions { margin-top: 0; }
-.direction { display: grid; grid-template-columns: repeat(3, minmax(0, 8rem)); justify-content: center; align-items: stretch; gap: .5rem .9rem; text-align: center; font-weight: 650; font-size: 1.2rem; perspective: 30rem; }
-.direction > svg { width: 100%; border-radius: 8px; }
-/* Turned over like a card: seen from behind, the same arrow points the other way. */
-.direction .btn { display: grid; place-content: center; padding: 0; transition: transform .7s cubic-bezier(.5, 0, .3, 1.35); }
-/* A glint now and then says that it can be pressed. */
-.direction .btn { position: relative; overflow: hidden; }
-.direction .btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, color-mix(in srgb, var(--cobalt) 30%, transparent) 50%, transparent 65%); transform: translateX(-100%); animation: glint 3.5s ease-in-out .8s infinite; }
-@keyframes glint { 30%, 100% { transform: translateX(100%); } }
-.direction .btn[data-direction=pt] { transform: rotateY(-180deg); }
-.direction .arrow { width: 3.75rem; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
-.start-extras { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: 1rem; }
+.btn.quiet { background: none; color: var(--soft); }
+.flags { display: grid; grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); gap: .75rem; }
+.flags .btn { display: grid; justify-items: center; gap: .6rem; padding: .9rem .4rem; font-size: 1rem; }
+.flags svg { width: 100%; max-width: 6.5rem; border-radius: 6px; }
+.start-extras { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-top: 1rem; }
+.start-extras > * { flex: 0 1 calc(50% - .3rem); }
 .start-extras .btn { display: grid; place-content: center; height: 100%; font-size: .95rem; line-height: 1.35; }
-.start-extras .note { grid-column: 1 / -1; order: 1; }
+.start-extras .note { flex-basis: 100%; order: 1; }
 .course > svg { width: 3rem; border-radius: 4px; flex: none; }
 .bar { flex: 1; height: 6px; background: var(--line); }
 .bar i { display: block; height: 100%; background: var(--ochre); transition: width .2s; }
@@ -75,7 +70,12 @@ main.welcome { justify-content: center; }
 .meaning { font-size: 1.2rem; margin-top: .4rem; }
 .prompt { font-size: 1.75rem; line-height: 1.2; font-weight: 650; }
 .example { border-left: 3px solid var(--ochre); padding-left: .85rem; margin-top: 1rem; }
-.example button { padding: .3rem 0; text-align: left; }
+.example button { padding: .3rem 0; text-align: left; display: flex; align-items: flex-start; gap: .5rem; }
+.speaker { width: 1.25em; height: 1.25em; flex: none; color: var(--cobalt); }
+.example .speaker { width: 1.35rem; height: 1.35rem; margin-top: .15rem; }
+.speak .speaker { vertical-align: -.3em; margin-right: .4rem; }
+.letters .speaker { vertical-align: -.25em; margin-right: .35rem; }
+.say .speaker { color: inherit; width: 1.15em; height: 1.15em; vertical-align: -.22em; margin-right: .4rem; }
 .example .pt { font-size: 1.15rem; }
 .choice { border: 0; margin: 0; padding: 0; display: grid; gap: .5rem; }
 .choice legend { font-weight: 600; padding: 0 0 .5rem; }
@@ -124,7 +124,16 @@ form .actions { margin-top: 0; padding-top: .4rem; }
 .verbs h2 { font-size: 1rem; }
 .setting { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .85rem 1rem; background: var(--glaze); border-radius: 10px; }
 .setting select { min-width: 0; font: inherit; color: inherit; background: var(--ground); border: 1.5px solid var(--line); border-radius: 8px; padding: .4rem .6rem; }
-.setting input { accent-color: var(--cobalt); width: 1.4rem; height: 1.4rem; flex: none; }
+.setting input { accent-color: var(--cobalt); width: 1.4rem; height: 1.4rem; flex: none; } 
+.compare { display: grid; gap: .25rem; background: var(--glaze); padding: .85rem 1rem; border-radius: 10px; }
+.compare p { margin: 0 0 .5rem; font-size: 1.15rem; }
+.compare p:last-child { margin-bottom: 0; }
+.compare small { font-size: .95rem; }
+.slip { display: grid; gap: .25rem; background: var(--glaze); padding: .85rem 1rem; border-radius: 10px; }
+.slip p { margin: 0; }
+.slip .pt { font-size: 1.15rem; }
+.slip .better { font-weight: 600; }
+.advice { margin: 0; padding-left: 1.2rem; display: grid; gap: .5rem; }
 .hint { background: var(--glaze); padding: .85rem 1rem; border-left: 3px solid var(--ochre); display: grid; gap: .5rem; }
 .hint button { justify-self: start; font-weight: 600; padding: .4rem 0; color: var(--cobalt); }
 .btn.danger { color: var(--bad); margin-top: 1.5rem; }
@@ -146,8 +155,36 @@ form .actions { margin-top: 0; padding-top: .4rem; }
 .letters button { width: 100%; display: grid; grid-template-columns: 4.5rem 1fr; align-items: center; gap: .75rem; padding: .7rem 1rem; background: var(--glaze); text-align: left; }
 .letter { font-size: 1.9rem; font-weight: 600; color: var(--cobalt); }
 .board { margin-top: .6rem; display: grid; gap: 4px; }
-.board .keys { gap: 3px; margin: 0; }
-.board .keys button { padding: .4rem 0; min-width: 0; font-size: 1.15rem; border-radius: 6px; }
-.board .wide { grid-template-columns: 3fr 1fr; }
-form > .link { width: 100%; }
-@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
+.board .keys { display: flex; justify-content: center; gap: 3px; }
+.board .keys button { flex: 0 0 calc((100% - 3px * (var(--widest) - 1)) / var(--widest)); padding: .4rem 0; min-width: 0; font-size: 1.15rem; border-radius: 6px; }
+.board .wide button { flex: 3 1 0; }
+.board .keys .erase { flex-grow: 1; max-width: calc(200% / var(--widest)); background: var(--line); }
+.board .wide .mark { flex: 0 0 11%; }
+.board .wide .enter { flex-grow: 1; background: var(--cobalt); color: var(--on-cobalt); }
+.board .enter:disabled { opacity: .45; cursor: default; }
+.board svg { display: block; height: 1.5rem; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Under the mouse: buttons grow a little and take on colour, text links darken. Not on touch screens, where hover sticks after a tap.
+   They grow instead of rising, because a rising button flickers when the pointer is on its lower edge. */
+.btn, .opt, .rate button, .keys button, .talk button.say, .steps a, .choice label, .letters button, .verbs summary, .notice, .link, .speak, .top a, .example button, .hint button, .languages a, .panel svg {
+  transition: scale .16s ease-out, background-color .16s, box-shadow .16s, color .16s;
+}
+.panel button { overflow: hidden; }
+@media (hover: hover) {
+  .btn:not(:disabled):hover { scale: 1.02; background: color-mix(in srgb, var(--cobalt), var(--ink) 25%); }
+  .btn.second:not(:disabled):hover, .opt:not(:disabled):hover { scale: 1.02; background: color-mix(in srgb, var(--glaze), var(--cobalt) 9%); box-shadow: inset 0 0 0 1.5px var(--cobalt); }
+  .btn.danger:not(:disabled):hover { background: var(--bad-bg); box-shadow: inset 0 0 0 1.5px var(--bad); }
+  .btn.quiet:hover { background: color-mix(in srgb, transparent, var(--cobalt) 9%); color: var(--ink); }
+  .rate button:hover, .keys button:not(:disabled):hover { scale: 1.06; background: color-mix(in srgb, var(--glaze), var(--cobalt) 14%); }
+  .board .enter:not(:disabled):hover { background: color-mix(in srgb, var(--cobalt), var(--ink) 25%); }
+  .talk button.say:hover { scale: 1.02; }
+  .steps a:hover, .choice label:not(:has(:disabled)):hover, .letters button:hover, .verbs summary:hover { background: color-mix(in srgb, var(--glaze), var(--cobalt) 9%); }
+  .panel button:hover svg { scale: 1.08; }
+  .languages a:hover { background: color-mix(in srgb, var(--glaze), var(--cobalt) 9%); }
+  .notice:hover { box-shadow: inset 0 0 0 1.5px currentColor; }
+  a:not([class]):hover, .link:hover, .speak:hover, .top a:hover, .example button:hover, .hint button:hover { color: color-mix(in srgb, var(--cobalt), var(--ink) 45%); }
+}
+.btn:not(:disabled):active, .opt:not(:disabled):active, .rate button:active, .keys button:not(:disabled):active, .talk button.say:active { scale: .98; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; scale: none !important; } }
+.stack { display: grid; gap: .4rem; }
+.plain { text-align: left; font: inherit; color: inherit; padding: 0; }
+.say .link { display: block; font-size: .87rem; padding: .3rem 0 0; }

@@ -6,6 +6,7 @@
   "imports": {
     "#course": {
       "uk": "./src/courses/uk/index.ts",
+      "en": "./src/courses/en/index.ts",
       "default": "./src/courses/pt/index.ts"
     }
   },
@@ -13,18 +14,23 @@
     "dev": "vite",
     "dev:pt": "npm run dev",
     "dev:uk": "COURSE=uk vite --port 5189",
-    "build": "tsc --noEmit && vite build && COURSE=uk vite build",
+    "dev:en": "COURSE=en vite --port 5187",
+    "build": "tsc --noEmit && vite build && COURSE=uk vite build && COURSE=en vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "progress": "node scripts/progress.ts",
     "check:content:pt": "node scripts/check-content.ts --complete",
     "check:content:uk": "node --conditions=uk scripts/check-content.ts --complete",
+    "check:content:en": "node --conditions=en scripts/check-content.ts --complete",
     "export:csv": "node scripts/export-csv.ts",
     "recorder": "vite --config recorder/vite.config.ts --open",
     "check:audio:pt": "node scripts/check-audio.ts",
     "check:audio:uk": "node --conditions=uk scripts/check-audio.ts",
-    "make:audio:pt": "node scripts/use-takes.ts && node scripts/audio-list.ts | .tts/voca/venv/bin/python scripts/make-audio-pt.py && node scripts/audio-list.ts | .tts/venv/bin/python scripts/make-audio-piper.py",
-    "make:audio:uk": "node --conditions=uk scripts/audio-list.ts | .tts/omni/bin/python scripts/make-audio-uk.py",
+    "check:audio:en": "node --conditions=en scripts/check-audio.ts",
+    "make:audio:pt": "node scripts/use-takes.ts && node scripts/audio-list.ts | .tts/voca/venv/bin/python scripts/make-audio-pt.py && node scripts/audio-list.ts | .tts/pokka/bin/python scripts/make-audio-pokka.py pt && node scripts/audio-list.ts | .tts/venv/bin/python scripts/make-audio-piper.py",
+    "make:audio:uk": "node --conditions=uk scripts/audio-list.ts | .tts/pokka/bin/python scripts/make-audio-pokka.py uk",
+    "make:audio:en": "node --conditions=en scripts/audio-list.ts | .tts/pokka/bin/python scripts/make-audio-pokka.py en",
     "e2e": "playwright test"
   },
   "dependencies": {
