@@ -9,7 +9,6 @@ export { PACKS } from './blocks.ts'
 export const CALLS = withMore(FIRST_CALLS, MORE)
 
 export const STRINGS = englishStrings('Portuguese', {
-  appName: 'Everyday Portuguese',
   callRepeat: S.callRepeat,
   levels: ['Everyday life', 'What happened', 'How it used to be', 'Plans and advice', 'Opinions'],
   tenses: { present: 'Present', preterite: 'Past, completed', imperfect: 'Past, ongoing', future: 'Future', conditional: 'Conditional (would)', presentSubjunctive: 'Present subjunctive' },

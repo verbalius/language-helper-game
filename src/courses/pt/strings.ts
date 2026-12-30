@@ -7,7 +7,6 @@ const days = (n: number) => plural(n, 'день', 'дні', 'днів')
 
 export const S = {
   days,
-  appName: 'Португальська на щодень',
   tileName: (id: number, title: string | undefined, state: string) => `Блок ${id}${title ? `, ${title}` : ''}, ${state}`,
   streak: (n: number) => (n === 0 ? 'Почніть сьогодні' : `${days(n)} поспіль`),
   verbs: 'Дієслова',

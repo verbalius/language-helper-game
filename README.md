@@ -2,7 +2,7 @@
 
 Three free browser games that share one engine, for speakers of Ukrainian, Portuguese and English:
 
-- **[Португальська на щодень](https://verbalius.github.io/ua-pt/)** teaches European Portuguese, explained in Ukrainian or English.
+- **[Португальська на щодень](https://verbalius.github.io/language-helper-game/)** teaches European Portuguese, explained in Ukrainian or English.
 - **Ucraniano para o dia a dia** teaches Ukrainian, starting with the alphabet, explained in Portuguese or English. It is published in the folder `uk/` of the same site.
 - **English for every day** teaches British English, explained in Ukrainian or Portuguese. It is published in the folder `en/`.
 

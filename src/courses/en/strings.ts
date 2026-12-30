@@ -7,7 +7,6 @@ export const STRINGS: Record<'uk' | 'pt', Strings> = {
   uk: {
     ...UKRAINIAN,
     callRepeat,
-    appName: 'Англійська на щодень',
     ask: { ...UKRAINIAN.ask, type: 'Напишіть англійською', say: 'Скажіть уголос англійською' },
     mistake: { ...UKRAINIAN.mistake, otherArticle: 'Артикль не той.' },
     soundDeviceMissing: 'У цьому браузері надійного британського голосу немає.',
@@ -18,7 +17,6 @@ export const STRINGS: Record<'uk' | 'pt', Strings> = {
   pt: {
     ...PORTUGUESE,
     callRepeat,
-    appName: 'Inglês para o dia a dia',
     ask: { ...PORTUGUESE.ask, type: 'Escreva em inglês', say: 'Diga em voz alta em inglês' },
     mistake: { ...PORTUGUESE.mistake, otherArticle: 'O artigo não é esse.' },
     soundDeviceMissing: 'Este navegador não tem uma voz britânica fiável.',

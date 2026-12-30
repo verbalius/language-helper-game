@@ -6,7 +6,6 @@ const days = (n: number) => count(n, 'dia', 'dias')
 
 export const S: Strings = {
   days,
-  appName: 'Ucraniano para o dia a dia',
   tileName: (id, title, state) => `Bloco ${id}${title ? `, ${title}` : ''}, ${state}`,
   streak: n => (n === 0 ? 'Comece hoje' : `${days(n)} ${n === 1 ? 'seguido' : 'seguidos'}`),
   verbs: 'Verbos',

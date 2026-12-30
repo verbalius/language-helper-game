@@ -5,7 +5,7 @@ const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? on
 const days = (n: number) => count(n, 'day')
 
 /** The interface in British English, for either of the courses explained in it. */
-export const englishStrings = (taught: string, own: Pick<Strings, 'appName' | 'callRepeat' | 'levels' | 'tenses' | 'voiceCredit'>): Strings => ({
+export const englishStrings = (taught: string, own: Pick<Strings, 'callRepeat' | 'levels' | 'tenses' | 'voiceCredit'>): Strings => ({
   ...own,
   days,
   tileName: (id, title, state) => `Block ${id}${title ? `, ${title}` : ''}, ${state}`,

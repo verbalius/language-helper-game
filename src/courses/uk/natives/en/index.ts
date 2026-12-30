@@ -10,7 +10,6 @@ export const CALLS = withMore(FIRST_CALLS, MORE)
 export { ENGLISH_SCRIPT_STRINGS as SCRIPT_STRINGS } from '../../../english-strings.ts'
 
 export const STRINGS = englishStrings('Ukrainian', {
-  appName: 'Everyday Ukrainian',
   callRepeat: S.callRepeat,
   levels: ['Everyday life', 'What happened', 'People and places', 'Plans and advice', 'Opinions'],
   tenses: { present: 'Present', past: 'Past', future: 'Future', imperative: 'Imperative' },

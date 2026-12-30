@@ -14,7 +14,6 @@ addEventListener('gesturestart', e => e.preventDefault())
 
 // The page itself is in the course's first language.
 document.documentElement.lang = { uk: 'uk', pt: 'pt-PT', en: 'en-GB' }[COURSE.native]
-document.title = COURSE.strings.appName
 
 await startProgress()
 startCloud()

@@ -26,7 +26,7 @@ export default defineConfig({
     preact(),
     {
       name: 'app-names',
-      transformIndexHtml: html => html.replace('lang="uk"', `lang="${app.lang}"`).replaceAll('#2348a8', app.color).replace(/<title>.*<\/title>/, `<title>${app.name}</title>`),
+      transformIndexHtml: html => html.replace('lang="uk"', `lang="${app.lang}"`).replaceAll('#2348a8', app.color),
     },
     VitePWA({
       registerType: 'prompt',
