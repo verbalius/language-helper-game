@@ -86,7 +86,7 @@ export const CALLS: Call[] = [
     id: 'plumber',
     level: 3,
     title: 'Сантехнік',
-    intro: 'Ви викликали сантехніка, бо на кухні протікає труба. Він передзвонює.',
+    intro: 'Ви викликали сантехніка, бо на кухні протікає труба. Вам передзвонюють.',
     turns: [
       turn('Estou? Ligou-me por causa de uma fuga de água?', 'Алло? Ви мені телефонували через протікання?',
         'Liguei, sim. É um cano na cozinha.', 'Так, телефонував. Це труба на кухні.', 'Não, o cão não fugiu.', 'Sim, bebo muita água.'),
@@ -110,7 +110,7 @@ export const CALLS: Call[] = [
       turn('Sim, quem fala?', 'Так, хто це?',
         'Boa tarde, ligo por causa do anúncio do apartamento.', 'Добрий день, я щодо оголошення про квартиру.', 'Boa tarde, falo português e inglês.', 'Boa tarde, é o apartamento que fala.'),
       turn('Ah, o T2! Olhe, já tenho várias pessoas interessadas. É para quantos?', 'А, двокімнатна з вітальнею! Слухайте, охочих уже кілька. На скількох людей?',
-        'É para mim e para a minha mulher.', 'Для мене й дружини.', 'É para as duas e meia.', 'Não estou interessado em várias pessoas.'),
+        'É para mim e para o meu marido.', 'Для мене й чоловіка.', 'É para as duas e meia.', 'Não estou interessada em várias pessoas.'),
       turn('E animais, têm? É que o senhorio não aceita cães.', 'А тварини є? Бо власник не приймає із собаками.',
         'Não, não temos animais.', 'Ні, тварин у нас немає.', 'Sim, somos muito animados.', 'O senhor aceita bem os cães.'),
       turn('A renda são setecentos e cinquenta, com água incluída, mas a luz é à parte. E pede-se duas rendas de caução.', 'Оренда – сімсот п’ятдесят, вода включена, а світло окремо. І ще два місяці застави.',
@@ -185,7 +185,7 @@ export const CALLS: Call[] = [
     turns: [
       turn('Boa tarde, falo do departamento de segurança do seu banco. Detetámos um movimento suspeito na sua conta.', 'Добрий день, я з відділу безпеки вашого банку. Ми виявили підозрілу операцію на вашому рахунку.',
         'Que movimento é esse?', 'Що це за операція?', 'Não, eu não me mexi.', 'Quero pagar a conta, sim.'),
-      turn('Uma transferência de novecentos euros para o estrangeiro. Foi o senhor que a autorizou?', 'Переказ дев’ятисот євро за кордон. Це ви його підтвердили?',
+      turn('Uma transferência de novecentos euros para o estrangeiro. Foi a senhora que a autorizou?', 'Переказ дев’ятисот євро за кордон. Це ви його підтвердили?',
         'Não, não autorizei nada.', 'Ні, я нічого не підтверджував.', 'Sim, sou estrangeiro.', 'Não, noventa euros não é muito.'),
       turn('Então temos de a cancelar já. Vai receber um código por mensagem. Diga-me só os seis números.', 'Тоді треба негайно його скасувати. Вам надійде код у повідомленні. Просто назвіть мені шість цифр.',
         'Não dou códigos por telefone.', 'Я не називаю кодів телефоном.', 'Claro, é só um momento.', 'São seis e meia.'),

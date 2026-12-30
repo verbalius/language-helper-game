@@ -28,7 +28,8 @@ kbd { font: inherit; font-weight: 400; font-size: .85em; opacity: .75; margin-le
 canvas { width: 100%; height: 72px; background: var(--paper); border-radius: 8px; display: block }
 .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem } .buttons .main { grid-column: 1 / -1; padding: 1rem; font-size: 1.1rem }
 #verdict { min-height: 3rem } .good { color: var(--good) } .fix { color: var(--fix) }
-progress { width: 100%; height: .5rem; accent-color: var(--act) } details { border-top: 1px solid var(--line); padding-top: .8rem } summary { cursor: pointer; font-weight: 600 } details > * + * { margin-top: .7rem }
+#score { display: grid; gap: .4rem } #redo { justify-self: start }
+progress { width: 100%; height: .8rem; accent-color: var(--act) } details { border-top: 1px solid var(--line); padding-top: .8rem } summary { cursor: pointer; font-weight: 600 } details > * + * { margin-top: .7rem }
 </style>
 <main id="setup">
   <a class="home" data-t="home"></a>
@@ -51,7 +52,12 @@ progress { width: 100%; height: .5rem; accent-color: var(--act) } details { bord
 </main>
 <main id="studio" hidden>
   <div class="bar"><span id="count"></span><button id="leave" data-t="leave"></button></div>
-  <progress id="done"></progress>
+  <section id="score" aria-live="polite">
+    <p><b id="points"></b> <span id="level"></span></p>
+    <progress id="done" max="100" aria-labelledby="points"></progress>
+    <p class="soft" id="more"></p>
+    <button id="redo" hidden></button>
+  </section>
   <p id="text"></p>
   <canvas id="wave" width="1400" height="144" aria-hidden="true"></canvas>
   <p id="verdict" role="status"></p>
@@ -78,38 +84,80 @@ progress { width: 100%; height: .5rem; accent-color: var(--act) } details { bord
 <script>
 const SENTENCES = {
 "pt": [
+"Ontem eles tiveram um jantar romântico.",
+"É caseiro, fez o meu avô. Lembras-te do Zé?",
+"Que simpatia! E o lixo, já sabe onde fica?",
+"Segundo o jornal, vai chover.",
+"Já tens o bilhete? Então boa viagem!",
+"Isso mesmo. Muito obrigada pela ajuda!",
+"Desculpe o incómodo, a minha chave está aí?",
+"Não há pão, portanto vou à loja.",
+"Nós fazemos uma pausa às onze.",
+"O guarda-redes deu um frango!",
+"No sábado faço anos. Estás convidado!",
+"Aos poucos, tudo se resolve.",
+"Ouviste a notícia? Amanhã há outra greve!",
+"Não é tão fácil como parece.",
+"Pendura o casaco numa cruzeta.",
+"Marcamos a reunião para sexta?",
+"Estou a arranjar a torneira.",
+"Nós tomamos o pequeno-almoço na esplanada.",
+"De repente, a luz apagou-se.",
+"Era possível mudar a consulta?",
+"A festa estava boa, ficámos até às tantas.",
+"O café fica à beira da farmácia.",
+"O próximo não é direto, mas é rápido.",
+"A pressa é inimiga da perfeição.",
+"Mexe a sopa enquanto eu corto o pão.",
+"Já dizem que eram dez ladrões! Quem conta um conto acrescenta um ponto.",
+"Esta música é ótima! Vamos dar um pezinho de dança?",
+"Três! Hoje há procissão e à noite fogo de artifício.",
+"Há aquecedores, não se preocupe. Alguém tem alergias?",
+"Exatamente, só água. E traga os exames que fez no ano passado.",
+"Bom dia! É o novo vizinho do terceiro andar?",
+"O Rui está a pendurar o quadro.",
+"Falta um papel outra vez? Que chatice!",
+"Desculpa, tens toda a razão.",
+"Que disparate! Tens muita experiência.",
+"Ontem nós conversámos até tarde.",
+"É possível que haja greve amanhã.",
+"Sim, tomo o pequeno-almoço aqui",
+"Eu ando a ler um livro sobre Portugal.",
+"Não acredito! O que é feito de ti?",
+"Faça uma fotocópia, por favor.",
+"Fico nervoso antes dos exames.",
+"Estou aí daqui a vinte minutos, dona Fátima.",
+"A Ana punha música e nós dançávamos.",
+"A avó trouxe um bolo para todos.",
+"Quero um hambúrguer sem cebola.",
+"A minha mãe preocupa-se muito.",
+"Ela trabalha doze horas, mas quem corre por gosto não cansa.",
+"Preciso também do seu número de contribuinte para a fatura.",
+"Pelos vistos, eles já namoravam às escondidas!",
+"Muito bem. Não se esqueça de vir em jejum, por causa das análises.",
 "Compreendo. O horário aqui é por turnos, incluindo alguns fins de semana. Isso seria um problema?",
 "Ótimo, feche-a bem. Eu hoje já não consigo ir, mas amanhã passo aí à primeira hora.",
-"Falta um papel outra vez? Que chatice!",
 "A saudade é difícil de explicar.",
 "Já a encontrei, está debaixo do lava-loiça.",
 "Admite: a culpa da discussão foi tua!",
 "Tem razão! Anda cá, dá-me um abraço.",
-"Já tens o bilhete? Então boa viagem!",
 "Fui ao ginásio e estou todo partido.",
-"Ontem nós conversámos até tarde.",
 "As colegas vão almoçar juntas.",
-"É caseiro, fez o meu avô. Lembras-te do Zé?",
 "Espero que vocês estejam bem.",
-"Pendura o casaco numa cruzeta.",
 "Não digas isso a ninguém, João.",
-"A minha mãe preocupa-se muito.",
 "Leva o guarda-chuva, vai chover.",
 "Estava caída no passeio, mesmo em frente à farmácia. De que cor é, só para ter a certeza?",
 "Que fotografia bonita! Quem são estes miúdos?",
-"A Ana punha música e nós dançávamos.",
 "– É bom viver aqui? – Depende.",
 "Pode, mas não deixe passar o prazo: é sexta-feira.",
 "A sério! E tu, o que fizeste ontem?",
 "Posso perguntar porque é que saiu do último emprego?",
-"O próximo não é direto, mas é rápido.",
 "Não, desde que saiba com antecedência.",
 "Eles vêm às compras connosco.",
 "No verão íamos para a aldeia.",
 "Estou? Ligou-me por causa de uma fuga de água?",
 "Não posso sair, dói-me a cabeça.",
 "O avô contava histórias à noite.",
-"É possível que haja greve amanhã.",
 "Diz-me com quem andas, dir-te-ei quem és.",
 "Bem-vindo! Eu sou a Rosa. Gosta do prédio?",
 "Não confies nele. Quem te avisa teu amigo é.",
@@ -118,22 +166,16 @@ const SENTENCES = {
 "Boa! Então até já, beijinhos!",
 "Olá! O que vais fazer no sábado?",
 "Pedro, não fiques na fila errada.",
-"Preciso também do seu número de contribuinte para a fatura.",
 "O senhor António é muito simpático.",
 "Lê esta notícia. O que achas disto?",
-"Mexe a sopa enquanto eu corto o pão.",
 "Que injusto! A nossa equipa é mais forte.",
-"Desculpe o incómodo, a minha chave está aí?",
 "O chefe está de folga e a reunião é às dez!",
 "E a tua avó? És a cara dela!",
-"Aos poucos, tudo se resolve.",
 "Quem pôs tanto sal na comida?",
 "Celebramos o Natal em família.",
-"Quero um hambúrguer sem cebola.",
 "Bom dia, fala da clínica. É por causa da sua consulta de quinta-feira.",
 "Temos uma campanha: por mais três euros por mês, duplica a velocidade.",
 "Eu soube ontem que estás doente.",
-"A pressa é inimiga da perfeição.",
 "É caro; no entanto, vale a pena.",
 "Este café tem um sabor esquisito.",
 "Tenho dois irmãos e damo-nos bem.",
@@ -144,10 +186,8 @@ const SENTENCES = {
 "Com mais tempo, nós iríamos a Itália.",
 "Então vou pedir a um técnico que verifique a linha. Está em casa na quarta de manhã?",
 "Este telemóvel custa os olhos da cara.",
-"Eu ando a ler um livro sobre Portugal.",
 "É! Mas pus alho a mais. Queres provar?",
 "Está aqui. E a luz? A lâmpada não liga.",
-"Ontem eles tiveram um jantar romântico.",
 "– Quem vai ganhar as eleições? – Não faço ideia.",
 "E animais, têm? É que o senhorio não aceita cães.",
 "Compreendo. E está satisfeito com o serviço atual?",
@@ -160,17 +200,13 @@ const SENTENCES = {
 "Fomos às urgências de noite.",
 "O médico deu-me uma receita.",
 "Enfeitámos a rua com flores.",
-"Não é tão fácil como parece.",
 "Foi a pior derrota da época.",
 "Hoje é o aniversário da Inês.",
 "Chovia quando saímos de casa.",
 "Vejo uma ponte e um semáforo.",
-"O guarda-redes deu um frango!",
 "A Ana teve de apanhar um táxi.",
-"Faça uma fotocópia, por favor.",
 "Parabéns! E qual é o problema?",
 "O homem era alto e tinha barba.",
-"A avó trouxe um bolo para todos.",
 "Marquei uma consulta para terça.",
 "Os adeptos cantaram o jogo todo.",
 "Ao domingo passeamos à beira-mar.",
@@ -181,7 +217,6 @@ const SENTENCES = {
 "A máquina está a fazer muito barulho.",
 "Perdi o autocarro e tive de vir a pé.",
 "O teu estádio é maior do que o nosso.",
-"Que disparate! Tens muita experiência.",
 "Mais ou menos, à noite a internet falha.",
 "A doutora não está disponível. É urgente?",
 "Não compres já. No teu lugar, eu esperava.",
@@ -193,59 +228,43 @@ const SENTENCES = {
 "Ela mudou de país e acabou tudo. Longe da vista, longe do coração.",
 "Então, talvez quinta às três. Convém que chegue dez minutos antes.",
 "Entre as oito e as oito e meia. A deslocação são vinte e cinco euros.",
-"Já dizem que eram dez ladrões! Quem conta um conto acrescenta um ponto.",
 "Estou à porta do prédio, mas a campainha não funciona. Qual é o andar?",
 "Boa tarde, recebemos o seu currículo e gostávamos de o conhecer. Tem disponibilidade esta semana?",
-"Isso mesmo. Muito obrigada pela ajuda!",
 "Liga já ao médico! Não deixes para amanhã o que podes fazer hoje.",
-"Sim, tomo o pequeno-almoço aqui",
 "Vocês estão a ver televisão?",
 "Depois sobe a rua até à rotunda. É um bocado íngreme!",
-"Há aquecedores, não se preocupe. Alguém tem alergias?",
 "É essa mesma. Olhe, eu trabalho até às sete. Quer passar cá a buscá-la?",
 "Nós fomos os últimos a chegar.",
-"De repente, a luz apagou-se.",
 "Cuidado com esse grupo. Diz-me com quem andas, dir-te-ei quem és.",
 "Fecha a janela, está um frio de rachar!",
-"Esta música é ótima! Vamos dar um pezinho de dança?",
 "– Às nove? – Por mim, tudo bem.",
 "A culpa foi do árbitro. E tu, jogas à bola?",
-"O café fica à beira da farmácia.",
 "Ele estava a contar uma piada. Zé, conta outra vez!",
 "Isto é pesado. Dás-me uma mãozinha?",
 "Não é grave, é uma constipação. As melhoras!",
-"Estou aí daqui a vinte minutos, dona Fátima.",
-"Muito bem. Não se esqueça de vir em jejum, por causa das análises.",
-"Marcamos a reunião para sexta?",
 "Quero que tu ouças esta história.",
 "Segunda pode ser, mas só de manhã.",
 "O fogo de artifício é à meia-noite.",
 "O próximo comboio, a que horas parte?",
 "O concerto será ao ar livre.",
 "E como é que a mãe descobriu?",
-"Era possível mudar a consulta?",
 "Apoio esta equipa desde miúdo.",
 "Vão casar? Estás a falar a sério?",
 "Olá! Bebemos um fino na esplanada?",
 "Espero que o chefe me dê um aumento.",
 "Que bom! Já puseste os copos na mesa?",
-"No sábado faço anos. Estás convidado!",
 "Meti água: comprei o bilhete para ontem.",
 "Então, já falas português melhor do que eu!",
 "É verdade, avisaste. No entanto, fiquei uma hora à chuva!",
 "Costuma estar debaixo do lava-loiça ou ao pé do contador.",
-"Estou a arranjar a torneira.",
 "Já têm todos vinho? À nossa!",
 "O meu avô tocava concertina.",
 "Dançámos à volta da fogueira.",
 "Não fui porque estava doente.",
 "Tu recebeste a minha mensagem?",
-"Fico nervoso antes dos exames.",
-"O Rui está a pendurar o quadro.",
 "A Ana veio comigo às urgências.",
 "Tenho saudades da minha família",
 "Eram três da manhã quando saímos.",
-"Não acredito! O que é feito de ti?",
 "Fazes trinta anos? Muitos parabéns!",
 "Os avós ligaram e eu contei-lhes tudo.",
 "É verdade! Íamos sempre juntos, tu e eu.",
@@ -258,12 +277,9 @@ const SENTENCES = {
 "Obrigado. Gosto muito de ti.",
 "O Tiago baldou-se ao jantar.",
 "O meu sonho é abrir um café.",
-"Desculpa, tens toda a razão.",
 "Obrigado! E o Rui, já chegou?",
 "Diz-me o que vês à tua volta.",
-"Segundo o jornal, vai chover.",
 "É tarde e, além disso, chove.",
-"Nós fazemos uma pausa às onze.",
 "Casa roubada, trancas à porta.",
 "Ontem tive. E dormi muito mal.",
 "O João é o mais alto de todos.",
@@ -271,7 +287,6 @@ const SENTENCES = {
 "Eu tive um problema com a mala.",
 "De vez em quando chove no verão.",
 "Trouxe o comprovativo de morada?",
-"Não há pão, portanto vou à loja.",
 "Os vizinhos são muito simpáticos.",
 "Os impostos aumentaram outra vez.",
 "Assim é que é! Ouves a concertina?",
@@ -279,7 +294,6 @@ const SENTENCES = {
 "Demos-lhes um baile: cinco a zero!",
 "Vem aí a polícia, vamos dar à sola!",
 "As mulheres desfilam com ouro ao peito.",
-"Ouviste a notícia? Amanhã há outra greve!",
 "Eles enfardaram a francesinha em cinco minutos.",
 "Pediu-me dinheiro outra vez? É preciso ter lata!",
 "Perfeito. Então até segunda, e bom fim de semana!",
@@ -297,10 +311,8 @@ const SENTENCES = {
 "Exato. Se quiser ver a casa, tenho uma vaga amanhã ao fim da tarde.",
 "Ainda faltam dez minutos de jogo. A esperança é a última a morrer.",
 "Eu nem te conto! Perdi o autocarro e cheguei uma hora atrasada.",
-"Exatamente, só água. E traga os exames que fez no ano passado.",
 "O pai é músico e ela também canta. Filho de peixe sabe nadar.",
 "Uns querem praia, outros montanha. Cada cabeça, sua sentença.",
-"Ela trabalha doze horas, mas quem corre por gosto não cansa.",
 "Agora queres arranjar o cano? Casa roubada, trancas à porta.",
 "Tem calma, isto passa. Depois da tempestade vem a bonança.",
 "Com certeza. Envio-lhe um e-mail com a morada. Até quinta!",
@@ -321,7 +333,6 @@ const SENTENCES = {
 "A essa hora já só temos mesas na esplanada. Pode ser?",
 "A galinha da vizinha é sempre melhor do que a minha.",
 "– Precisa de ajuda? – Não, obrigado, estou só a ver.",
-"Três! Hoje há procissão e à noite fogo de artifício.",
 "Este ano ganhámos menos jogos do que no ano passado.",
 "Mas as pessoas precisam dos comboios para trabalhar!",
 "Estas sapatilhas já estão rotas. O barato sai caro!",
@@ -348,7 +359,6 @@ const SENTENCES = {
 "Liga ao canalizador, não tenho jeito para isto.",
 "Há um concerto depois de amanhã. Apetece-te ir?",
 "Finalmente! Entra, fica à vontade. O que bebes?",
-"Pelos vistos, eles já namoravam às escondidas!",
 "Era possível mudar a consulta em vez de ligar?",
 "Não deixes para amanhã o que podes fazer hoje.",
 "Ele está-se a borrifar para os teus conselhos.",
@@ -359,7 +369,6 @@ const SENTENCES = {
 "– Vais passar no exame? – Espero bem que sim!",
 "Claro que tenho! E o que queres fazer depois?",
 "Bom dia! Queria um café e um pastel de nata.",
-"Bom dia! É o novo vizinho do terceiro andar?",
 "Lembras-te da nossa escola? Eras tão tímido!",
 "Quando eu era pequeno, tinha medo do escuro.",
 "Está bem, fala. Qual é o teu ponto de vista?",
@@ -369,37 +378,75 @@ const SENTENCES = {
 "Já se faz tarde, mas temos de repetir isto!",
 "Então são mil e quinhentos euros de caução?",
 "Posso pagar com cartão ou só com dinheiro?",
-"Nós tomamos o pequeno-almoço na esplanada.",
 "Pago eu desta vez. Posso pagar com cartão?",
 "Bom dia, dona Rosa! Está tudo bem consigo?",
-"Que simpatia! E o lixo, já sabe onde fica?",
 "Quero, sim. E dá-me um saco, se faz favor?",
 "Tenho, mas o martelo está dentro da gaveta",
 "Nós estávamos a jantar e o telefone tocou.",
-"Pode ligar às três. Ou quer deixar recado?",
-"A festa estava boa, ficámos até às tantas."
+"Pode ligar às três. Ou quer deixar recado?"
 ],
 "uk": [
+"У ме́не пробле́ма. Мо́жеш щось пора́дити?",
+"Сіда́йте, будь ла́ска, па́ні Окса́но!",
+"Чолові́к, яки́й тут живе́, – мій друг.",
+"Я чита́ла, а по́тім диви́лася фільм.",
+"Їй три́дцять ро́ків, вона́ лі́карка.",
+"Якби́ я був бага́тий, я б купи́в дім.",
+"Чого́ ти чека́єш? На твоє́му мі́сці я б пішо́в.",
+"Я народи́вся в Португа́лії і ви́ріс бі́ля мо́ря.",
+"Сла́ва Украї́ні! – Геро́ям сла́ва!",
+"Дя́кую за вече́рю, усе́ було́ ду́же сма́чно!",
+"Апети́т прихо́дить під час їди́.",
+"Ким ви працю́єте? – Я вчи́тель.",
+"З днем наро́дження! Бажа́ю здоро́в’я та ща́стя!",
+"Так, гамане́ць! Ви його́ знайшли́?",
+"На свята́ всі вдяга́ють вишива́нки.",
+"Ні, це безкошто́вно. Ось ва́ша поси́лка.",
+"Скі́льки люде́й, сті́льки й думо́к.",
+"Споча́тку подиви́ся! Не купу́й кота́ в мішку́.",
+"Ви́бачте, як пройти́ до вокза́лу?",
+"Сього́дні пого́да кра́ща, ніж учо́ра.",
+"Нічо́го! Є варе́ники з карто́плею.",
+"Так, здає́ться. Дві кімна́ти, ку́хня і ва́нна.",
+"Ти вже ї́деш? Щасли́вої доро́ги!",
+"Ма́єш ра́цію, приро́ду тре́ба берегти́.",
+"У вели́ких міста́х бага́то музе́їв.",
+"Я подзвони́в, щоб сказа́ти «дя́кую».",
+"Він зателефону́є за пів годи́ни до приї́зду. Це ваш но́мер?",
+"До́брий день! Я хо́чу замо́вити сто́лик на субо́ту.",
+"Зрозумі́ло. Візьмі́ть із собо́ю докуме́нти й не сні́дайте.",
+"Ми ще не ви́грали. Не кажи́ «гоп», по́ки не переско́чиш.",
+"Ви при́йдете до нас на вече́рю?",
+"Я не розумі́ю. Допоможі́ть мені́, будь ла́ска.",
+"Учо́ра тре́ба було́ чека́ти дві годи́ни.",
+"А це на́ша кварти́ра. Вона́ мале́нька.",
+"А мені́ здає́ться, що він пога́ний.",
+"Друг, з яки́м я живу́, – ку́хар.",
+"Ви́бачте, тут ві́льно? – Так, сіда́йте.",
+"П’ять ро́ків у вели́кому готе́лі.",
+"Діду́сь розповіда́є ціка́ві істо́рії щове́чора.",
+"О шо́стій бі́ля кафе́? – Домо́вилися!",
+"На свята́ ми за́вжди співа́ємо.",
+"Він поверну́вся, бо люби́в сім’ю́.",
+"А чому́ ти вивча́єш украї́нську?",
+"Я́блуко від я́блуні недале́ко па́дає.",
+"На твоє́му мі́сці я б пішо́в до лі́каря.",
+"Принеси́ ті́льки сік. Усе́ і́нше в ме́не є.",
+"Тут напи́сано, що ціна́ сто гри́вень.",
+"Кни́жка, яку́ я чита́ю, ду́же ціка́ва.",
+"Яка́ сього́дні пого́да? – Те́пло!",
 "Об одина́дцятій, у на́шому о́фісі. Якщо́ щось змі́ниться, попере́дьте нас.",
 "А в ме́не жах! Авто́бус не приї́хав, і я ці́лу годи́ну стою́ під доще́м.",
 "Це бу́де коштува́ти п’ятсо́т гри́вень. Зго́дні?",
 "Ви́бачте, я не розумі́ю. Говорі́ть, будь ла́ска, повільні́ше.",
-"Так, гамане́ць! Ви його́ знайшли́?",
-"Друг, з яки́м я живу́, – ку́хар.",
 "Моя́ сестра́ моло́дша за ме́не: їй де́сять ро́ків.",
 "Він теж музика́нт, як ба́тько. Я́блуко від я́блуні недале́ко па́дає.",
 "Ні-ні, сиди́! Хо́чеш поба́чити на́ші фо́то?",
 "Ду́же приє́мно, я Окса́на. Зві́дки ти?",
-"На свята́ всі вдяга́ють вишива́нки.",
-"А чому́ ти вивча́єш украї́нську?",
 "Ліфт не працю́є. Мо́жете ви́йти?",
 "Не поспіша́й підпи́сувати! Сім раз відмі́ряй, а раз відрі́ж.",
 "Ми живемо́ тут. У ме́не є дво́є діте́й.",
-"Ти вже ї́деш? Щасли́вої доро́ги!",
-"О шо́стій бі́ля кафе́? – Домо́вилися!",
 "А яко́го ко́льору ла́мпочка: зеле́на чи черво́на?",
-"Дя́кую за вече́рю, усе́ було́ ду́же сма́чно!",
-"Він поверну́вся, бо люби́в сім’ю́.",
 "До́брий день! Чи кварти́ра ще здає́ться?",
 "Я працю́ю в апте́ці навпро́ти вокза́лу. Я тут до во́сьмої.",
 "О, приві́т! Ти чудо́во вигляда́єш!",
@@ -412,18 +459,13 @@ const SENTENCES = {
 "Нічо́го стра́шного! На помилка́х вча́ться.",
 "У нас сього́дні борщ із м’я́сом.",
 "Усю́ди до́бре, а вдо́ма найкра́ще.",
-"Сла́ва Украї́ні! – Геро́ям сла́ва!",
 "На жаль, лі́кар захворі́в. Мо́жете прийти́ в п’я́тницю?",
-"Я подзвони́в, щоб сказа́ти «дя́кую».",
 "До́брий день! Ви надсила́ли нам резюме́. Вам зру́чно говори́ти?",
 "Як кла́сно! Що тобі́ найбі́льше подо́бається?",
-"Споча́тку подиви́ся! Не купу́й кота́ в мішку́.",
 "Ти сам це зроби́в? Красу́нчик!",
 "Є мі́сце о дев’я́тій три́дцять.",
 "Пі́сля робо́ти я йду в спортза́л.",
-"Він зателефону́є за пів годи́ни до приї́зду. Це ваш но́мер?",
 "А ким ви працюва́ли в Португа́лії?",
-"У вели́ких міста́х бага́то музе́їв.",
 "Тоді́ ході́мо на конце́рт у субо́ту!",
 "Уже́ ї́ду. І не вмика́йте сві́тло на ку́хні!",
 "Варе́ники з карто́плею – моя́ улю́блена ї́жа.",
@@ -440,7 +482,6 @@ const SENTENCES = {
 "Так, це бли́зько. Щасли́вої доро́ги!",
 "Познайо́мтеся, це Марко́, мій сусі́д.",
 "До́брий день! Мо́жна ка́ву з молоко́м?",
-"Принеси́ ті́льки сік. Усе́ і́нше в ме́не є.",
 "Вам допомогти́? – Дя́кую, я про́сто дивлю́ся.",
 "Сло́во не горобе́ць: ви́летить – не спійма́єш.",
 "Він мені́ допомі́г. Дру́зі пізнаю́ться в біді́.",
@@ -451,7 +492,6 @@ const SENTENCES = {
 "Розкажі́ть, будь ла́ска, чому́ ви хо́чете зміни́ти робо́ту?",
 "Він про́сто вдя́гнений, але́ розу́мний. Зустріча́ють за о́дягом, а проводжа́ють за ро́зумом.",
 "Так, є температу́ра і ка́шель.",
-"На свята́ ми за́вжди співа́ємо.",
 "Улі́тку ми пої́демо в Карпа́ти.",
 "У ме́не нема́є ста́ршого бра́та.",
 "Улі́тку я ношу́ коро́ткі штани́.",
@@ -460,7 +500,6 @@ const SENTENCES = {
 "На мою́ ду́мку, це до́бра іде́я.",
 "Улі́тку ми тут збира́ємо гриби́.",
 "Цей конце́рт був про́сто бо́мба!",
-"Ви́бачте, як пройти́ до вокза́лу?",
 "Ми живемо́ на тре́тьому по́версі.",
 "Нова́ су́кня? Тобі́ ду́же пасу́є!",
 "До́брий день! Хто оста́нній? – Я.",
@@ -492,8 +531,6 @@ const SENTENCES = {
 "Ви́бачте, коли́ насту́пний по́їзд до Ки́єва?",
 "Таксі́ до́рого. Слу́хай, а ти вже вече́ряєш?",
 "Ти схо́жий на та́та, а сестра́ схо́жа на ма́му.",
-"З днем наро́дження! Бажа́ю здоро́в’я та ща́стя!",
-"Діду́сь розповіда́є ціка́ві істо́рії щове́чора.",
 "Він лежа́в у па́рку на ла́вці. Яко́го він ко́льору?",
 "Не ду́май про це за́раз. Ра́нок від ве́чора мудрі́ший.",
 "На сьо́му є сто́лик ті́льки на тера́сі. Вам підхо́дить?",
@@ -503,34 +540,22 @@ const SENTENCES = {
 "Поду́май, а по́тім пиши́. Сло́во не горобе́ць: ви́летить – не спійма́єш.",
 "До́брий день! Да́йте, будь ла́ска, кілогра́м я́блук.",
 "Вели́ке вам дя́кую! Де ми мо́жемо зустрі́тися?",
-"На твоє́му мі́сці я б пішо́в до лі́каря.",
-"Ні, це безкошто́вно. Ось ва́ша поси́лка.",
 "Я хо́чу, щоб вони́ приї́хали сюди́.",
-"Ви́бачте, тут ві́льно? – Так, сіда́йте.",
 "Бо в ме́не бага́то дру́зів з Украї́ни.",
-"Ми ще не ви́грали. Не кажи́ «гоп», по́ки не переско́чиш.",
 "Чека́ємо вас у п’я́тницю. Бу́дьте здоро́ві!",
 "Вона́ за́вжди купу́є кві́ти на ри́нку.",
 "Домо́вилися. Я надішлю́ вам адре́су повідо́мленням.",
 "Він ду́має ті́льки про се́бе. Своя́ соро́чка бли́жча до ті́ла.",
-"Я народи́вся в Португа́лії і ви́ріс бі́ля мо́ря.",
-"Сього́дні пого́да кра́ща, ніж учо́ра.",
 "У вас є бі́льший ро́змір? Цей замали́й.",
-"Ким ви працю́єте? – Я вчи́тель.",
 "Не поспіша́й! Ти́хіше ї́деш – да́лі бу́деш.",
 "Мій кіт заги́нув. – Мені́ ду́же шко́да.",
-"Зрозумі́ло. Візьмі́ть із собо́ю докуме́нти й не сні́дайте.",
-"Так, здає́ться. Дві кімна́ти, ку́хня і ва́нна.",
-"Їй три́дцять ро́ків, вона́ лі́карка.",
 "Я зна́ю, що тобі́ ва́жко. Трима́йся!",
 "Я загуби́в па́спорт. Що мені́ роби́ти?",
 "Зустріча́ють за о́дягом, а проводжа́ють за ро́зумом.",
 "Ні, те́пло, со́нце сві́тить. Куди́ хо́чеш?",
-"Ви при́йдете до нас на вече́рю?",
 "Так, телефону́йте на цей но́мер.",
 "Сім раз відмі́ряй, а раз відрі́ж.",
 "Хтось дзвони́в? – Так, твоя́ ма́ма.",
-"Я́блуко від я́блуні недале́ко па́дає.",
 "Допоможі́ть, будь ла́ска! Я заблука́в.",
 "Якщо́ бу́де дощ, ми залиши́мося вдо́ма.",
 "Ой! Я вам допоможу́. Ми почина́ємо о дев’я́тій.",
@@ -539,17 +564,13 @@ const SENTENCES = {
 "Ви́бачте, де тут апте́ка? – Ось там.",
 "Ти за́втра ві́льний? Ході́мо в кіно́!",
 "Така́ га́рна пого́да! Ході́мо гуля́ти!",
-"Ма́єш ра́цію, приро́ду тре́ба берегти́.",
 "Я не прийшо́в, бо був хво́рий.",
 "Він би допомі́г, але́ не мо́же.",
 "Я ви́вчив украї́нську. – Та ну!",
 "Сто гри́вень. – Мо́жна ка́рткою?",
 "О́чі боя́ться, а ру́ки ро́блять.",
 "Нічо́го, про́сто посидимо́ в кафе́.",
-"Я чита́ла, а по́тім диви́лася фільм.",
 "Бі́ля па́рку, на тре́тьому по́версі.",
-"Сіда́йте, будь ла́ска, па́ні Окса́но!",
-"Чолові́к, яки́й тут живе́, – мій друг.",
 "Я бу́ду працюва́ти, але́ вве́чері ві́льна.",
 "На мою́ ду́мку, він ціка́вий, але́ до́вгий.",
 "Алло́, до́брий день! У ме́не для вас поси́лка. Ви вдо́ма?",
@@ -559,16 +580,13 @@ const SENTENCES = {
 "А до вокза́лу мо́жна йти пі́шки?",
 "А, тепе́р розумі́ю. Ма́єш ра́цію.",
 "Нова́ робо́та? Я ра́дий за те́бе!",
-"Нічо́го! Є варе́ники з карто́плею.",
 "Вам тре́ба відпочива́ти. Ось лі́ки.",
 "Вчо́ра ми ї́здили в го́ри маши́ною.",
 "О́сінь – моя́ улю́блена пора́ ро́ку.",
 "Ні, мо́жна. Але́ сміти́ти не мо́жна!",
-"Якби́ я був бага́тий, я б купи́в дім.",
 "Я не розумі́ю. Що ти ма́єш на ува́зі?",
 "Оди́н квито́к до Льво́ва, будь ла́ска.",
 "Я не розумі́ю. Напиші́ть, будь ла́ска.",
-"Кни́жка, яку́ я чита́ю, ду́же ціка́ва.",
 "Дру́зі допомогли́ нам із докуме́нтами.",
 "Ми ма́ло знайо́мі. Розкажи́ про се́бе.",
 "Я не мо́жу, у ме́не зу́стріч о деся́тій.",
@@ -589,13 +607,10 @@ const SENTENCES = {
 "Робо́ти бага́то, але́ о́чі боя́ться, а ру́ки ро́блять.",
 "Не поспіша́йте. Ті́льки візьмі́ть яки́йсь докуме́нт.",
 "Зрозумі́ло. А яки́й у вас до́свід робо́ти з людьми́?",
-"До́брий день! Я хо́чу замо́вити сто́лик на субо́ту.",
 "Алло́? Вас пога́но чу́ти. Повтори́ть, будь ла́ска.",
 "Ти не голо́дний? Апети́т прихо́дить під час їди́.",
 "Кіт – це не пробле́ма. Коли́ хо́чете подиви́тися?",
 "До́брий день! Ви сього́дні нічо́го не загуби́ли?",
-"Чого́ ти чека́єш? На твоє́му мі́сці я б пішо́в.",
-"Я не розумі́ю. Допоможі́ть мені́, будь ла́ска.",
 "Я не зна́ю, що купи́ти. Мо́жеш щось пора́дити?",
 "Сіда́йте до сто́лу! Чим бага́ті, тим і ра́ді.",
 "Коли́ ти приї́деш? Я ду́же за тобо́ю суму́ю!",
@@ -605,17 +620,14 @@ const SENTENCES = {
 "До́брий день! У нас не працю́є опа́лення.",
 "Брат подарува́в мені́ кни́жку на Різдво́.",
 "Покажі́ть, будь ла́ска, ва́ші докуме́нти.",
-"У ме́не пробле́ма. Мо́жеш щось пора́дити?",
 "Це запові́дник. Не сміті́ть, будь ла́ска.",
 "Дя́кую! Чека́ємо вас у субо́ту о сьо́мій.",
 "Приві́т! Які́ в те́бе пла́ни на за́втра?",
-"Учо́ра тре́ба було́ чека́ти дві годи́ни.",
 "Жі́нка, яка́ нам допомогла́, – лі́карка.",
 "Це дале́ко? – Ні, п’ять хвили́н пі́шки.",
 "Ма́ма хо́че, щоб я поверну́вся додо́му.",
 "Я бу́ду за годи́ну. Яка́ у вас адре́са?",
 "Там старі́ доми́? – Так, вони́ старі́.",
-"А це на́ша кварти́ра. Вона́ мале́нька.",
 "Да́йте, будь ла́ска, кілогра́м я́блук.",
 "Дя́кую, яка́ краса́! Сіда́й до сто́лу.",
 "Хоча́ було́ пі́зно, ми пішли́ гуля́ти.",
@@ -624,7 +636,6 @@ const SENTENCES = {
 "До́брий день! Захо́дьте, будь ла́ска!",
 "Ця замала́. У вас є бі́льший ро́змір?",
 "Якби́ вона́ зна́ла, вона́ б сказа́ла.",
-"Тут напи́сано, що ціна́ сто гри́вень.",
 "До́брий день! Ви наш нови́й коле́га?",
 "Я вже приготува́в вече́рю. Сіда́йте!",
 "Чолові́к, яки́й тут живе́, – лі́кар.",
@@ -633,25 +644,20 @@ const SENTENCES = {
 "Домо́вилися! Вік живи́ – вік учи́сь!",
 "У ме́не вже ти́ждень боли́ть спина́.",
 "Вона́ щодня́ хо́дить в парк пі́шки.",
-"Скі́льки люде́й, сті́льки й думо́к.",
-"А мені́ здає́ться, що він пога́ний.",
 "Мі́сто, де я народи́вся, мале́ньке.",
 "У ме́не сього́дні до́брий на́стрій.",
 "Дя́кую, але́, на жаль, я не мо́жу.",
 "Так, ти ма́єш ра́цію, це поми́лка.",
 "Скі́льки люде́й, сті́льки й думо́к",
 "Приві́т! Що ново́го? – Та нічо́го.",
-"Яка́ сього́дні пого́да? – Те́пло!",
 "Ось. А по́тім бу́демо танцюва́ти!",
 "Дя́кую. А коли́ це бу́де гото́во?",
 "На твоє́му мі́сці я б пого́дився.",
 "Не мо́же бу́ти! Де ти це чита́ла?",
 "Він про́сить, щоб вона́ прийшла́.",
 "Чо́рний, а всере́дині моє́ фо́то.",
-"П’ять ро́ків у вели́кому готе́лі.",
 "О, приві́т! Давно́ не ба́чилися!",
 "Вчо́ра ми тусува́лися в це́нтрі.",
-"Апети́т прихо́дить під час їди́.",
 "Він працю́є у вели́кій ліка́рні.",
 "За́втра ми летимо́ до Лісабо́на.",
 "Він за́вжди дає́ до́брі пора́ди.",
@@ -669,9 +675,9 @@ const SENTENCES = {
 }
 const T = {
   uk: {
-    title: 'Подаруйте свій голос', lead: 'Прочитайте тут уголос кілька речень українською. Ваш голос допоможе тим, хто вивчає українську. Це кілька хвилин, і зупинитися можна будь-коли.',
+    title: 'Подаруйте свій голос', lead: 'Прочитайте тут уголос 30 коротких речень українською. Ваш голос допоможе тим, хто вивчає українську. Це кілька хвилин, і зупинитися можна будь-коли.',
     name: 'Ваше ім’я або псевдонім',
-    tip1: 'Знайдіть тихе місце.', tip2: 'Тримайте телефон чи мікрофон за долоню від рота.',
+    tip1: 'Знайдіть тихе місце.', tip2: 'Не користуйтеся бездротовими навушниками. Тримайте телефон чи мікрофон за долоню від рота.',
     tip3: 'Читайте спокійно, як говорите зазвичай. Значок над літерою показує наголос.',
     agree: 'Мені є 18 років, і це мій голос. На ньому можна навчати комп’ютерні голоси для застосунку, а створені ними записи можна публікувати.',
     home: 'До застосунку', test: 'Перевірити мікрофон', testing: n => `Говоріть… ${n}`, hearing: 'А тепер послухайте себе.', fine: 'Звук добрий.',
@@ -681,16 +687,19 @@ const T = {
     noMic: 'Немає доступу до мікрофона. Дозвольте його в браузері й спробуйте ще раз. Найкраще працює Chrome.',
     leave: 'Голос і мова', record: 'Записати', stop: 'Зупинити', next: 'Далі', play: 'Прослухати', again: 'Ще раз', back: 'Назад', skip: 'Пропустити',
     count: (n, of, min) => `Записано ${n} з ${of}, ${min} хв`, save: n => `Зберегти файл із записами (${n})`, testHelp: 'Говоріть 4 секунди, а потім послухайте себе.', how: 'Натисніть «Записати», прочитайте речення вголос і натисніть «Зупинити».', reading: 'Читайте речення вголос.',
+    points: n => `Оцінка голосу: ${n} зі 100.`, need: (n, goal) => `Ще приблизно ${n} ${n % 10 === 1 && n % 100 !== 11 || n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? 'речення' : 'речень'}, ${goal}.`, redo: n => `Перезаписати невдалі (${n})`,
+    levels: ['Поки що замало записів.', 'Голос уже можна скопіювати.', 'Копія голосу вийде доброю.', 'Чудово, цього досить! Дякуємо.'],
+    goals: ['щоб голос можна було скопіювати', 'щоб копія вийшла доброю', 'щоб копія вийшла якнайкращою'],
     saveHelp: 'До того часу записи зберігаються в цьому браузері, тож можна продовжити іншого дня.',
     more: 'Інше', mic: 'Мікрофон', own: 'Власні речення, по одному в рядку. Вони будуть першими.', useOwn: 'Додати речення',
     wipe: 'Стерти всі записи цього голосу', sure: n => `Стерти назавжди всі записи цього голосу (${n})? Скасувати це не можна.`,
-    ok: s => `Добре, ${s} с.`, better: 'Краще перезаписати: ', silent: 'не чути голосу.', loud: 'занадто гучно, відсуньтеся від мікрофона.',
+    ok: s => `Добре, ${s} с.`, better: 'Краще перезаписати: ', silent: 'не чути голосу.', narrow: 'звук як у телефонній розмові. Зазвичай це бездротові навушники: вимкніть їх або виберіть інший мікрофон.', loud: 'занадто гучно, відсуньтеся від мікрофона.',
     quiet: 'занадто тихо, підсуньтеся ближче.', noisy: 'чути шум у кімнаті.', cut: 'початок або кінець обрізано. Зачекайте секунду до і після читання.', long: 'довга пауза посередині.', full: 'Не вдалося зберегти: бракує місця.',
   },
   pt: {
-    title: 'Doe a sua voz', lead: 'Leia aqui em voz alta algumas frases em português. A sua voz vai ajudar quem está a aprender a língua. Demora poucos minutos e pode parar quando quiser.',
+    title: 'Doe a sua voz', lead: 'Leia aqui em voz alta 30 frases curtas em português. A sua voz vai ajudar quem está a aprender a língua. Demora poucos minutos e pode parar quando quiser.',
     name: 'O seu nome ou uma alcunha',
-    tip1: 'Escolha um sítio sem barulho.', tip2: 'Fale a um palmo do telemóvel ou do microfone.',
+    tip1: 'Escolha um sítio sem barulho.', tip2: 'Não use auriculares sem fios. Fale a um palmo do telemóvel ou do microfone.',
     tip3: 'Leia com calma, como fala no dia a dia.',
     agree: 'Tenho 18 anos ou mais e esta é a minha voz. Podem usá-la para treinar vozes de computador para a aplicação e publicar os sons criados com elas.',
     home: 'Voltar à aplicação', test: 'Experimentar o microfone', testing: n => `Fale… ${n}`, hearing: 'Agora ouça-se.', fine: 'O som está bom.',
@@ -700,16 +709,25 @@ const T = {
     noMic: 'Sem acesso ao microfone. Autorize-o no navegador e tente outra vez. O Chrome é o que funciona melhor.',
     leave: 'Voz e língua', record: 'Gravar', stop: 'Parar', next: 'Seguinte', play: 'Ouvir', again: 'Repetir', back: 'Anterior', skip: 'Saltar',
     count: (n, of, min) => `${n} de ${of} gravadas, ${min} min`, save: n => `Guardar o ficheiro com as gravações (${n})`, testHelp: 'Fale durante 4 segundos e depois ouça-se.', how: 'Toque em «Gravar», leia a frase em voz alta e toque em «Parar».', reading: 'Leia a frase em voz alta.',
+    points: n => `Pontuação da voz: ${n} em 100.`, need: (n, goal) => n === 1 ? `Grave mais uma frase ${goal}.` : `Grave mais umas ${n} frases ${goal}.`, redo: n => `Repetir as que ficaram mal (${n})`,
+    levels: ['Ainda há poucas gravações.', 'Já dá para copiar a voz.', 'Já dá para fazer uma boa cópia da voz.', 'Excelente, já chega! Obrigado.'],
+    goals: ['para ser possível copiar a voz', 'para a cópia ficar boa', 'para a cópia ficar excelente'],
     saveHelp: 'Até lá, as gravações ficam neste navegador, por isso pode continuar noutro dia.',
     more: 'Outras opções', mic: 'Microfone', own: 'Frases suas, uma por linha. Aparecem primeiro.', useOwn: 'Juntar frases',
     wipe: 'Apagar todas as gravações desta voz', sure: n => `Apagar para sempre todas as gravações desta voz (${n})? Não é possível desfazer.`,
-    ok: s => `Está bem, ${s} s.`, better: 'É melhor repetir: ', silent: 'não se ouve a voz.', loud: 'demasiado alto, afaste-se do microfone.',
+    ok: s => `Está bem, ${s} s.`, better: 'É melhor repetir: ', silent: 'não se ouve a voz.', narrow: 'o som parece o de uma chamada. Costuma ser dos auriculares sem fios: desligue-os ou escolha outro microfone.', loud: 'demasiado alto, afaste-se do microfone.',
     quiet: 'demasiado baixo, aproxime-se.', noisy: 'ouve-se ruído na sala.', cut: 'o início ou o fim ficou cortado. Espere um segundo antes e depois de ler.', long: 'há uma pausa longa a meio.', full: 'Não foi possível guardar: falta espaço.',
   },
 }
 const FOLDER = 'https://drive.google.com/drive/folders/15uI8OmbIH9YnVU1VbTe7VnzjMLTnq4zY?usp=sharing'
 /** Opened straight from the disk: for making one's own voice, with one's own sentences. */
 const LOCAL = location.protocol === 'file:'
+/** Visitors read the first sentences, which cover nearly all sounds: enough to copy a voice. The rest are for training one from scratch. */
+const ENOUGH = 30
+/** Seconds of clean speech and the points they earn: the voice can be copied, copied well, copied as well as it gets. A rule of thumb. */
+const LEVELS = [[0, 0], [15, 40], [35, 70], [60, 100]]
+/** Silence that each clip keeps around its speech. */
+const MARGINS = 0.7
 const $ = id => document.getElementById(id)
 const plain = s => s.replaceAll('\u0301', '')
 const slug = s => s.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '')
@@ -735,7 +753,8 @@ function speakLanguage() {
 const ownKey = () => `own-${$('lang').value}`
 function fillList() {
   const own = (LOCAL && localStorage.getItem(ownKey()) || '').split('\n').map(s => s.trim().replaceAll('|', ' ')).filter(Boolean)
-  list = [...new Set([...own, ...SENTENCES[$('lang').value]])]
+  const given = SENTENCES[$('lang').value]
+  list = [...new Set([...own, ...(LOCAL ? given : given.slice(0, ENOUGH))])]
 }
 const firstOpen = () => Math.max(0, list.findIndex(s => !clips.has(s)))
 
@@ -765,6 +784,21 @@ async function openMic(id) {
   $('mic').replaceChildren(...mics.map(d => new Option(d.label || d.deviceId, d.deviceId, false, d.deviceId === used)))
 }
 
+/** Loudness of what lies above 14 kHz: four high-pass filters in a row. */
+function highs(raw, rate) {
+  const w = 2 * Math.PI * 14000 / rate, k = Math.sin(w) / 1.4142, c = Math.cos(w), a0 = 1 + k
+  const b0 = (1 + c) / 2 / a0, b1 = -(1 + c) / a0, a1 = -2 * c / a0, a2 = (1 - k) / a0
+  let x = raw
+  for (let pass = 0; pass < 4; pass++) {
+    const y = new Float32Array(x.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0
+    for (let i = 0; i < x.length; i++) { const v = b0 * (x[i] + x2) + b1 * x1 - a1 * y1 - a2 * y2; x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v }
+    x = y
+  }
+  return Math.sqrt(x.reduce((n, v) => n + v * v, 0) / x.length)
+}
+/** Wireless earbuds send a voice like a phone call: without the high sounds, where even a silent room has some noise. */
+const isNarrow = (samples, rate, speech) => rate <= 32000 || highs(samples, rate) < speech * 0.0003
+
 /** Cuts the silence at both ends and names what is wrong with the take. */
 function judge(raw, rate, text) {
   const step = Math.round(rate / 100), levels = []
@@ -779,8 +813,17 @@ function judge(raw, rate, text) {
   let peak = 0, gap = 0, longest = 0
   for (const x of samples) peak = Math.max(peak, Math.abs(x))
   for (let i = first; i <= last; i++) { gap = heard[i] ? 0 : gap + 1; longest = Math.max(longest, gap) }
-  const problem = peak > .985 ? 'loud' : first < 8 || levels.length - last < 8 ? 'cut' : top < .012 ? 'quiet' : top < noise * 14 ? 'noisy' : longest > 130 ? 'long' : undefined
+  const problem = isNarrow(samples, rate, top) ? 'narrow' : peak > .985 ? 'loud' : first < 8 || levels.length - last < 8 ? 'cut' : top < .012 ? 'quiet' : top < noise * 14 ? 'noisy' : longest > 130 ? 'long' : undefined
   return { samples, problem }
+}
+
+/** How useful the clips are so far. Takes that should be repeated don't count. */
+function score(all) {
+  const good = all.filter(c => !c.problem), seconds = good.reduce((n, c) => n + Math.max(0, c.pcm.length / c.rate - MARGINS), 0)
+  const level = LEVELS.findLastIndex(([s]) => seconds >= s), [from, low] = LEVELS[level], next = LEVELS[level + 1]
+  // Until there are a few clips to go by, a sentence is taken to last 2.5 seconds.
+  const each = good.length < 5 ? 2.5 : seconds / good.length
+  return { level, points: next ? Math.floor(low + (next[1] - low) * (seconds - from) / (next[0] - from)) : 100, more: next ? Math.ceil((next[0] - seconds) / each) : 0, faulty: all.length - good.length }
 }
 
 function draw(samples, live) {
@@ -803,7 +846,10 @@ function show() {
   for (const id of ['back', 'skip', 'save', 'leave', 'useOwn', 'wipe']) $(id).disabled = live
   const seconds = [...clips.values()].reduce((n, c) => n + c.pcm.length / c.rate, 0)
   $('count').textContent = t.count(list.filter(s => clips.has(s)).length, list.length, (seconds / 60).toFixed(1).replace('.', ','))
-  $('done').max = list.length; $('done').value = list.filter(s => clips.has(s)).length
+  const { level, points, more, faulty } = score([...clips.values()])
+  $('done').value = points; $('points').textContent = t.points(points); $('level').textContent = t.levels[level]
+  $('more').textContent = more ? t.need(more, t.goals[level]) : ''
+  $('redo').hidden = !faulty; $('redo').disabled = live; $('redo').textContent = t.redo(faulty)
   $('save').textContent = t.save(clips.size); $('save').disabled ||= !clips.size
   if (!live) draw(clip && toFloat(clip))
   $('verdict').className = !clip || live ? '' : clip.problem ? 'fix' : 'good'
@@ -841,7 +887,7 @@ async function testMic() {
     if (!samples) return say(t[problem], 'fix')
     say(t.hearing); await sound(samples, audio.sampleRate)
     // People talk right up to the end of a test, and pause as they like.
-    say(['loud', 'quiet', 'noisy'].includes(problem) ? t[problem] : t.fine, ['loud', 'quiet', 'noisy'].includes(problem) ? 'fix' : 'good')
+    say(['narrow', 'loud', 'quiet', 'noisy'].includes(problem) ? t[problem] : t.fine, ['narrow', 'loud', 'quiet', 'noisy'].includes(problem) ? 'fix' : 'good')
   } catch { say(''); $('problem').textContent = t.noMic }
   finally { chunks = undefined; busyTest(false) }
 }
@@ -902,6 +948,12 @@ $('start').onclick = async () => {
 }
 $('leave').onclick = () => { hush(); stream.getTracks().forEach(x => x.stop()); $('agree').checked = false; $('studio').hidden = true; $('setup').hidden = false }
 $('go').onclick = press; $('play').onclick = play; $('again').onclick = record; $('save').onclick = save
+$('redo').onclick = () => {
+  // The next one after this sentence, then from the start again.
+  const order = [...list.keys()].map(i => (at + 1 + i) % list.length)
+  const next = order.find(i => clips.get(list[i])?.problem)
+  if (next !== undefined) move(next)
+}
 $('back').onclick = () => move(at - 1); $('skip').onclick = () => move(at + 1)
 $('useOwn').onclick = () => { localStorage.setItem(ownKey(), $('own').value); fillList(); move(firstOpen()) }
 $('wipe').onclick = async () => { if (!clips.size || !confirm(t.sure(clips.size))) return; await store('readwrite', s => s.delete(range())); clips.clear(); move(0) }

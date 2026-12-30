@@ -3,11 +3,13 @@ import { COURSE } from '../../content/index.ts'
 import { localDay, type Progress, type Sound } from '../../core/progress.ts'
 import { honoursVoice, watchDeviceVoice } from '../../speech/device.ts'
 import { setSound, speak } from '../../speech/speak.ts'
-import { makeBackup, readBackup } from '../../storage/backup.ts'
+import { makeBackup } from '../../storage/backup.ts'
 import { Page } from '../components/Page.tsx'
 import { DriveButton } from '../components/DriveButton.tsx'
 import { LanguageSwitch } from '../components/LanguageSwitch.tsx'
-import { useProgress } from '../state.ts'
+import { chosenText, useRestore } from '../restore.ts'
+import { startOver } from '../cloud.ts'
+import { go, useProgress } from '../state.ts'
 import { S } from '../strings.ts'
 
 /** iPads call themselves Macs, but only they have a touch screen. */
@@ -20,6 +22,11 @@ export function Settings() {
   const { progress, update } = useProgress()
   const { sound = 'recorded', newPerDay, hideVulgar, latinHidden } = progress.settings
   const set = (change: Partial<Progress['settings']>) => update(p => ({ ...p, settings: { ...p.settings, ...change } }))
+  const reset = async () => {
+    if (!confirm(S.resetConfirm)) return
+    await startOver()
+    go('/')
+  }
   return (
     <Page title={S.settings}>
       <h2>{S.languages}</h2>
@@ -45,6 +52,8 @@ export function Settings() {
       <Backup />
       <a class="btn second" href={DONATE}>{S.donateVoice}</a>
       <p class="soft">{S.donateVoiceHelp}</p>
+      <button type="button" class="btn second danger" data-reset onClick={() => void reset()}>{S.reset}</button>
+      <p class="soft">{S.resetHelp}</p>
       <p class="aside">{S.voiceCredit}</p>
     </Page>
   )
@@ -78,7 +87,7 @@ function SoundChoice({ sound, onChange }: { sound: Sound; onChange: (s: Sound) =
 
 function Backup() {
   const { progress, update } = useProgress()
-  const [message, setMessage] = useState<{ ok: boolean; text: string }>()
+  const { restore, message } = useRestore()
 
   const makeFile = () => {
     const now = new Date()
@@ -105,15 +114,9 @@ function Backup() {
       if ((e as Error).name !== 'AbortError') save()
     }
   }
-  const restore = async (input: HTMLInputElement) => {
-    const file = input.files?.[0]
-    if (!file) return
-    const result = readBackup(await file.text())
-    input.value = ''
-    if (!result.ok) return setMessage({ ok: false, text: { newer: S.backupNewer, other: S.backupOther, damaged: S.backupDamaged }[result.reason] })
-    if (!confirm(S.backupConfirm)) return
-    update(() => result.progress)
-    setMessage({ ok: true, text: S.backupLoaded })
+  const load = async (input: HTMLInputElement) => {
+    const text = await chosenText(input)
+    if (text !== undefined) restore(text)
   }
   return (
     <section>
@@ -124,7 +127,7 @@ function Backup() {
         {canShare && <button type="button" class="btn second" data-share onClick={() => void share()}>{S.backupShare}</button>}
         <button type="button" class="btn second" onClick={save}>{S.backupSave}</button>
         <label>
-          <input class="hidden-file" type="file" accept="application/json,.json" onChange={e => void restore(e.currentTarget)} />
+          <input class="hidden-file" type="file" accept="application/json,.json" onChange={e => void load(e.currentTarget)} />
           <span class="btn second">{S.backupLoad}</span>
         </label>
         {message && <p class={`note ${message.ok ? 'good' : 'bad'}`} role={message.ok ? 'status' : 'alert'}>{message.text}</p>}

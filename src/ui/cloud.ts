@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks'
 import { COURSE } from '../content/index.ts'
 import { merge } from '../core/merge.ts'
-import type { Progress } from '../core/progress.ts'
+import { emptyProgress, type Progress } from '../core/progress.ts'
 import { CLIENT_ID, loadSignIn, signedIn, signIn, signOut, syncFile, type SyncResult } from '../storage/drive.ts'
 import { current, onChange, update } from './state.ts'
 
@@ -51,6 +51,13 @@ export function startCloud() {
   globalThis.document?.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden' && signedIn() && current() !== settled) void sync()
   })
+}
+
+/** Forgets everything learned in this app. Leaves Drive first, or the copy there would bring it all back. */
+export async function startOver() {
+  signOut()
+  await running?.catch(() => {})
+  update(emptyProgress)
 }
 
 export function useDrive() {

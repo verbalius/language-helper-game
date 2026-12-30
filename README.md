@@ -36,7 +36,7 @@ After changing a text, generate its sound again. Both scripts need `ffmpeg`.
 |---|---|---|---|
 | Portuguese | F07 (woman) and M02 (man) from [tiny-voca PT-PT](https://huggingface.co/joserui/tiny-voca-pt-pt) 2.1.1 | `.tts/voca`: its code in `code`, a Python environment in `venv`, and `tiny-voca-pt-pt-2.1.1.pt` | Apache-2.0 |
 | Portuguese, some phone calls | tugão from [Piper](https://huggingface.co/rhasspy/piper-voices/tree/main/pt/pt_PT); [voice3](https://huggingface.co/TigreGotico/pipertts_pt-PT_voice3) and [voice4](https://huggingface.co/TigreGotico/pipertts_pt-PT_voice4) from TigreGotico | `.tts/venv` (Python environment with [Piper](https://github.com/OHF-Voice/piper1-gpl)) and `.tts/voice` (`tugao.onnx`, `voice3.onnx`, `voice4.onnx`, each with its `.onnx.json`) | tugão CC0, the others CC BY-NC 4.0 |
-| Ukrainian | A voice made up by [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice), kept in `scripts/voices/uk.wav` | `.tts/omni` (Python environment) and `.tts/hf` (model) | CC BY-NC 4.0 |
+| Ukrainian | A woman's and a man's voice made up by [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice), kept in `scripts/voices/` | `.tts/omni` (Python environment) and `.tts/hf` (model) | CC BY-NC 4.0 |
 
 OmniVoice, voice3 and voice4 are for **non-commercial use only**, so both apps must stay free and without ads.
 
@@ -44,7 +44,7 @@ OmniVoice, voice3 and voice4 are for **non-commercial use only**, so both apps m
 
 ### Donated voices
 
-`public-pt/donate-voice.html` lets visitors record sentences in their native language and download them as a zip (WAV files, `metadata.csv` in LJSpeech format, `piper.csv`, and their consent), which they put in the project's Google Drive folder themselves. Both apps link to it from the settings. Opened straight from the disk, it also takes your own sentences.
+`public-pt/donate-voice.html` lets visitors record 30 sentences in their native language, scores how well a voice could be copied from them, and lets them download the takes as a zip (WAV files, `metadata.csv` in LJSpeech format, `piper.csv`, and their consent), which they put in the project's Google Drive folder themselves. Both apps link to it from the settings. Opened straight from the disk, it offers about 300 sentences, for training a voice from scratch, and takes your own.
 
 ### Recording your own voice
 

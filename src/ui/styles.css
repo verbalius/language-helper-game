@@ -33,9 +33,21 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .languages a[aria-current] { background: var(--glaze); color: var(--ink); font-weight: 600; }
 .languages svg { width: 1.6rem; border-radius: 3px; flex: none; }
 main.welcome { justify-content: center; }
+.welcome h1 { margin: .75rem 0 .25rem; }
 .welcome .actions { margin-top: 0; }
-.course { display: flex; align-items: center; gap: 1rem; padding: 1.1rem; border-radius: 10px; background: var(--glaze); text-decoration: none; box-shadow: inset 0 0 0 1.5px var(--line); }
-.course b { font-size: 1.2rem; }
+.direction { display: grid; grid-template-columns: repeat(3, minmax(0, 8rem)); justify-content: center; align-items: stretch; gap: .5rem .9rem; text-align: center; font-weight: 650; font-size: 1.2rem; perspective: 30rem; }
+.direction > svg { width: 100%; border-radius: 8px; }
+/* Turned over like a card: seen from behind, the same arrow points the other way. */
+.direction .btn { display: grid; place-content: center; padding: 0; transition: transform .7s cubic-bezier(.5, 0, .3, 1.35); }
+/* A glint now and then says that it can be pressed. */
+.direction .btn { position: relative; overflow: hidden; }
+.direction .btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, color-mix(in srgb, var(--cobalt) 30%, transparent) 50%, transparent 65%); transform: translateX(-100%); animation: glint 3.5s ease-in-out .8s infinite; }
+@keyframes glint { 30%, 100% { transform: translateX(100%); } }
+.direction .btn[data-direction=pt] { transform: rotateY(-180deg); }
+.direction .arrow { width: 3.75rem; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.start-extras { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: 1rem; }
+.start-extras .btn { display: grid; place-content: center; height: 100%; font-size: .95rem; line-height: 1.35; }
+.start-extras .note { grid-column: 1 / -1; order: 1; }
 .course > svg { width: 3rem; border-radius: 4px; flex: none; }
 .bar { flex: 1; height: 6px; background: var(--line); }
 .bar i { display: block; height: 100%; background: var(--ochre); transition: width .2s; }
@@ -115,6 +127,7 @@ form .actions { margin-top: 0; padding-top: .4rem; }
 .setting input { accent-color: var(--cobalt); width: 1.4rem; height: 1.4rem; flex: none; }
 .hint { background: var(--glaze); padding: .85rem 1rem; border-left: 3px solid var(--ochre); display: grid; gap: .5rem; }
 .hint button { justify-self: start; font-weight: 600; padding: .4rem 0; color: var(--cobalt); }
+.btn.danger { color: var(--bad); margin-top: 1.5rem; }
 .hidden-file { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .hidden-file:focus-visible + .btn { outline: 3px solid var(--ochre); outline-offset: 2px; }
 .prose { display: grid; gap: .8rem; }
@@ -137,4 +150,4 @@ form .actions { margin-top: 0; padding-top: .4rem; }
 .board .keys button { padding: .4rem 0; min-width: 0; font-size: 1.15rem; border-radius: 6px; }
 .board .wide { grid-template-columns: 3fr 1fr; }
 form > .link { width: 100%; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }

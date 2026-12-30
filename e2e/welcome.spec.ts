@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { BLOCKS, ITEMS } from '../src/content/index.ts'
+import { emptyProgress } from '../src/core/progress.ts'
 import { audioName } from '../src/speech/audio.ts'
 import { enter, noSidewaysScroll, solve } from './play.ts'
 
@@ -39,6 +40,7 @@ test('first visit: language, saving, letters, level, and the right block at the 
 })
 test('choosing Ukrainian leads into the other app without asking again', async ({ page }) => {
   await page.goto('/')
+  await page.locator('[data-direction]').click()
   await page.locator('[data-course=uk]').click()
   await expect(page).toHaveURL(/\/uk\/#\/welcome\/save$/)
   await page.getByRole('link', { name: 'Mais tarde' }).click()
@@ -112,4 +114,48 @@ test('saving in Google Drive is suggested once there is something to lose, and c
   await page.reload()
   await expect(page.locator('.panel')).toBeVisible()
   await expect(page.locator('[data-drive-hint]')).toHaveCount(0)
+})
+
+test('the start screen restores a backup, also one that belongs to the other app', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', e => errors.push(e.message))
+  const backup = (course: string) => ({ name: 'copy.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ course, ...emptyProgress(), welcomed: true, streak: { count: 7, lastDay: '2026-12-29' } })) })
+  await page.goto('/')
+  const input = page.locator('input[type=file]')
+  await input.setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('hello') })
+  await expect(page.getByRole('alert')).toContainText('Це не копія прогресу')
+  await shot(page, 'language-bad-file')
+
+  await input.setInputFiles(backup('uk'))
+  await expect(page).toHaveURL(/\/uk\/#\/$/)
+  await expect(page.locator('.path, .panel').first()).toBeVisible()
+
+  await page.goto('/')
+  await input.setInputFiles(backup('pt'))
+  await expect(page.locator('.path, .panel').first()).toBeVisible()
+  await page.waitForTimeout(200)
+  await page.reload()
+  await expect(page.locator('.path, .panel').first()).toBeVisible()
+  expect(errors).toEqual([])
+})
+test('the start screen leads to donating a voice', async ({ page }) => {
+  for (const [root, link, title] of [['/', 'Подарувати голос', 'Подаруйте свій голос'], ['/uk/#/welcome', 'Doar a sua voz', 'Doe a sua voz']] as const) {
+    await page.goto(root)
+    await page.getByRole('link', { name: link }).click()
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+  }
+})
+
+test('the arrow shows who learns what, starts from the browser\'s language and turns with one press', async ({ browser }) => {
+  for (const [locale, course, text] of [['pt-PT', 'uk', 'Aprendo ucraniano'], ['uk-UA', 'pt', 'Вивчаю португальську'], ['en-GB', 'pt', 'Вивчаю португальську']] as const) {
+    const page = await (await browser.newContext({ locale })).newPage()
+    await page.goto('/')
+    await expect(page.locator('[data-direction]')).toHaveAttribute('data-direction', course)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(text)
+    await page.locator('[data-direction]').click()
+    await expect(page.locator('[data-course]')).toHaveAttribute('data-course', course === 'pt' ? 'uk' : 'pt')
+    await page.waitForTimeout(300)
+    await shot(page, `turned-${locale}`)
+    await page.close()
+  }
 })

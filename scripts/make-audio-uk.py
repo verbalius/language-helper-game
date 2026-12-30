@@ -18,9 +18,10 @@ from omnivoice import OmniVoice
 from sound import SILENT, fault, save
 
 OUT = Path('public-uk/audio')
-# OmniVoice picks a new voice every time unless it is given one to copy. This one it made up itself.
+# OmniVoice picks a new voice every time unless it is given one to copy. These two it made up itself.
 # The words must match the sound exactly.
-VOICES = {'omni': {'file': 'scripts/voices/uk.wav', 'words': 'Добрий ранок! Сьогодні неділя, і ми з Женею йдемо на пляж.'}}
+WORDS = 'Добрий ранок! Сьогодні неділя, і ми з Женею йдемо на пляж.'
+VOICES = {'omni': {'file': 'scripts/voices/uk.wav', 'words': WORDS}, 'omni-man': {'file': 'scripts/voices/uk-man.wav', 'words': WORDS}}
 PACE = 0.9  # below 1 is slower
 STEPS = 16
 BATCH = 8

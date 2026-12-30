@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'preact/hooks'
+import { useEffect, useMemo, useState } from 'preact/hooks'
 import { BLOCKS, COURSE } from '../../content/index.ts'
 import { answered, blocksOf, levelQuestions, LEVELS, MISTAKES, QUESTIONS, START } from '../../core/placement.ts'
 import { isNew, type Progress } from '../../core/progress.ts'
@@ -7,6 +7,7 @@ import { DriveButton } from '../components/DriveButton.tsx'
 import { LanguageChoice } from '../components/LanguageSwitch.tsx'
 import { Page } from '../components/Page.tsx'
 import { Foreign, Rich } from '../components/Text.tsx'
+import { takeOver, useRestore } from '../restore.ts'
 import { go, useProgress } from '../state.ts'
 import { S } from '../strings.ts'
 
@@ -22,6 +23,7 @@ function useFinish() {
 
 export function Welcome({ step }: { step?: string }) {
   if (step === 'save') return <Save />
+  if (step === 'restore') return <Restore />
   if (step === 'letters') return <Reading />
   if (step === 'level') return <Level />
   if (step === 'check') return <LevelCheck />
@@ -43,6 +45,21 @@ function Save() {
         <DriveButton second={saved} onDone={() => setSaved(true)} />
         {!saved && <a class="btn second" href={onward}>{W.later}</a>}
       </div>
+    </Page>
+  )
+}
+
+/** Finishes restoring a backup that was chosen in the other app. */
+function Restore() {
+  const { restore, message } = useRestore()
+  useEffect(() => {
+    const text = takeOver()
+    const result = text === null ? 'kept' : restore(text)
+    if (result === 'done' || result === 'kept') go('/')
+  }, [])
+  return (
+    <Page title={S.backup}>
+      {message && <p class="note bad" role="alert">{message.text}</p>}
     </Page>
   )
 }

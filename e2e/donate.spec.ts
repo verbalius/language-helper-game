@@ -5,11 +5,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { writeWav } from '../recorder/wav.ts'
 
-/** A hum that swells like syllables: 3 seconds, then a second of quiet, over and over. */
+/** A hum that swells like syllables: 3 seconds, then a second of a quiet room, over and over. */
 function hum(rate = 48000) {
   return writeWav(Float32Array.from({ length: rate * 4 }, (_, i) => {
     const s = i / rate
-    return s < 3 ? Math.sin(s * 2 * Math.PI * 180) * (0.6 + 0.4 * Math.sin(s * 25)) * 0.3 : 0
+    return (s < 3 ? Math.sin(s * 2 * Math.PI * 180) * (0.6 + 0.4 * Math.sin(s * 25)) * 0.3 : 0) + (Math.random() - 0.5) * 0.001
   }), rate)
 }
 const MICROPHONE = join(tmpdir(), `donate-microphone-${process.pid}.wav`)
@@ -43,8 +43,13 @@ test('a voice can be donated from the settings: check, record, listen, download,
   await page.getByRole('button', { name: /^Записати/ }).click()
   await page.waitForTimeout(4500)
   await page.getByRole('button', { name: /^Зупинити/ }).click()
-  await expect(page.locator('#count')).toContainText('Записано 1 з')
+  await expect(page.locator('#count')).toContainText('Записано 1 з 30,')
   await page.getByRole('button', { name: /^Прослухати/ }).click()
+  // The hum was cut off, so it doesn't count yet.
+  await expect(page.locator('#points')).toHaveText('Оцінка голосу: 0 зі 100.')
+  await page.locator('#skip').click()
+  await page.getByRole('button', { name: 'Перезаписати невдалі (1)' }).click()
+  await expect(page.locator('#play')).toBeEnabled()
   await page.screenshot({ path: `test-results/donate-2-${info.project.name}.png`, fullPage: true })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 
@@ -92,4 +97,33 @@ test('the page opens in the visitor\'s language and changes it with one press', 
   await page.locator('#start').click()
   await expect(page.getByText('Toque em «Gravar», leia a frase em voz alta e toque em «Parar».')).toBeVisible()
   await page.screenshot({ path: 'test-results/donate-pt-studio.png', fullPage: true })
+})
+
+test('the score grows with clean speech and says how much is missing', async ({ page }) => {
+  await page.goto('/donate-voice.html#pt')
+  type Clip = { pcm: { length: number }; rate: number; problem?: string }
+  const score = (count: number, seconds: number, faulty = 0) => page.evaluate(([n, s, bad]) => {
+    const clip = (problem?: string): Clip => ({ pcm: { length: (s! + 0.7) * 1000 }, rate: 1000, problem })
+    return (window as unknown as { score: (c: Clip[]) => object }).score([...Array.from({ length: n! }, () => clip()), ...Array.from({ length: bad! }, () => clip('noisy'))])
+  }, [count, seconds, faulty])
+  expect(await score(0, 3)).toEqual({ level: 0, points: 0, more: 6, faulty: 0 })
+  expect(await score(4, 3)).toEqual({ level: 0, points: 32, more: 2, faulty: 0 })
+  expect(await score(5, 3, 2)).toEqual({ level: 1, points: 40, more: 7, faulty: 2 })
+  expect(await score(19, 3)).toMatchObject({ level: 2, more: 1 })
+  expect(await score(20, 3)).toEqual({ level: 3, points: 100, more: 0, faulty: 0 })
+})
+
+test('takes that would spoil the voice are named, wireless earbuds among them', async ({ page }) => {
+  await page.goto('/donate-voice.html#pt')
+  const judged = await page.evaluate(() => {
+    const rate = 48000
+    const take = ({ loud = 0.3, room = 0.0005, before = 0.5, after = 0.7, pause = 0 }) => Float32Array.from({ length: (before + 3 + pause + after) * rate }, (_, i) => {
+      const s = i / rate - before, speaks = s > 0 && s < 3 + pause && !(s > 1.5 && s < 1.5 + pause)
+      return Math.max(-1, Math.min(1, (Math.random() - 0.5) * 2 * room + (speaks ? Math.sin(s * 2400) * loud * (0.6 + 0.4 * Math.sin(s * 12)) : 0)))
+    })
+    const judge = (window as unknown as { judge: (raw: Float32Array, rate: number, text: string) => { problem?: string } }).judge
+    const of = (o: Parameters<typeof take>[0]) => judge(take(o), rate, 'Uma frase de teste para gravar.').problem ?? 'good'
+    return [of({}), of({ room: 0 }), of({ loud: 1.4 }), of({ loud: 0.008, room: 0.0001 }), of({ room: 0.02, loud: 0.2 }), of({ before: 0 }), of({ after: 0 }), of({ pause: 1.6 }), of({ loud: 0 })]
+  })
+  expect(judged).toEqual(['good', 'narrow', 'loud', 'quiet', 'noisy', 'cut', 'cut', 'long', 'silent'])
 })

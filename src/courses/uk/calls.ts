@@ -32,7 +32,7 @@ export const CALLS: Call[] = [
     intro: 'Liga para um restaurante para reservar uma mesa para quatro, no sábado.',
     turns: [
       turn('Рестора́н «Кали́на», до́брий день!', 'Restaurante «Kalyna», bom dia!',
-        'До́брий день! Я хо́чу замо́вити сто́лик на субо́ту.', 'Bom dia! Quero reservar uma mesa para sábado.', 'До́брий день! Я хо́чу купи́ти стіл.', 'До́брий ве́чір! Я вже все з’їв.'),
+        'До́брий день! Я хо́чу замо́вити сто́лик на субо́ту.', 'Bom dia! Quero reservar uma mesa para sábado.', 'До́брий день! Я хо́чу купи́ти стіл.', 'До́брий ве́чір! Я вже все з’ї́ла.'),
       turn('Звича́йно. Скі́льки вас бу́де?', 'Com certeza. Quantos vão ser?',
         'Нас бу́де че́тверо.', 'Seremos quatro.', 'Четве́рта годи́на.', 'Це бу́де до́рого.'),
       turn('На котру́ годи́ну?', 'Para que horas?',
@@ -48,7 +48,7 @@ export const CALLS: Call[] = [
     id: 'day',
     level: 2,
     title: 'Conversa sobre o dia',
-    intro: 'Liga-lhe alguém amigo, só para conversar.',
+    intro: 'Liga-lhe uma amiga, só para conversar.',
     turns: [
       turn('Приві́т! Ну що, як твій день?', 'Olá! Então, como foi o teu dia?',
         'До́бре, але́ бага́то робо́ти.', 'Bom, mas com muito trabalho.', 'День – це не ніч.', 'Сього́дні вівто́рок.'),
@@ -146,11 +146,11 @@ export const CALLS: Call[] = [
     intro: 'Perdeu a carteira de manhã. Agora liga-lhe um desconhecido.',
     turns: [
       turn('До́брий день! Ви сього́дні нічо́го не загуби́ли?', 'Bom dia! Não perdeu nada hoje?',
-        'Так, гамане́ць! Ви його́ знайшли́?', 'Sim, a carteira! Encontrou-a?', 'Ні, я не заблука́в.', 'Так, я все купи́в.'),
+        'Так, гамане́ць! Ви його́ знайшли́?', 'Sim, a carteira! Encontrou-a?', 'Ні, я не заблука́ла.', 'Так, я все купи́ла.'),
       turn('Він лежа́в у па́рку на ла́вці. Яко́го він ко́льору?', 'Estava no parque, num banco. De que cor é?',
         'Чо́рний, а всере́дині моє́ фо́то.', 'Preta, e lá dentro está a minha fotografia.', 'Парк зеле́ний.', 'Ла́вка бі́ля до́му.'),
       turn('Так, це він. Гро́ші й картки́ на мі́сці.', 'Sim, é essa. O dinheiro e os cartões estão lá.',
-        'Вели́ке вам дя́кую! Де ми мо́жемо зустрі́тися?', 'Muito obrigado! Onde nos podemos encontrar?', 'Жаль! А хто взяв гро́ші?', 'Мі́сце бі́ля вікна́, будь ла́ска.'),
+        'Вели́ке вам дя́кую! Де ми мо́жемо зустрі́тися?', 'Muito obrigada! Onde nos podemos encontrar?', 'Жаль! А хто взяв гро́ші?', 'Мі́сце бі́ля вікна́, будь ла́ска.'),
       turn('Я працю́ю в апте́ці навпро́ти вокза́лу. Я тут до во́сьмої.', 'Trabalho na farmácia em frente à estação. Estou cá até às oito.',
         'Я бу́ду за два́дцять хвили́н.', 'Chego daqui a vinte minutos.', 'Мені́ не тре́ба лі́ків.', 'По́їзд о во́сьмій?'),
       turn('Не поспіша́йте. Ті́льки візьмі́ть яки́йсь докуме́нт.', 'Não tenha pressa. Traga só um documento.',
