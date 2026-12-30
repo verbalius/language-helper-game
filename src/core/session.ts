@@ -16,7 +16,7 @@ const MAX_TYPED = 30
 const typeable = (i: Item) => i.text.length <= MAX_TYPED
 
 
-function choices(block: Block, word: Item, random: () => number): string[] {
+export function choices(block: Block, word: Item, random: () => number): string[] {
   const others = shuffle(block.words.filter(w => w.meaning !== word.meaning), random)
   const samePos = others.filter(w => w.pos === word.pos)
   const wrong = [...new Set([...samePos, ...others].map(w => w.meaning))].slice(0, 3)

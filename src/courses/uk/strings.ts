@@ -1,5 +1,5 @@
 import type { Strings } from '../pt/strings.ts'
-import type { Script } from '../../content/course.ts'
+import type { Letters, Script } from '../../content/course.ts'
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 const days = (n: number) => count(n, 'dia', 'dias')
@@ -77,6 +77,27 @@ export const S: Strings = {
     article: 'Certo, mas repare na forma completa:',
     wrong: 'Errado. A resposta certa é:',
   },
+  mistake: {
+    typed: 'Escreveu:',
+    picked: 'Escolheu:',
+    accent: 'Falta um sinal numa letra.',
+    otherAccent: 'O sinal da letra não é esse.',
+    noArticle: 'Falta o artigo.',
+    otherArticle: 'O artigo não é esse. Repare no género e no número.',
+    spacing: 'Há um hífen ou um espaço fora do sítio.',
+    order: 'As palavras estão certas, mas a ordem é outra.',
+    missing: words => `Falta: *${words}*.`,
+    extra: words => `Está a mais: *${words}*.`,
+    ending: 'A palavra é essa, mas a terminação é outra.',
+    spelling: 'Há letras trocadas.',
+    several: 'Há várias palavras diferentes.',
+    other: 'É uma resposta completamente diferente.',
+    person: (typed, wanted) => `Essa forma é de *${typed}*, mas aqui é preciso a de *${wanted}*.`,
+    tense: (typed, wanted) => `O tempo não é esse: usou «${typed}», mas é preciso «${wanted}».`,
+    form: (inf, wanted) => `O verbo está certo (*${inf}*), mas é preciso outra forma${wanted ? `: a de *${wanted}*` : ''}.`,
+    word: (word, meaning) => `*${word}* significa «${meaning}».`,
+    sound: (text, sound) => `«${sound}» corresponde a *${text}*.`,
+  },
   saidRight: 'Consegui',
   saidWrong: 'Outra vez',
   howEasy: 'Foi fácil lembrar-se?',
@@ -142,11 +163,30 @@ export const S: Strings = {
   installIos: 'No Safari, toque em «Partilhar» e depois em «Adicionar ao ecrã principal».',
   installAndroid: 'Abra o menu do navegador e escolha «Adicionar ao ecrã principal».',
   installHide: 'Percebi',
+  welcome: {
+    save: 'Guardar o progresso?',
+    saveText: 'O Google Drive protege o seu progresso, caso o navegador o apague, e leva-o para os outros dispositivos. Se já aprendeu aqui, recupera o que tinha.',
+    later: 'Mais tarde',
+    restored: 'O seu progresso voltou.',
+    level: 'Por onde começamos?',
+    levelText: 'Se já sabe alguma coisa, verifique o seu nível. As perguntas ficam mais difíceis enquanto for acertando.',
+    check: 'Verificar o meu nível',
+    beginner: 'Começar no primeiro bloco',
+    question: level => `Nível ${level} de 5. O que significa?`,
+    result: level => `O seu nível: ${level} de 5`,
+    resultText: (name, block) => `«${name}». Sugerimos começar no bloco ${block}. ${block > 1 ? 'Os anteriores também ficam abertos.' : ''}`,
+    resultTop: 'Conhece palavras de todos os níveis. Comece no último ou faça logo as conversas.',
+    resultNote: 'É uma estimativa: só verificámos palavras.',
+    startAt: block => `Começar no bloco ${block}`,
+  },
+  driveHint: 'Guarde o progresso no Google Drive para não o perder.',
+  driveAgain: 'Entre no Google Drive para o progresso continuar a ser guardado.',
+  driveNever: 'Não sugerir',
   newVersion: 'Atualizar para a nova versão',
   voiceCredit: 'A voz é artificial, criada com o OmniVoice (licença não comercial CC BY-NC).',
 }
 
-export const SCRIPT_STRINGS: Script['strings'] = {
+export const LETTER_STRINGS: Letters['strings'] = {
   alphabet: 'Alfabeto',
   start: 'Começar pelo alfabeto',
   lesson: (n, of) => `Continuar o alfabeto: lição ${n} de ${of}`,
@@ -156,6 +196,13 @@ export const SCRIPT_STRINGS: Script['strings'] = {
   lessonDoneText: (n, of) => `Acertou à primeira ${n} de ${of}.`,
   nextLesson: 'Lição seguinte',
   firstBlock: 'Ir para as primeiras palavras',
+  canRead: 'Já sabe ler as letras ucranianas?',
+  canReadHelp: 'Se não, começamos por elas: são cinco lições curtas. Pode voltar a elas quando quiser.',
+  yes: 'Sim, já sei',
+  no: 'Não, quero aprender as letras',
+}
+
+export const SCRIPT_STRINGS: Script['strings'] = {
   latin: 'Mostrar a leitura em letras latinas',
   latinHelp: 'Ajuda no início. Desligue quando já ler bem o alfabeto.',
   ownKeyboard: 'Usar o meu teclado ucraniano',

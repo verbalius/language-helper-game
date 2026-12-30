@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { solve } from './play.ts'
 
 /** Stands in for Google: a sign-in that always agrees and a Drive with one hidden folder. */
 async function fakeGoogle(page: Page, files: Map<string, string>) {
@@ -65,4 +66,30 @@ test('the privacy page opens from both apps, in the reader\'s language', async (
     await page.getByRole('link', { name: link }).click()
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeInViewport()
   }
+})
+
+test('a returning learner gets everything back on the first visit, and is reminded to sign in the next time', async ({ browser }) => {
+  const files = new Map<string, string>()
+  const device = async () => {
+    const page = await (await browser.newContext()).newPage()
+    await fakeGoogle(page, files)
+    return page
+  }
+  const first = await device()
+  await first.goto('/#/block/1/words')
+  await solve(first)
+  await first.goto('/#/settings')
+  await first.locator('[data-drive]').click()
+  await expect(first.getByText('Прогрес збережено в Google Drive')).toBeVisible()
+
+  const second = await device()
+  await second.goto('/')
+  await second.locator('[data-course=pt]').click()
+  await second.locator('[data-drive]').click()
+  await expect(second.getByText('Ваш прогрес повернувся.')).toBeVisible()
+  await second.getByRole('link', { name: 'Далі' }).click()
+  await expect(second.getByText(/Вивчено 1 слово/)).toBeVisible()
+  await second.waitForTimeout(300)
+  await second.reload()
+  await expect(second.getByText('Увійдіть у Google Drive')).toBeVisible()
 })

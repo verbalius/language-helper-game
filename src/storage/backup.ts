@@ -31,6 +31,7 @@ const isProgress = (v: Record<string, unknown>): boolean =>
   [undefined, 'recorded', 'device'].includes(v.settings.sound as undefined) &&
   (v.settings.phoneLine === undefined || Object.keys(LINES).includes(v.settings.phoneLine as string)) &&
   isFlag(v.settings.latinHidden) && isFlag(v.settings.ownKeyboard) && (v.alphabet === undefined || isCount(v.alphabet)) &&
+  [undefined, 'on', 'off'].includes(v.settings.drive as undefined) && isFlag(v.lettersKnown) && isFlag(v.welcomed) && (v.startBlock === undefined || isCount(v.startBlock)) &&
   (v.calls === undefined || (isObject(v.calls) && Object.values(v.calls).every(isCount))) &&
   (v.lastBackupAt === undefined || isDate(v.lastBackupAt))
 

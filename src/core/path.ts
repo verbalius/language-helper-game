@@ -7,7 +7,16 @@ export const PASS_MARK = 0.8
 
 export function blockStatus(p: Progress, id: number): 'done' | 'open' | 'locked' {
   if (p.blocks[id]?.completedAt) return 'done'
-  return id === 1 || p.blocks[id - 1]?.completedAt ? 'open' : 'locked'
+  return id <= (p.startBlock ?? 1) || p.blocks[id - 1]?.completedAt ? 'open' : 'locked'
+}
+
+/** Whether the letters can be passed over. */
+export const canRead = (p: Progress) => (p.alphabet ?? 0) >= COURSE.letters.lessons.length || (p.lettersKnown ?? COURSE.letters.optional)
+
+/** Where the learner is on the path. */
+export function currentBlock(p: Progress, blocks: Block[]): Block {
+  const open = blocks.filter(b => blockStatus(p, b.id) === 'open')
+  return open.find(b => b.id >= (p.startBlock ?? 1)) ?? open[0] ?? blocks.at(-1)!
 }
 
 export const isLearned = (p: Progress, item: Block['words'][number]) => keysOf(item).some(k => p.cards[k])

@@ -1,5 +1,5 @@
 import { BLOCKS, CALLS, COURSE } from '../content/index.ts'
-import { STEPS } from '../core/progress.ts'
+import { isNew, STEPS } from '../core/progress.ts'
 import { blockStatus } from '../core/path.ts'
 import { keepAudio, spokenTexts } from '../speech/audio.ts'
 import { setSound } from '../speech/speak.ts'
@@ -15,19 +15,21 @@ import { Phrases, Words } from './screens/Lesson.tsx'
 import { Review } from './screens/Review.tsx'
 import { Settings } from './screens/Settings.tsx'
 import { Verbs } from './screens/Verbs.tsx'
+import { Welcome } from './screens/Welcome.tsx'
 import { useProgress, useRoute } from './state.ts'
 import { S } from './strings.ts'
 
 function Screen() {
   const [name, id, step] = useRoute()
   const { progress } = useProgress()
-  if (!name) return <Home />
+  if (!name) return isNew(progress) ? <Welcome /> : <Home />
   if (name === 'settings') return <Settings />
   if (name === 'verbs') return <Verbs />
   if (name === 'review') return <Review />
-  if (name === 'alphabet' && COURSE.script) {
-    if (!id) return <AlphabetList script={COURSE.script} />
-    if (COURSE.script.lessons[Number(id) - 1]) return <AlphabetLesson key={id} script={COURSE.script} n={Number(id) - 1} />
+  if (name === 'welcome') return <Welcome key={id} step={id} />
+  if (name === 'alphabet') {
+    if (!id) return <AlphabetList />
+    if (COURSE.letters.lessons[Number(id) - 1]) return <AlphabetLesson key={id} n={Number(id) - 1} />
   }
   if (name === 'calls') {
     const call = CALLS.find(c => c.id === id)

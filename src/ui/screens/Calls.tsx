@@ -6,6 +6,7 @@ import { shuffle } from '../../core/shuffle.ts'
 import { callTexts, keepAudio, playRecording } from '../../speech/audio.ts'
 import { hangUp, speakOnPhone } from '../../speech/call.ts'
 import { Feedback } from '../components/Feedback.tsx'
+import { WrongPick } from '../components/Mistake.tsx'
 import { Page } from '../components/Page.tsx'
 import { Foreign } from '../components/Text.tsx'
 import { useProgress } from '../state.ts'
@@ -70,6 +71,7 @@ export function PhoneCall({ call }: { call: Call }) {
   const answer = (text: string) => {
     hangUp()
     setChosen(text)
+    playRecording(reply!.answer)
     // A line that had to be read was not understood by ear.
     if (text === reply!.answer && !textShown) setUnderstood(understood + 1)
   }
@@ -114,7 +116,7 @@ export function PhoneCall({ call }: { call: Call }) {
         {chosen
           ? (
             <>
-              <Feedback verdict={chosen === reply.answer ? 'correct' : 'wrong'} answer={reply.answer} meaning={reply.meaning} />
+              <Feedback verdict={chosen === reply.answer ? 'correct' : 'wrong'} answer={reply.answer} meaning={reply.meaning} mistake={<WrongPick picked={chosen} right={reply.answer} foreign />} />
               <div class="actions"><button class="btn" data-next ref={el => el?.focus()} onClick={finishOrNext}>{S.next}</button></div>
             </>
           )

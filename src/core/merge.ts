@@ -37,6 +37,8 @@ export function merge(here: Progress, there: Progress): Progress {
     return later(day(a), day(b)) === day(a) ? a : b
   }
   const alphabet = Math.max(here.alphabet ?? 0, there.alphabet ?? 0)
+  const startBlock = Math.max(here.startBlock ?? 0, there.startBlock ?? 0)
+  const lettersKnown = here.lettersKnown ?? there.lettersKnown
   const lastBackupAt = later(here.lastBackupAt, there.lastBackupAt)
   return {
     ...here,
@@ -46,6 +48,9 @@ export function merge(here: Progress, there: Progress): Progress {
     streak: joinStreaks(here.streak, there.streak),
     ...((here.calls || there.calls) && { calls: best(here.calls, there.calls) }),
     ...(alphabet > 0 && { alphabet }),
+    ...(startBlock > 0 && { startBlock }),
+    ...(lettersKnown !== undefined && { lettersKnown }),
+    ...((here.welcomed || there.welcomed) && { welcomed: true }),
     ...(lastBackupAt && { lastBackupAt }),
   }
 }

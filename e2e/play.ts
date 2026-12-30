@@ -11,6 +11,13 @@ export async function noSidewaysScroll(page: Page) {
   expect(extra).toBe(0)
 }
 
+/** Gets a new visitor past the welcome, as a beginner who can read. */
+export async function enter(page: Page, root = '/') {
+  await page.goto(`${root}#/welcome/letters`)
+  await page.getByRole('button', { name: /^(Так, умію|Sim, já sei)$/ }).click()
+  await page.getByRole('button', { name: /^(Почати з першого блоку|Começar no primeiro bloco)$/ }).click()
+}
+
 /** Answers one exercise correctly. */
 export async function solve(page: Page) {
   const { items: ITEMS, gaps: GAPS } = catalogs.get(blocksOf(page))!

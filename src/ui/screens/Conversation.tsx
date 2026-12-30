@@ -4,9 +4,10 @@ import type { Block, Line } from '../../content/types.ts'
 import { checkAnswer, type Check } from '../../core/answer.ts'
 import { finishConversation, PASS_MARK } from '../../core/path.ts'
 import { shuffle } from '../../core/shuffle.ts'
-import { speak } from '../../speech/speak.ts'
+import { speak, stopSpeaking } from '../../speech/speak.ts'
 import { AnswerInput } from '../components/AnswerInput.tsx'
 import { Feedback } from '../components/Feedback.tsx'
+import { TypedFeedback, WrongPick } from '../components/Mistake.tsx'
 import { Page } from '../components/Page.tsx'
 import { Foreign, Latin } from '../components/Text.tsx'
 import { useProgress } from '../state.ts'
@@ -21,6 +22,7 @@ export function Conversation({ block }: { block: Block }) {
   const [at, setAt] = useState(() => lines.findIndex(l => l.who === 'you'))
   const [correct, setCorrect] = useState(0)
   const [check, setCheck] = useState<Check>()
+  const [given, setGiven] = useState('')
   const [result, setResult] = useState<'passed' | 'failed'>()
   const end = useRef<HTMLDivElement>(null)
   const line = lines[at] as Extract<Line, { who: 'you' }> | undefined
@@ -37,10 +39,12 @@ export function Conversation({ block }: { block: Block }) {
       ? { verdict: text === line!.answer ? 'correct' as const : 'wrong' as const, expected: line!.answer }
       : checkAnswer(text, line!.answer, line!.alts ?? [], KNOWN_FORMS)
     setCheck(c)
+    setGiven(text)
     if (c.verdict !== 'wrong') setCorrect(correct + 1)
     speak(line!.answer)
   }
   const next = () => {
+    stopSpeaking()
     setCheck(undefined)
     const following = lines.findIndex((l, i) => i > at && l.who === 'you')
     if (following !== -1) return setAt(following)
@@ -75,7 +79,9 @@ export function Conversation({ block }: { block: Block }) {
       <div class="exercise" key={at} data-turn={at}>
         <p>{line!.task}</p>
         {check
-          ? <><Feedback verdict={check.verdict} answer={punctuated(check.expected)} /><div class="actions"><button class="btn" data-next ref={el => el?.focus()} onClick={next}>{S.next}</button></div></>
+          ? <>{options
+            ? <Feedback verdict={check.verdict} answer={punctuated(check.expected)} mistake={<WrongPick picked={given} right={line!.answer} foreign />} />
+            : <TypedFeedback check={check} typed={given} answers={[line!.answer, ...(line!.alts ?? [])]} show={punctuated} />}<div class="actions"><button class="btn" data-next ref={el => el?.focus()} onClick={next}>{S.next}</button></div></>
           : options
             ? <div class="actions">{options.map(o => <button key={o} class="opt" onClick={() => answer(o)}><Foreign>{o}</Foreign></button>)}</div>
             : <AnswerInput onSubmit={answer} />}

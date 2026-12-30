@@ -5,14 +5,13 @@ import { honoursVoice, watchDeviceVoice } from '../../speech/device.ts'
 import { setSound, speak } from '../../speech/speak.ts'
 import { makeBackup, readBackup } from '../../storage/backup.ts'
 import { Page } from '../components/Page.tsx'
-import { useDrive } from '../cloud.ts'
+import { DriveButton } from '../components/DriveButton.tsx'
+import { LanguageSwitch } from '../components/LanguageSwitch.tsx'
 import { useProgress } from '../state.ts'
 import { S } from '../strings.ts'
 
 /** iPads call themselves Macs, but only they have a touch screen. */
 const APPLE_TOUCH = /iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1
-/** One page for both apps, in both languages. */
-const PRIVACY = COURSE.id === 'pt' ? 'privacy.html#uk' : '../privacy.html#pt'
 const PER_DAY = [5, 10, 15, 20, 30, 50]
 
 export function Settings() {
@@ -21,6 +20,9 @@ export function Settings() {
   const set = (change: Partial<Progress['settings']>) => update(p => ({ ...p, settings: { ...p.settings, ...change } }))
   return (
     <Page title={S.settings}>
+      <h2>{S.languages}</h2>
+      <LanguageSwitch />
+      <a class="btn second" href="#/welcome/check">{S.welcome.check}</a>
       <label class="setting">
         {S.newPerDay}
         <select value={newPerDay} onChange={e => set({ newPerDay: Number(e.currentTarget.value) })}>
@@ -70,19 +72,6 @@ function SoundChoice({ sound, onChange }: { sound: Sound; onChange: (s: Sound) =
   )
 }
 
-function Drive() {
-  const { available, state, start } = useDrive()
-  if (!available) return null
-  const result = typeof state === 'object' ? state : undefined
-  return (
-    <>
-      <button type="button" class="btn second" data-drive disabled={state === 'busy'} onClick={() => void start()}>{state === 'busy' ? S.driveBusy : S.drive}</button>
-      <p class="soft">{S.driveHelp} <a href={PRIVACY}>{S.privacy}</a></p>
-      {result && <p class={`note ${result.ok ? 'good' : 'bad'}`} role={result.ok ? 'status' : 'alert'}>{result.ok ? S.driveDone : S.driveProblem[result.reason]}</p>}
-    </>
-  )
-}
-
 function Backup() {
   const { progress, update } = useProgress()
   const [message, setMessage] = useState<{ ok: boolean; text: string }>()
@@ -127,7 +116,7 @@ function Backup() {
       <h2>{S.backup}</h2>
       <p class="soft">{S.backupHelp}</p>
       <div class="actions">
-        <Drive />
+        <DriveButton second />
         {canShare && <button type="button" class="btn second" data-share onClick={() => void share()}>{S.backupShare}</button>}
         <button type="button" class="btn second" onClick={save}>{S.backupSave}</button>
         <label>

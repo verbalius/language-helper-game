@@ -35,6 +35,8 @@ export function watchDeviceVoice(report: (exists: boolean) => void): () => void 
   return () => synth?.removeEventListener?.('voiceschanged', check)
 }
 
+export const stopDevice = () => globalThis.speechSynthesis?.cancel()
+
 /** Returns false when there is no fitting voice to speak with. */
 export function speakWithDevice(text: string): boolean {
   const voice = currentVoice()

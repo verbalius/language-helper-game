@@ -1,5 +1,5 @@
 import { BLOCKS, CALLS, COURSE } from '../src/content/index.ts'
-import { audioName, callTexts, spokenTexts } from '../src/speech/audio.ts'
+import { audioName, callTexts, letterWords, spokenTexts } from '../src/speech/audio.ts'
 
 type Cast = {
   /** Share the words, phrases and sentences evenly. */
@@ -36,6 +36,6 @@ const shuffled = (text: string) => WORD_VOICES[parseInt(audioName(text).slice(-6
 
 /** Who says each text. */
 export const CAST: Record<string, { text: string; voice: string }> = Object.fromEntries([
-  ...[...spokenTexts(BLOCKS), ...(COURSE.script?.lessons ?? []).flatMap(l => l.letters.map(x => x.word))].map(text => ({ text, voice: shuffled(text) })),
+  ...[...spokenTexts(BLOCKS), ...letterWords(COURSE.letters.lessons)].map(text => ({ text, voice: shuffled(text) })),
   ...CALLS.flatMap(c => callTexts([c]).map(text => ({ text, voice: CALL_VOICES[c.id] ?? WORD_VOICES[0]! }))),
 ].map(line => [audioName(line.text), line]))

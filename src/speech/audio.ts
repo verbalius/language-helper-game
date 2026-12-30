@@ -1,5 +1,6 @@
 import { COURSE } from '#course'
 import { AUDIO_CACHES } from './cache.ts'
+import type { LetterLesson } from '../content/course.ts'
 import { itemsOf, type Block, type Call, type Gap } from '../content/types.ts'
 
 /** The whole sentence of a gap exercise, without the hint in brackets that some have. */
@@ -11,6 +12,8 @@ export const spokenTexts = (blocks: Block[]): string[] => [...new Set(blocks.fla
   ...b.grammar.gaps.map(spokenGap),
   ...b.conversation.map(l => (l.who === 'them' ? l.text : l.answer)),
 ]))]
+
+export const letterWords = (lessons: LetterLesson[]): string[] => [...new Set(lessons.flatMap(l => l.letters.map(x => x.word)))]
 
 export const callTexts = (calls: Call[]): string[] => [...new Set(calls.flatMap(c => c.turns.flatMap(t => [t.text, ...(t.reply ? [t.reply.answer] : [])])))]
 
@@ -29,6 +32,9 @@ export function audioName(text: string): string {
 
 export const audioUrl = (text: string) => `${import.meta.env.BASE_URL}audio/${audioName(text)}.webm`
 
+/** Seconds of the silence before each recording that are not worth waiting for. The rest protects the first sound. */
+const SKIP = 0.25
+
 let playing: HTMLAudioElement | null = null
 export function stopRecording() {
   playing?.pause()
@@ -37,6 +43,7 @@ export function stopRecording() {
 export function playRecording(text: string) {
   stopRecording()
   playing = new Audio(audioUrl(text))
+  playing.currentTime = SKIP
   // Browsers may refuse to play before the first tap; the listen button still works.
   playing.play().catch(() => {})
 }

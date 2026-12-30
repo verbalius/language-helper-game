@@ -1,6 +1,6 @@
 import { spokenGap } from '../../speech/audio.ts'
 import { useEffect, useState } from 'preact/hooks'
-import { GAPS, ITEMS, KNOWN_FORMS } from '../../content/index.ts'
+import { BLOCKS, GAPS, ITEMS, KNOWN_FORMS } from '../../content/index.ts'
 import { checkAnswer, type Check } from '../../core/answer.ts'
 import type { Rate } from '../../core/schedule.ts'
 import type { Exercise } from '../../core/session.ts'
@@ -8,6 +8,7 @@ import { speak } from '../../speech/speak.ts'
 import { S } from '../strings.ts'
 import { AnswerInput } from './AnswerInput.tsx'
 import { Feedback } from './Feedback.tsx'
+import { TypedFeedback, WrongPick } from './Mistake.tsx'
 import { ItemCard } from './ItemCard.tsx'
 import { RatingBar } from './RatingBar.tsx'
 import { Example, Foreign, Latin, Rich, Speak } from './Text.tsx'
@@ -44,9 +45,16 @@ function Meet({ exercise, onResult }: Props<Extract<Exercise, { type: 'meet' }>>
   )
 }
 
+/** The word of the same block that a wrong option belongs to. */
+const wordMeaning = (meaning: string, near: string) => {
+  const words = BLOCKS.find(b => b.words.some(w => w.id === near))?.words
+  return words?.find(w => w.meaning === meaning)?.text
+}
+
 function Choose({ exercise, onResult }: Props<Extract<Exercise, { type: 'choose' }>>) {
   const item = ITEMS.get(exercise.itemId)!
   const [picked, setPicked] = useState<string>()
+  const pick = (o: string) => { setPicked(o); speak(item.text) }
   return (
     <>
       <p class="soft">{S.ask.choose}</p>
@@ -54,8 +62,8 @@ function Choose({ exercise, onResult }: Props<Extract<Exercise, { type: 'choose'
       <Latin text={item.text} />
       <Speak text={item.text} />
       {picked === undefined
-        ? <div class="actions">{exercise.options.map(o => <button key={o} class="opt" onClick={() => setPicked(o)}>{o}</button>)}</div>
-        : <><Feedback verdict={picked === item.meaning ? 'correct' : 'wrong'} answer={item.text} meaning={item.meaning} /><Next onClick={() => onResult({ ok: picked === item.meaning })} /></>}
+        ? <div class="actions">{exercise.options.map(o => <button key={o} class="opt" onClick={() => pick(o)}>{o}</button>)}</div>
+        : <><Feedback verdict={picked === item.meaning ? 'correct' : 'wrong'} answer={item.text} meaning={item.meaning} mistake={<WrongPick picked={picked} right={item.meaning} owner={wordMeaning(picked, item.id)} />} /><Next onClick={() => onResult({ ok: picked === item.meaning })} /></>}
     </>
   )
 }
@@ -64,12 +72,15 @@ function Typed({ exercise, preview, onResult }: Props) {
   const gap = exercise.type === 'gap' ? GAPS.get(exercise.gapId)! : null
   const item = exercise.type === 'gap' ? null : ITEMS.get(exercise.itemId)!
   const [check, setCheck] = useState<Check>()
+  const [typed, setTyped] = useState('')
   const spoken = gap ? spokenGap(gap) : item!.text
   useEffect(() => { if (exercise.type === 'listen') speak(spoken) }, [])
+  const answer = gap ? gap.answer : item!.text
+  // A dictation accepts only what was said, not its synonyms.
+  const alts = exercise.type === 'listen' ? [] : ((gap ?? item)!.alts ?? [])
   const submit = (text: string) => {
-    // A dictation accepts only what was said, not its synonyms.
-    const alts = exercise.type === 'listen' ? [] : ((gap ?? item)!.alts ?? [])
-    setCheck(checkAnswer(text, gap ? gap.answer : item!.text, alts, KNOWN_FORMS))
+    setCheck(checkAnswer(text, answer, alts, KNOWN_FORMS))
+    setTyped(text)
     speak(spoken)
   }
   const [before, after] = gap ? gap.text.split('___') : []
@@ -81,7 +92,7 @@ function Typed({ exercise, preview, onResult }: Props) {
       {exercise.type === 'type' && <p class="prompt">{item!.meaning}</p>}
       {exercise.type === 'listen' && !check && <Speak text={spoken} />}
       {check
-        ? <><Feedback verdict={check.verdict} answer={check.expected} meaning={exercise.type === 'listen' ? item!.meaning : undefined} /><Finish ok={check.verdict !== 'wrong'} preview={preview} onResult={onResult} /></>
+        ? <><TypedFeedback check={check} typed={typed} answers={[answer, ...alts]} meaning={exercise.type === 'listen' ? item!.meaning : undefined} /><Finish ok={check.verdict !== 'wrong'} preview={preview} onResult={onResult} /></>
         : <AnswerInput onSubmit={submit} />}
     </>
   )

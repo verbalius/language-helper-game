@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks'
 import { introduce, previewDays, rate } from '../../core/schedule.ts'
 import { keyOf, requeue, type Exercise } from '../../core/session.ts'
+import { stopSpeaking } from '../../speech/speak.ts'
 import { useProgress } from '../state.ts'
 import { ExerciseView, type Result } from './ExerciseView.tsx'
 import { Page } from './Page.tsx'
@@ -17,6 +18,7 @@ export function Runner({ exercises, review = false, onDone }: { exercises: Exerc
   const key = keyOf(current)
 
   const finish = (r: Result) => {
+    stopSpeaking()
     const now = new Date()
     let next = rest
     if (current.type === 'meet') {

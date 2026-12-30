@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test'
-import { noSidewaysScroll, playThrough, solve, talk } from './play.ts'
+import { enter, noSidewaysScroll, playThrough, solve, talk } from './play.ts'
 
 test('block 1 can be finished from start to end, and is still finished after a reload', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', e => errors.push(e.message))
-  await page.goto('/')
+  await enter(page)
   await noSidewaysScroll(page)
   await page.getByRole('link', { name: 'Почати блок' }).click()
   for (let g = 0; g < 4; g++) {

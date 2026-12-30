@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { noSidewaysScroll, talk } from './play.ts'
+import { enter, noSidewaysScroll, talk } from './play.ts'
 
 const finished = /^Блок 1, .*пройдено/
 
@@ -15,7 +15,7 @@ test('backup, loss and restore', async ({ page }) => {
   await page.goto('about:blank')
   await page.goto('/icon.svg')
   await page.evaluate(() => new Promise(done => { indexedDB.deleteDatabase('learn-pt').onsuccess = done }))
-  await page.goto('/#/')
+  await enter(page)
   await expect(page.getByRole('button', { name: /^Блок 1, .*відкрито/ })).toBeVisible()
 
   await page.goto('/#/settings')

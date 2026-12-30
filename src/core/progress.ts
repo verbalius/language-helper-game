@@ -24,11 +24,17 @@ export type Progress = {
   blocks: Record<number, { stepsDone: Step[]; completedAt?: string }>
   today: { day: string; newCount: number }
   streak: { count: number; lastDay: string | null }
-  settings: { newPerDay: number; hideVulgar: boolean; sound?: Sound; phoneLine?: PhoneLine; latinHidden?: boolean; ownKeyboard?: boolean }
+  settings: { newPerDay: number; hideVulgar: boolean; sound?: Sound; phoneLine?: PhoneLine; latinHidden?: boolean; ownKeyboard?: boolean; drive?: 'on' | 'off' }
   /** Best number of understood lines in each phone call. */
   calls?: Record<string, number>
   /** Alphabet lessons finished. */
   alphabet?: number
+  /** What the learner said on the first visit. */
+  lettersKnown?: boolean
+  /** The first visit is over. */
+  welcomed?: boolean
+  /** The block to begin with, found by the level check. Those before it are open too. */
+  startBlock?: number
   lastBackupAt?: string
 }
 
@@ -41,6 +47,9 @@ export const emptyProgress = (): Progress => ({
   streak: { count: 0, lastDay: null },
   settings: { newPerDay: 15, hideVulgar: false },
 })
+
+/** Nothing learned and nothing chosen yet. */
+export const isNew = (p: Progress) => !p.welcomed && !p.alphabet && !Object.keys(p.cards).length && !Object.keys(p.blocks).length && !Object.keys(p.calls ?? {}).length
 
 const pad = (n: number) => String(n).padStart(2, '0')
 export const localDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`

@@ -1,10 +1,10 @@
 import { useState } from 'preact/hooks'
 import { BLOCKS, CALLS, COURSE } from '../../content/index.ts'
-import { blockStatus, learnedCount } from '../../core/path.ts'
+import { blockStatus, canRead, currentBlock, learnedCount } from '../../core/path.ts'
 import { localDay, startOfDay, STEPS, type Progress } from '../../core/progress.ts'
 import { dueKeys } from '../../core/schedule.ts'
 import { InstallHint } from '../components/InstallHint.tsx'
-import { LanguageSwitch } from '../components/LanguageSwitch.tsx'
+import { DriveHint, useDriveHint } from '../components/DriveHint.tsx'
 import { Tile } from '../components/Tile.tsx'
 import { useProgress } from '../state.ts'
 import { S } from '../strings.ts'
@@ -23,15 +23,15 @@ const needsBackup = (p: Progress, now: Date) =>
 export function Home() {
   const { progress } = useProgress()
   const now = new Date()
-  const firstOpen = BLOCKS.find(b => blockStatus(progress, b.id) === 'open') ?? BLOCKS.at(-1)!
-  const [selected, setSelected] = useState(firstOpen.id)
+  const [selected, setSelected] = useState(() => currentBlock(progress, BLOCKS).id)
+  const driveHint = useDriveHint()
   const block = BLOCKS.find(b => b.id === selected)
   const status = blockStatus(progress, selected)
   const learned = block ? learnedCount(progress, block) : 0
   const due = dueKeys(progress, now).length
-  const { script } = COURSE
+  const { lessons, strings } = COURSE.letters
   const letters = progress.alphabet ?? 0
-  const reads = !script || letters >= script.lessons.length
+  const reads = canRead(progress)
   const nextStep = STEPS.find(s => !progress.blocks[selected]?.stepsDone.includes(s)) ?? 'conversation'
 
   const painted = (id: number) => {
@@ -42,13 +42,13 @@ export function Home() {
   }
   return (
     <div class="page">
-      <LanguageSwitch />
       <header class="top">
         <strong>{S.streak(currentStreak(progress, now))}</strong>
         <a href="#/verbs">{S.verbs}</a>
         <a href="#/settings">{S.settings}</a>
       </header>
       <main>
+        <DriveHint />
         <div class="panel">
           {Array.from({ length: TOTAL }, (_, i) => i + 1).map(id => {
             const title = BLOCKS.find(b => b.id === id)?.title
@@ -66,8 +66,8 @@ export function Home() {
           {status === 'done' ? S.blockDone(selected) : status === 'locked' ? S.blockLocked(selected) : S.blockLine(selected, learned)}
         </p>
         <div class="actions">
-          {needsBackup(progress, now) && <a class="link" href="#/settings">{S.backupRemind}</a>}
-          {!reads && <a class="btn" href={`#/alphabet/${letters + 1}`}>{letters ? script.strings.lesson(letters + 1, script.lessons.length) : script.strings.start}</a>}
+          {!driveHint && needsBackup(progress, now) && <a class="link" href="#/settings">{S.backupRemind}</a>}
+          {!reads && <a class="btn" href={`#/alphabet/${letters + 1}`}>{letters ? strings.lesson(letters + 1, lessons.length) : strings.start}</a>}
           {block && status === 'open' && (
             <>
               <a class={reads ? 'btn' : 'btn second'} href={`#/block/${selected}/${nextStep}`}>{learned ? S.continue : S.start}</a>
@@ -77,7 +77,7 @@ export function Home() {
           {block && status === 'done' && <a class="btn second" href={`#/block/${selected}`}>{S.repeatBlock}</a>}
           {due > 0 ? <a class="btn second" href="#/review">{S.review(due)}</a> : <p class="soft center">{S.nothingDue}</p>}
           {CALLS.length > 0 && <a class="btn second" href="#/calls">{S.practiseCalls}</a>}
-          {script && reads && <a class="link" href="#/alphabet">{script.strings.alphabet}</a>}
+          {reads && <a class="link" href="#/alphabet">{strings.alphabet}</a>}
         </div>
         {Object.keys(progress.cards).length > 0 && <InstallHint />}
       </main>

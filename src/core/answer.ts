@@ -18,6 +18,9 @@ const clean = (s: string) =>
     .replace(/\s+/g, ' ')
     .trim()
 
+/** The answer without anything that doesn't count. */
+export const normalise = (s: string, rules: AnswerRules = COURSE.answers) => clean(rules.plain?.(s) ?? s)
+
 function compare(input: string, target: string, known: ReadonlySet<string>): Verdict {
   if (input === target) return 'correct'
   if (stripAccents(input) !== stripAccents(target)) return 'wrong'
@@ -34,12 +37,11 @@ function judge(input: string, target: string, known: ReadonlySet<string>, articl
 }
 
 export function checkAnswer(input: string, expected: string, alts: string[], knownForms: ReadonlySet<string>, rules: AnswerRules = COURSE.answers): Check {
-  const plain = (s: string) => clean(rules.plain?.(s) ?? s)
-  const typed = plain(input)
+  const typed = normalise(input, rules)
   let best: Check = { verdict: 'wrong', expected }
   if (!typed) return best
   for (const candidate of [expected, ...alts]) {
-    const verdict = judge(typed, plain(candidate), knownForms, rules.article)
+    const verdict = judge(typed, normalise(candidate, rules), knownForms, rules.article)
     if (RANK[verdict] < RANK[best.verdict]) best = { verdict, expected: candidate }
   }
   return best

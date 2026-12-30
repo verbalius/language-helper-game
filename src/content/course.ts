@@ -10,15 +10,14 @@ export type VerbInfo = {
   forms: ReadonlySet<string>
   table: (tense: string) => VerbRow[]
 }
-/** `letter` shows the capital and the small one. */
-export type Letter = { letter: string; sound: string; word: string; meaning: string }
+/** `letter` is shown as it is; `reading` says how the word sounds, where it can't be worked out from the letters. */
+export type Letter = { letter: string; sound: string; word: string; meaning: string; reading?: string }
 export type LetterLesson = { title: string; intro: string; letters: Letter[] }
-/** For a language with an alphabet of its own. */
-export type Script = {
-  /** Spells a text in Latin letters. */
-  latin: (text: string) => string
-  /** To be learned before the first block. */
+/** Lessons on letters and their sounds, before the first block. */
+export type Letters = {
   lessons: LetterLesson[]
+  /** Learners who never said whether they can read are taken to be able to. */
+  optional: boolean
   strings: {
     alphabet: string
     lesson: (n: number, of: number) => string
@@ -29,6 +28,18 @@ export type Script = {
     nextLesson: string
     firstBlock: string
     start: string
+    /** On the first visit. */
+    canRead: string
+    canReadHelp: string
+    yes: string
+    no: string
+  }
+}
+/** For a language with an alphabet of its own. */
+export type Script = {
+  /** Spells a text in Latin letters. */
+  latin: (text: string) => string
+  strings: {
     latin: string
     latinHelp: string
     ownKeyboard: string
@@ -60,6 +71,7 @@ export type Course = {
   /** Rows of keys under the answer field. */
   keyboard: string[][]
   answers: AnswerRules
+  letters: Letters
   script?: Script
   /** Said when the sound is tried out in the settings. */
   sample: string

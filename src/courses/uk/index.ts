@@ -3,7 +3,7 @@ import { LESSONS } from './alphabet.ts'
 import { BLOCKS } from './blocks/index.ts'
 import { CALLS } from './calls.ts'
 import { answers, latin } from './script.ts'
-import { S, SCRIPT_STRINGS } from './strings.ts'
+import { LETTER_STRINGS, S, SCRIPT_STRINGS } from './strings.ts'
 import { VERBS } from './verb-list.ts'
 import { infoOf, TENSES } from './verbs.ts'
 
@@ -19,7 +19,8 @@ export const COURSE: Course = {
   strings: S,
   keyboard: [[...'йцукенгшщзхї'], [...'фівапролджє'], [...'ґячсмитьбю’']],
   answers,
-  script: { latin, lessons: LESSONS, strings: SCRIPT_STRINGS },
+  letters: { lessons: LESSONS, optional: false, strings: LETTER_STRINGS },
+  script: { latin, strings: SCRIPT_STRINGS },
   sample: 'Хто ра́но встає́, тому́ Бог дає́.',
   database: 'learn-uk',
   backupName: 'ucraniano',

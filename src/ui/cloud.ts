@@ -58,7 +58,10 @@ export function useDrive() {
   const start = async () => {
     setState('busy')
     const entered = await signIn(CLIENT_ID!)
-    setState(entered.ok ? await sync() : entered)
+    if (entered.ok && current().settings.drive !== 'on') update(p => ({ ...p, settings: { ...p.settings, drive: 'on' } }))
+    const result = entered.ok ? await sync() : entered
+    setState(result)
+    return result.ok
   }
   return { available: Boolean(CLIENT_ID), state, start }
 }
