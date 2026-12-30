@@ -19,7 +19,8 @@ export function DriveHint() {
   return (
     <div class="hint" data-drive-hint>
       <p>{used ? S.driveAgain : S.driveHint}</p>
-      <DriveButton second brief />
+      {/* Only for those who use Drive: the button itself already contacts Google. */}
+      {used ? <DriveButton second brief /> : <a class="btn second" href="#/welcome/save">{S.drive}</a>}
       {!used && <button type="button" onClick={() => update(p => ({ ...p, settings: { ...p.settings, drive: 'off' } }))}>{S.driveNever}</button>}
     </div>
   )

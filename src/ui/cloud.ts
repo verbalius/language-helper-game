@@ -1,8 +1,8 @@
-import { useState } from 'preact/hooks'
+import { useEffect, useState } from 'preact/hooks'
 import { COURSE } from '../content/index.ts'
 import { merge } from '../core/merge.ts'
 import type { Progress } from '../core/progress.ts'
-import { CLIENT_ID, signedIn, signIn, signOut, syncFile, type SyncResult } from '../storage/drive.ts'
+import { CLIENT_ID, loadSignIn, signedIn, signIn, signOut, syncFile, type SyncResult } from '../storage/drive.ts'
 import { current, onChange, update } from './state.ts'
 
 const PAUSE = 15_000
@@ -55,6 +55,7 @@ export function startCloud() {
 
 export function useDrive() {
   const [state, setState] = useState<'idle' | 'busy' | SyncResult>('idle')
+  useEffect(() => { if (CLIENT_ID) loadSignIn().catch(() => {}) }, []) // Tried again on the press.
   const start = async () => {
     setState('busy')
     const entered = await signIn(CLIENT_ID!)

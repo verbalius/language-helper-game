@@ -64,8 +64,8 @@ type Google = {
 const google = () => (globalThis as { google?: Google }).google
 
 let loading: Promise<void> | undefined
-/** Google's sign-in script, fetched only once the person has asked for Drive. */
-const loadSignIn = () => (loading ??= new Promise<void>((resolve, reject) => {
+/** Google's sign-in script. Fetched when the button appears: after the press it would come too late, and browsers block a window that doesn't open at once. */
+export const loadSignIn = () => (loading ??= new Promise<void>((resolve, reject) => {
   const script = Object.assign(document.createElement('script'), { src: SIGN_IN, async: true })
   script.onload = () => resolve()
   script.onerror = () => { loading = undefined; script.remove(); reject(new Error('sign-in did not load')) }
@@ -80,10 +80,13 @@ export const signOut = () => { token = undefined }
 /** Opens Google's window, so it must follow a tap. */
 export async function signIn(clientId: string): Promise<SyncResult> {
   if (signedIn()) return { ok: true }
-  try {
-    await loadSignIn()
-  } catch {
-    return { ok: false, reason: 'failed' }
+  // No waiting when it is there already, so that the window opens within the press itself.
+  if (!google()) {
+    try {
+      await loadSignIn()
+    } catch {
+      return { ok: false, reason: 'failed' }
+    }
   }
   const api = google()
   if (!api) return { ok: false, reason: 'failed' } // A content blocker emptied the script.

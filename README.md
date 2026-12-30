@@ -42,6 +42,10 @@ OmniVoice, voice3 and voice4 are for **non-commercial use only**, so both apps m
 
 `scripts/cast.ts` shares the words out evenly between the voices and names one voice for each phone call. To have a clip made again, delete it and run the command. When clips that are already published change, also raise the number in `src/speech/cache.ts`.
 
+### Donated voices
+
+`public-pt/donate-voice.html` lets visitors record sentences in their native language and download them as a zip (WAV files, `metadata.csv` in LJSpeech format, `piper.csv`, and their consent), which they put in the project's Google Drive folder themselves. Both apps link to it from the settings. Opened straight from the disk, it also takes your own sentences.
+
 ### Recording your own voice
 
 `npm run recorder` opens a recording page for the Portuguese texts at http://localhost:5190. It runs only on your computer and is not part of the built apps.

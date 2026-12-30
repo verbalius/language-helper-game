@@ -51,12 +51,37 @@ test('progress made on one device appears on another through Drive', async ({ br
   await expect(second.getByRole('link', { name: 'Continuar o alfabeto: lição 2 de 5' })).toBeVisible()
 })
 
-test('nothing is asked of Google until the button is pressed', async ({ page }) => {
+test('the first press opens the window at once, before the browser can take it for an unwanted one', async ({ page }) => {
+  await fakeGoogle(page, new Map())
+  for (const path of ['settings', 'welcome/save']) {
+    await page.goto(`/#/${path}`)
+    await page.reload()
+    await page.waitForFunction(() => 'google' in window)
+    const opened = await page.evaluate(async () => {
+      let during = false
+      const { oauth2 } = (window as unknown as { google: { accounts: { oauth2: { initTokenClient: (o: unknown) => unknown } } } }).google.accounts
+      const init = oauth2.initTokenClient
+      oauth2.initTokenClient = o => { during = true; return init(o) }
+      document.querySelector<HTMLButtonElement>('[data-drive]')!.click()
+      return during
+    })
+    expect(opened).toBe(true)
+  }
+})
+
+test('nothing is asked of Google while learning without Drive', async ({ page }) => {
   const asked: string[] = []
   page.on('request', r => { if (/google/.test(r.url())) asked.push(r.url()) })
-  await page.goto('/#/settings')
-  await expect(page.locator('[data-drive]')).toBeVisible()
+  await page.goto('/#/block/1/words')
+  await solve(page)
+  await page.goto('/#/')
+  await expect(page.locator('[data-drive-hint]')).toBeVisible()
+  await page.waitForTimeout(300)
   expect(asked).toEqual([])
+  await page.locator('[data-drive-hint] a').click()
+  await expect(page.locator('[data-drive]')).toBeVisible()
+  await page.getByRole('link', { name: 'Пізніше' }).click()
+  await expect(page.locator('.panel')).toBeVisible()
 })
 
 test('the privacy page opens from both apps, in the reader\'s language', async ({ page }) => {

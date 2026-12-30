@@ -138,6 +138,8 @@ export const S: Strings = {
   backupHelp: 'O progresso fica guardado só neste navegador, que o pode apagar. De vez em quando, guarde uma cópia num ficheiro.',
   drive: 'Guardar no Google Drive',
   privacy: 'Privacidade',
+  donateVoice: 'Doar a sua voz à aplicação',
+  donateVoiceHelp: 'Leia algumas frases em português, para os exercícios terem vozes naturais.',
   driveBusy: 'A ligar ao Google…',
   driveHelp: 'Junta o progresso de todos os seus dispositivos. A aplicação só vê o ficheiro dela, nunca os seus documentos. Enquanto a sessão durar (cerca de uma hora), o progresso guarda-se sozinho.',
   driveDone: 'Progresso guardado no Google Drive',

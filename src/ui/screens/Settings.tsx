@@ -12,6 +12,8 @@ import { S } from '../strings.ts'
 
 /** iPads call themselves Macs, but only they have a touch screen. */
 const APPLE_TOUCH = /iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1
+/** Kept in the Portuguese app's folder, like the privacy page. */
+const DONATE = COURSE.id === 'pt' ? 'donate-voice.html#uk' : '../donate-voice.html#pt'
 const PER_DAY = [5, 10, 15, 20, 30, 50]
 
 export function Settings() {
@@ -41,6 +43,8 @@ export function Settings() {
       )}
       <SoundChoice sound={sound} onChange={s => set({ sound: s })} />
       <Backup />
+      <a class="btn second" href={DONATE}>{S.donateVoice}</a>
+      <p class="soft">{S.donateVoiceHelp}</p>
       <p class="aside">{S.voiceCredit}</p>
     </Page>
   )

@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice recorder</title>
+<style>
+:root { --paper: #fbfcfe; --ground: #e9eef7; --ink: #14224f; --soft: #51608b; --line: #c3cee4; --act: #2348a8; --on-act: #fff; --live: #b3261e; --good: #2f6b3c; --fix: #7a5300; color-scheme: light dark }
+@media (prefers-color-scheme: dark) { :root { --paper: #1a2a5e; --ground: #101b42; --ink: #eef2fc; --soft: #aab8de; --line: #3a4c87; --act: #8eabf5; --on-act: #101b42; --live: #ff8a7a; --good: #9ad8a2; --fix: #f8d588 } }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif }
+main { max-width: 44rem; min-height: 100dvh; margin: 0 auto; padding: 1.25rem 1rem 2rem; display: flex; flex-direction: column; gap: 1rem }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 } p, ul { margin: 0 } ul { padding-left: 1.2rem }
+[hidden] { display: none !important }
+label { display: grid; gap: .3rem } label.row { display: flex; gap: .6rem; align-items: start }
+input[type=text], select, textarea { font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: .6rem .7rem; width: 100% }
+input[type=checkbox] { width: 1.2rem; height: 1.2rem; margin: .15rem 0 0; flex: none }
+button { font: inherit; font-weight: 600; color: inherit; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: .7rem 1rem; cursor: pointer }
+.languages { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem } .languages button { display: flex; align-items: center; justify-content: center; gap: .6rem; padding: .7rem .5rem } .languages svg { width: 1.9rem; flex: none; border-radius: 3px } .languages [aria-pressed=true] { border-color: var(--act); box-shadow: inset 0 0 0 2px var(--act) }
+#test { width: 100% } #heard:empty, #problem:empty { display: none }
+a { color: var(--act) } a.button { display: inline-block; font-weight: 600; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: .7rem 1rem; text-decoration: none }
+h2 { font-size: 1.2rem; margin: .5rem 0 .3rem } ol { margin: .6rem 0; padding-left: 1.4rem; display: grid; gap: .6rem }
+button.main { background: var(--act); border-color: var(--act); color: var(--on-act) } button.live { background: var(--live); border-color: var(--live) }
+button:disabled { opacity: .5; cursor: default } :focus-visible { outline: 3px solid #f0b429; outline-offset: 2px }
+kbd { font: inherit; font-weight: 400; font-size: .85em; opacity: .75; margin-left: .4rem }
+@media (hover: none) { kbd { display: none } }
+.soft { color: var(--soft) } .bar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: space-between }
+#text { font: 500 clamp(1.7rem, 5vw, 2.5rem)/1.3 Georgia, serif; min-height: 7.8rem; margin: 1.5rem 0 .5rem; overflow-wrap: anywhere }
+canvas { width: 100%; height: 72px; background: var(--paper); border-radius: 8px; display: block }
+.buttons { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem } .buttons .main { grid-column: 1 / -1; padding: 1rem; font-size: 1.1rem }
+#verdict { min-height: 3rem } .good { color: var(--good) } .fix { color: var(--fix) }
+progress { width: 100%; height: .5rem; accent-color: var(--act) } details { border-top: 1px solid var(--line); padding-top: .8rem } summary { cursor: pointer; font-weight: 600 } details > * + * { margin-top: .7rem }
+</style>
+<main id="setup">
+  <a class="home" data-t="home"></a>
+  <nav class="languages">
+    <button data-lang="uk" lang="uk"><svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#0f5fb8" d="M0 0h30v10H0z"/><path fill="#ffd500" d="M0 10h30v10H0z"/></svg>Говорю українською</button>
+    <button data-lang="pt" lang="pt-PT"><svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#d8232a" d="M0 0h30v20H0z"/><path fill="#0b6b3a" d="M0 0h12v20H0z"/><circle cx="12" cy="10" r="4.6" fill="#f6d32d"/><path fill="#d8232a" d="M9.2 7h5.6v3.6a2.8 2.8 0 0 1-5.6 0z"/><path fill="#fff" d="M10.6 8.3h2.8v2.2a1.4 1.4 0 0 1-2.8 0z"/></svg>Falo português</button>
+  </nav>
+  <input type="hidden" id="lang">
+  <h1 data-t="title"></h1>
+  <p data-t="lead"></p>
+  <ul><li data-t="tip1"></li><li data-t="tip2"></li><li data-t="tip3"></li></ul>
+  <label><b data-t="name"></b><input type="text" id="name" maxlength="30" autocomplete="off"></label>
+  <div><button id="test"></button><p class="soft" data-t="testHelp"></p></div>
+  <p id="heard" role="status"></p>
+  <label id="mics" hidden><span data-t="mic"></span><select id="mic"></select></label>
+  <label class="row"><input type="checkbox" id="agree"><span data-t="agree"></span></label>
+  <button class="main" id="start" data-t="start"></button>
+  <p class="fix" id="problem" role="alert"></p>
+  <p class="soft"><span data-t="where"></span> <a id="privacy" data-t="privacy"></a></p>
+</main>
+<main id="studio" hidden>
+  <div class="bar"><span id="count"></span><button id="leave" data-t="leave"></button></div>
+  <progress id="done"></progress>
+  <p id="text"></p>
+  <canvas id="wave" width="1400" height="144" aria-hidden="true"></canvas>
+  <p id="verdict" role="status"></p>
+  <div class="buttons">
+    <button class="main" id="go"></button>
+    <button id="play"><span data-t="play"></span><kbd>P</kbd></button>
+    <button id="again"><span data-t="again"></span><kbd>R</kbd></button>
+    <button id="back"><span data-t="back"></span><kbd>←</kbd></button>
+    <button id="skip"><span data-t="skip"></span><kbd>→</kbd></button>
+  </div>
+  <section>
+    <h2 data-t="send"></h2>
+    <p data-t="sendHelp"></p>
+    <ol><li><button id="save"></button></li><li><a class="button" id="folder" target="_blank" rel="noopener" data-t="folder"></a></li><li data-t="drop"></li></ol>
+    <p class="soft" data-t="saveHelp"></p>
+  </section>
+  <details>
+    <summary data-t="more"></summary>
+    <label class="own"><span data-t="own"></span><textarea id="own" rows="6"></textarea></label>
+    <button class="own" id="useOwn" data-t="useOwn"></button>
+    <button id="wipe" data-t="wipe"></button>
+  </details>
+</main>
+<script>
+const SENTENCES = {
+"pt": [
+"Compreendo. O horário aqui é por turnos, incluindo alguns fins de semana. Isso seria um problema?",
+"Ótimo, feche-a bem. Eu hoje já não consigo ir, mas amanhã passo aí à primeira hora.",
+"Falta um papel outra vez? Que chatice!",
+"A saudade é difícil de explicar.",
+"Já a encontrei, está debaixo do lava-loiça.",
+"Admite: a culpa da discussão foi tua!",
+"Tem razão! Anda cá, dá-me um abraço.",
+"Já tens o bilhete? Então boa viagem!",
+"Fui ao ginásio e estou todo partido.",
+"Ontem nós conversámos até tarde.",
+"As colegas vão almoçar juntas.",
+"É caseiro, fez o meu avô. Lembras-te do Zé?",
+"Espero que vocês estejam bem.",
+"Pendura o casaco numa cruzeta.",
+"Não digas isso a ninguém, João.",
+"A minha mãe preocupa-se muito.",
+"Leva o guarda-chuva, vai chover.",
+"Estava caída no passeio, mesmo em frente à farmácia. De que cor é, só para ter a certeza?",
+"Que fotografia bonita! Quem são estes miúdos?",
+"A Ana punha música e nós dançávamos.",
+"– É bom viver aqui? – Depende.",
+"Pode, mas não deixe passar o prazo: é sexta-feira.",
+"A sério! E tu, o que fizeste ontem?",
+"Posso perguntar porque é que saiu do último emprego?",
+"O próximo não é direto, mas é rápido.",
+"Não, desde que saiba com antecedência.",
+"Eles vêm às compras connosco.",
+"No verão íamos para a aldeia.",
+"Estou? Ligou-me por causa de uma fuga de água?",
+"Não posso sair, dói-me a cabeça.",
+"O avô contava histórias à noite.",
+"É possível que haja greve amanhã.",
+"Diz-me com quem andas, dir-te-ei quem és.",
+"Bem-vindo! Eu sou a Rosa. Gosta do prédio?",
+"Não confies nele. Quem te avisa teu amigo é.",
+"Há mais petiscos na cozinha. Serve-te à vontade!",
+"O hospital público fica ali.",
+"Boa! Então até já, beijinhos!",
+"Olá! O que vais fazer no sábado?",
+"Pedro, não fiques na fila errada.",
+"Preciso também do seu número de contribuinte para a fatura.",
+"O senhor António é muito simpático.",
+"Lê esta notícia. O que achas disto?",
+"Mexe a sopa enquanto eu corto o pão.",
+"Que injusto! A nossa equipa é mais forte.",
+"Desculpe o incómodo, a minha chave está aí?",
+"O chefe está de folga e a reunião é às dez!",
+"E a tua avó? És a cara dela!",
+"Aos poucos, tudo se resolve.",
+"Quem pôs tanto sal na comida?",
+"Celebramos o Natal em família.",
+"Quero um hambúrguer sem cebola.",
+"Bom dia, fala da clínica. É por causa da sua consulta de quinta-feira.",
+"Temos uma campanha: por mais três euros por mês, duplica a velocidade.",
+"Eu soube ontem que estás doente.",
+"A pressa é inimiga da perfeição.",
+"É caro; no entanto, vale a pena.",
+"Este café tem um sabor esquisito.",
+"Tenho dois irmãos e damo-nos bem.",
+"Amigos, amigos, negócios à parte.",
+"Ora essa, não tem de quê. Até já!",
+"Deixa-me acabar! Não me interrompas.",
+"Vamos jantar e, além disso, pago eu!",
+"Com mais tempo, nós iríamos a Itália.",
+"Então vou pedir a um técnico que verifique a linha. Está em casa na quarta de manhã?",
+"Este telemóvel custa os olhos da cara.",
+"Eu ando a ler um livro sobre Portugal.",
+"É! Mas pus alho a mais. Queres provar?",
+"Está aqui. E a luz? A lâmpada não liga.",
+"Ontem eles tiveram um jantar romântico.",
+"– Quem vai ganhar as eleições? – Não faço ideia.",
+"E animais, têm? É que o senhorio não aceita cães.",
+"Compreendo. E está satisfeito com o serviço atual?",
+"Quis marcar sozinho e falhou. Quem tudo quer tudo perde.",
+"De manhã tenho às nove e um quarto ou às onze menos dez.",
+"A renda são setecentos e cinquenta, com água incluída, mas a luz é à parte. E pede-se duas rendas de caução.",
+"Tomo um galão e uma torrada.",
+"Não faz mal, eu trato disso.",
+"Por hoje é tudo, até amanhã!",
+"Fomos às urgências de noite.",
+"O médico deu-me uma receita.",
+"Enfeitámos a rua com flores.",
+"Não é tão fácil como parece.",
+"Foi a pior derrota da época.",
+"Hoje é o aniversário da Inês.",
+"Chovia quando saímos de casa.",
+"Vejo uma ponte e um semáforo.",
+"O guarda-redes deu um frango!",
+"A Ana teve de apanhar um táxi.",
+"Faça uma fotocópia, por favor.",
+"Parabéns! E qual é o problema?",
+"O homem era alto e tinha barba.",
+"A avó trouxe um bolo para todos.",
+"Marquei uma consulta para terça.",
+"Os adeptos cantaram o jogo todo.",
+"Ao domingo passeamos à beira-mar.",
+"Não te preocupes, eu desenrasco-me.",
+"Olha, queres provar um doce típico?",
+"Quem foi o bufo que contou ao chefe?",
+"Tens razão. Mas tenho de decidir já?",
+"A máquina está a fazer muito barulho.",
+"Perdi o autocarro e tive de vir a pé.",
+"O teu estádio é maior do que o nosso.",
+"Que disparate! Tens muita experiência.",
+"Mais ou menos, à noite a internet falha.",
+"A doutora não está disponível. É urgente?",
+"Não compres já. No teu lugar, eu esperava.",
+"Se calhar é melhor. Quinta às dez, pode ser?",
+"Boa tarde, ligo por causa do anúncio do apartamento.",
+"Nada, ele também estava preso no trânsito! Já jantaste?",
+"Preciso de um conselho. Ofereceram-me trabalho no Porto.",
+"Sim, depende do estrago. Até amanhã, e ponha um balde por baixo!",
+"Ela mudou de país e acabou tudo. Longe da vista, longe do coração.",
+"Então, talvez quinta às três. Convém que chegue dez minutos antes.",
+"Entre as oito e as oito e meia. A deslocação são vinte e cinco euros.",
+"Já dizem que eram dez ladrões! Quem conta um conto acrescenta um ponto.",
+"Estou à porta do prédio, mas a campainha não funciona. Qual é o andar?",
+"Boa tarde, recebemos o seu currículo e gostávamos de o conhecer. Tem disponibilidade esta semana?",
+"Isso mesmo. Muito obrigada pela ajuda!",
+"Liga já ao médico! Não deixes para amanhã o que podes fazer hoje.",
+"Sim, tomo o pequeno-almoço aqui",
+"Vocês estão a ver televisão?",
+"Depois sobe a rua até à rotunda. É um bocado íngreme!",
+"Há aquecedores, não se preocupe. Alguém tem alergias?",
+"É essa mesma. Olhe, eu trabalho até às sete. Quer passar cá a buscá-la?",
+"Nós fomos os últimos a chegar.",
+"De repente, a luz apagou-se.",
+"Cuidado com esse grupo. Diz-me com quem andas, dir-te-ei quem és.",
+"Fecha a janela, está um frio de rachar!",
+"Esta música é ótima! Vamos dar um pezinho de dança?",
+"– Às nove? – Por mim, tudo bem.",
+"A culpa foi do árbitro. E tu, jogas à bola?",
+"O café fica à beira da farmácia.",
+"Ele estava a contar uma piada. Zé, conta outra vez!",
+"Isto é pesado. Dás-me uma mãozinha?",
+"Não é grave, é uma constipação. As melhoras!",
+"Estou aí daqui a vinte minutos, dona Fátima.",
+"Muito bem. Não se esqueça de vir em jejum, por causa das análises.",
+"Marcamos a reunião para sexta?",
+"Quero que tu ouças esta história.",
+"Segunda pode ser, mas só de manhã.",
+"O fogo de artifício é à meia-noite.",
+"O próximo comboio, a que horas parte?",
+"O concerto será ao ar livre.",
+"E como é que a mãe descobriu?",
+"Era possível mudar a consulta?",
+"Apoio esta equipa desde miúdo.",
+"Vão casar? Estás a falar a sério?",
+"Olá! Bebemos um fino na esplanada?",
+"Espero que o chefe me dê um aumento.",
+"Que bom! Já puseste os copos na mesa?",
+"No sábado faço anos. Estás convidado!",
+"Meti água: comprei o bilhete para ontem.",
+"Então, já falas português melhor do que eu!",
+"É verdade, avisaste. No entanto, fiquei uma hora à chuva!",
+"Costuma estar debaixo do lava-loiça ou ao pé do contador.",
+"Estou a arranjar a torneira.",
+"Já têm todos vinho? À nossa!",
+"O meu avô tocava concertina.",
+"Dançámos à volta da fogueira.",
+"Não fui porque estava doente.",
+"Tu recebeste a minha mensagem?",
+"Fico nervoso antes dos exames.",
+"O Rui está a pendurar o quadro.",
+"A Ana veio comigo às urgências.",
+"Tenho saudades da minha família",
+"Eram três da manhã quando saímos.",
+"Não acredito! O que é feito de ti?",
+"Fazes trinta anos? Muitos parabéns!",
+"Os avós ligaram e eu contei-lhes tudo.",
+"É verdade! Íamos sempre juntos, tu e eu.",
+"Ele é teimoso; no entanto, é boa pessoa.",
+"Há, mas acabou de sair. O senhor teve azar.",
+"Claro! Eu limpo o chão enquanto tu acabas isso.",
+"Somos primos, mas quero contrato. Amigos, amigos, negócios à parte.",
+"Fica para quinta, então. O técnico liga antes de ir. Continuação de boa tarde!",
+"A Ana muda de casa este mês.",
+"Obrigado. Gosto muito de ti.",
+"O Tiago baldou-se ao jantar.",
+"O meu sonho é abrir um café.",
+"Desculpa, tens toda a razão.",
+"Obrigado! E o Rui, já chegou?",
+"Diz-me o que vês à tua volta.",
+"Segundo o jornal, vai chover.",
+"É tarde e, além disso, chove.",
+"Nós fazemos uma pausa às onze.",
+"Casa roubada, trancas à porta.",
+"Ontem tive. E dormi muito mal.",
+"O João é o mais alto de todos.",
+"Talvez eles venham mais tarde.",
+"Eu tive um problema com a mala.",
+"De vez em quando chove no verão.",
+"Trouxe o comprovativo de morada?",
+"Não há pão, portanto vou à loja.",
+"Os vizinhos são muito simpáticos.",
+"Os impostos aumentaram outra vez.",
+"Assim é que é! Ouves a concertina?",
+"Preencha este impresso, por favor.",
+"Demos-lhes um baile: cinco a zero!",
+"Vem aí a polícia, vamos dar à sola!",
+"As mulheres desfilam com ouro ao peito.",
+"Ouviste a notícia? Amanhã há outra greve!",
+"Eles enfardaram a francesinha em cinco minutos.",
+"Pediu-me dinheiro outra vez? É preciso ter lata!",
+"Perfeito. Então até segunda, e bom fim de semana!",
+"Ótimo! Não atravesses a ponte. Vira à esquerda no semáforo.",
+"Tem, são vinte e quatro meses. Mas oferecemos os primeiros três.",
+"Está marcado: sábado, oito e meia, quatro pessoas. Se se atrasarem, liguem, por favor!",
+"A doutora teve um imprevisto e não vai poder vir. Podemos remarcar para segunda?",
+"Gostas do carro dele? A galinha da vizinha é sempre melhor do que a minha.",
+"Bom dia! Encontrei uma carteira com um cartão seu. Perdeu-a, não perdeu?",
+"O mapa sai sempre com um mês de antecedência. E quanto esperaria ganhar?",
+"Venha com calma, que ela não foge! Os documentos estão todos cá dentro.",
+"Cinco minutos. O restaurante é na esquina, não tem nada que enganar.",
+"Eu estava no café e, de repente, entrou a Rita com o namorado novo.",
+"Estou sim, bom dia! Tenho aqui uma encomenda para si. Está em casa?",
+"Exato. Se quiser ver a casa, tenho uma vaga amanhã ao fim da tarde.",
+"Ainda faltam dez minutos de jogo. A esperança é a última a morrer.",
+"Eu nem te conto! Perdi o autocarro e cheguei uma hora atrasada.",
+"Exatamente, só água. E traga os exames que fez no ano passado.",
+"O pai é músico e ela também canta. Filho de peixe sabe nadar.",
+"Uns querem praia, outros montanha. Cada cabeça, sua sentença.",
+"Ela trabalha doze horas, mas quem corre por gosto não cansa.",
+"Agora queres arranjar o cano? Casa roubada, trancas à porta.",
+"Tem calma, isto passa. Depois da tempestade vem a bonança.",
+"Com certeza. Envio-lhe um e-mail com a morada. Até quinta!",
+"Passa! E as mulheres desfilam com os trajes tradicionais.",
+"Correr? Isso é tão aborrecido como ver o empate de ontem!",
+"O elevador está avariado e a caixa é pesada. Pode descer?",
+"Deixa a sopa! Vou encomendar uma piza. Queres vir cá ter?",
+"Não sabes o caminho? Pergunta! Quem tem boca vai a Roma.",
+"Comi a sopa toda, mesmo fria. A fome é o melhor tempero.",
+"Traz só o carregador que te emprestei na semana passada.",
+"Segundo o jornal, querem um aumento. O que achas disto?",
+"Dizem que o banco tem problemas. Não há fumo sem fogo.",
+"Na padaria ao lado dos correios. Pergunte pela Fátima.",
+"Já não penso nisso. Águas passadas não movem moinhos.",
+"Muito bem! Encontrei a Marta e dançámos a noite toda.",
+"Por mim, tudo bem! Vou reservar uma mesa para jantar.",
+"Leia tudo com calma. A pressa é inimiga da perfeição.",
+"A essa hora já só temos mesas na esplanada. Pode ser?",
+"A galinha da vizinha é sempre melhor do que a minha.",
+"– Precisa de ajuda? – Não, obrigado, estou só a ver.",
+"Três! Hoje há procissão e à noite fogo de artifício.",
+"Este ano ganhámos menos jogos do que no ano passado.",
+"Mas as pessoas precisam dos comboios para trabalhar!",
+"Estas sapatilhas já estão rotas. O barato sai caro!",
+"Um bilhete para o Porto. Ida e volta, se faz favor.",
+"Então, essa entrevista de emprego? Estás confiante?",
+"Com certeza. Para quantas pessoas e para que horas?",
+"Fica combinado. Mando-lhe já a morada por mensagem.",
+"Esteja à vontade. As sapatilhas estão em promoção.",
+"Leva o casaco. Mais vale prevenir do que remediar.",
+"Pede um aumento ao chefe! Quem não chora não mama.",
+"Bom dia. Queria falar com a doutora, se faz favor.",
+"Vou fazer figas. Queres que eu te ajude a treinar?",
+"Hoje não está cheia. Tomas o pequeno-almoço aqui?",
+"– Encontrei o teu chefe na praia. – Não me digas!",
+"Não, o nevoeiro levanta à tarde. Como está o mar?",
+"Come mais uma fatia de bolo! Um dia não são dias.",
+"Já viste? A rua está toda enfeitada para a festa!",
+"Desculpe, pode indicar-me o caminho para a praia?",
+"Não precisas de carro, fica a cinco minutos a pé.",
+"Além de trabalhar, o que fazes nos tempos livres?",
+"Vou buscar outra. Precisas de mais alguma coisa?",
+"Sol e chuva ao mesmo tempo. Que tempo esquisito!",
+"Boa tarde! Queria reservar uma mesa para sábado.",
+"Liga ao canalizador, não tenho jeito para isto.",
+"Há um concerto depois de amanhã. Apetece-te ir?",
+"Finalmente! Entra, fica à vontade. O que bebes?",
+"Pelos vistos, eles já namoravam às escondidas!",
+"Era possível mudar a consulta em vez de ligar?",
+"Não deixes para amanhã o que podes fazer hoje.",
+"Ele está-se a borrifar para os teus conselhos.",
+"No próximo ano compramos casa, se Deus quiser!",
+"– Preciso de ajuda no sábado. – Conta comigo!",
+"Há meses que não te via! O que é feito de ti?",
+"É sempre em frente, não tem nada que enganar.",
+"– Vais passar no exame? – Espero bem que sim!",
+"Claro que tenho! E o que queres fazer depois?",
+"Bom dia! Queria um café e um pastel de nata.",
+"Bom dia! É o novo vizinho do terceiro andar?",
+"Lembras-te da nossa escola? Eras tão tímido!",
+"Quando eu era pequeno, tinha medo do escuro.",
+"Está bem, fala. Qual é o teu ponto de vista?",
+"Fala com ela! Quem não arrisca não petisca.",
+"As crianças ficam contentes com o presente.",
+"Duas semanas. Depois venha cá pessoalmente.",
+"Já se faz tarde, mas temos de repetir isto!",
+"Então são mil e quinhentos euros de caução?",
+"Posso pagar com cartão ou só com dinheiro?",
+"Nós tomamos o pequeno-almoço na esplanada.",
+"Pago eu desta vez. Posso pagar com cartão?",
+"Bom dia, dona Rosa! Está tudo bem consigo?",
+"Que simpatia! E o lixo, já sabe onde fica?",
+"Quero, sim. E dá-me um saco, se faz favor?",
+"Tenho, mas o martelo está dentro da gaveta",
+"Nós estávamos a jantar e o telefone tocou.",
+"Pode ligar às três. Ou quer deixar recado?",
+"A festa estava boa, ficámos até às tantas."
+],
+"uk": [
+"Об одина́дцятій, у на́шому о́фісі. Якщо́ щось змі́ниться, попере́дьте нас.",
+"А в ме́не жах! Авто́бус не приї́хав, і я ці́лу годи́ну стою́ під доще́м.",
+"Це бу́де коштува́ти п’ятсо́т гри́вень. Зго́дні?",
+"Ви́бачте, я не розумі́ю. Говорі́ть, будь ла́ска, повільні́ше.",
+"Так, гамане́ць! Ви його́ знайшли́?",
+"Друг, з яки́м я живу́, – ку́хар.",
+"Моя́ сестра́ моло́дша за ме́не: їй де́сять ро́ків.",
+"Він теж музика́нт, як ба́тько. Я́блуко від я́блуні недале́ко па́дає.",
+"Ні-ні, сиди́! Хо́чеш поба́чити на́ші фо́то?",
+"Ду́же приє́мно, я Окса́на. Зві́дки ти?",
+"На свята́ всі вдяга́ють вишива́нки.",
+"А чому́ ти вивча́єш украї́нську?",
+"Ліфт не працю́є. Мо́жете ви́йти?",
+"Не поспіша́й підпи́сувати! Сім раз відмі́ряй, а раз відрі́ж.",
+"Ми живемо́ тут. У ме́не є дво́є діте́й.",
+"Ти вже ї́деш? Щасли́вої доро́ги!",
+"О шо́стій бі́ля кафе́? – Домо́вилися!",
+"А яко́го ко́льору ла́мпочка: зеле́на чи черво́на?",
+"Дя́кую за вече́рю, усе́ було́ ду́же сма́чно!",
+"Він поверну́вся, бо люби́в сім’ю́.",
+"До́брий день! Чи кварти́ра ще здає́ться?",
+"Я працю́ю в апте́ці навпро́ти вокза́лу. Я тут до во́сьмої.",
+"О, приві́т! Ти чудо́во вигляда́єш!",
+"Не кажи́ «гоп», по́ки не переско́чиш.",
+"Вікно́, яке́ вихо́дить на парк, відчи́нене.",
+"Коли́ в те́бе день наро́дження?",
+"Ти ку́пиш хліб? – Так, по доро́зі.",
+"Слу́жба підтри́мки, до́брий день. Чим мо́жу допомогти́?",
+"Торт гото́вий! Хто його́ зроби́в, Оле́г?",
+"Нічо́го стра́шного! На помилка́х вча́ться.",
+"У нас сього́дні борщ із м’я́сом.",
+"Усю́ди до́бре, а вдо́ма найкра́ще.",
+"Сла́ва Украї́ні! – Геро́ям сла́ва!",
+"На жаль, лі́кар захворі́в. Мо́жете прийти́ в п’я́тницю?",
+"Я подзвони́в, щоб сказа́ти «дя́кую».",
+"До́брий день! Ви надсила́ли нам резюме́. Вам зру́чно говори́ти?",
+"Як кла́сно! Що тобі́ найбі́льше подо́бається?",
+"Споча́тку подиви́ся! Не купу́й кота́ в мішку́.",
+"Ти сам це зроби́в? Красу́нчик!",
+"Є мі́сце о дев’я́тій три́дцять.",
+"Пі́сля робо́ти я йду в спортза́л.",
+"Він зателефону́є за пів годи́ни до приї́зду. Це ваш но́мер?",
+"А ким ви працюва́ли в Португа́лії?",
+"У вели́ких міста́х бага́то музе́їв.",
+"Тоді́ ході́мо на конце́рт у субо́ту!",
+"Уже́ ї́ду. І не вмика́йте сві́тло на ку́хні!",
+"Варе́ники з карто́плею – моя́ улю́блена ї́жа.",
+"Я до́вго чита́в цю кни́жку, але́ не прочита́в.",
+"Захо́дьте, захо́дьте! Гість у дім – Бог у дім.",
+"Узи́мку ти́сячі три. До ре́чі, у вас є твари́ни?",
+"Не зна́єш, де це? Запита́й! Язи́к до Ки́єва доведе́.",
+"Ще ві́льна. Дві кімна́ти, тре́тій по́верх, по́руч метро́.",
+"Не хвилю́йся, усе́ бу́де до́бре.",
+"Скинь мені́ но́мер, я подзвоню́.",
+"Я зроблю́ це за годи́ну, обіця́ю.",
+"Ма́буть, ти ма́єш ра́цію. Дя́кую!",
+"Запо́вніть, будь ла́ска, цю фо́рму.",
+"Так, це бли́зько. Щасли́вої доро́ги!",
+"Познайо́мтеся, це Марко́, мій сусі́д.",
+"До́брий день! Мо́жна ка́ву з молоко́м?",
+"Принеси́ ті́льки сік. Усе́ і́нше в ме́не є.",
+"Вам допомогти́? – Дя́кую, я про́сто дивлю́ся.",
+"Сло́во не горобе́ць: ви́летить – не спійма́єш.",
+"Він мені́ допомі́г. Дру́зі пізнаю́ться в біді́.",
+"Вам в оди́н бік? – Туди́ й наза́д, будь ла́ска.",
+"Чому́ вона́ його́ лю́бить? – Се́рцю не нака́жеш.",
+"Алло́, я вас слу́хаю. – До́брий день, це Андрі́й.",
+"Якби́ ми ма́ли час, ми б пої́хали на мо́ре маши́ною.",
+"Розкажі́ть, будь ла́ска, чому́ ви хо́чете зміни́ти робо́ту?",
+"Він про́сто вдя́гнений, але́ розу́мний. Зустріча́ють за о́дягом, а проводжа́ють за ро́зумом.",
+"Так, є температу́ра і ка́шель.",
+"На свята́ ми за́вжди співа́ємо.",
+"Улі́тку ми пої́демо в Карпа́ти.",
+"У ме́не нема́є ста́ршого бра́та.",
+"Улі́тку я ношу́ коро́ткі штани́.",
+"Своя́ соро́чка бли́жча до ті́ла.",
+"Так, тепе́р до́бре. Що ста́лося?",
+"На мою́ ду́мку, це до́бра іде́я.",
+"Улі́тку ми тут збира́ємо гриби́.",
+"Цей конце́рт був про́сто бо́мба!",
+"Ви́бачте, як пройти́ до вокза́лу?",
+"Ми живемо́ на тре́тьому по́версі.",
+"Нова́ су́кня? Тобі́ ду́же пасу́є!",
+"До́брий день! Хто оста́нній? – Я.",
+"Дя́кую за допомо́гу. Га́рного дня!",
+"У вихідні́ ми ї́здимо на приро́ду.",
+"У здоро́вому ті́лі – здоро́вий дух.",
+"Якщо́ бу́де дощ, залиши́мося вдо́ма.",
+"Газе́ти повідомля́ють про це щодня́.",
+"У ме́не на ку́хні вода́ на підло́зі!",
+"До́брий день. У ме́не боли́ть го́рло.",
+"Оди́н квито́к до Льво́ва, будь ла́ска",
+"Зрозумі́ло. Ви вже вимика́ли ро́утер?",
+"Що ти ро́биш у ві́льний час? – Чита́ю.",
+"Скля́нка холо́дної води́, будь ла́ска.",
+"Христо́с народи́вся! – Сла́вімо Його́!",
+"Марі́я вчо́ра наре́шті купи́ла су́кню.",
+"Ми пі́демо в кіно́ сього́дні вве́чері.",
+"Я бі́ля буди́нку. Яки́й у вас по́верх?",
+"Тут ду́шно. Ході́мо на сві́же пові́тря!",
+"Апте́ка? Іді́ть пря́мо, по́тім ліво́руч.",
+"Не кажи́ «моя́ ха́та скра́ю», допоможи́!",
+"Так, це він. Гро́ші й картки́ на мі́сці.",
+"Мені́ подо́бається ця пі́сня. Хто співа́є?",
+"Ви́бач, я на робо́ті. Я тобі́ передзвоню́.",
+"Не се́рдься на ньо́го. Пра́вда о́чі ко́ле.",
+"Є нови́й зако́н, яки́й допомага́є сі́м’ям.",
+"З вас сто гри́вень. Ка́рткою чи готі́вкою?",
+"Дава́й замо́вимо пі́цу! Приї́деш до ме́не?",
+"Ви́бачте, коли́ насту́пний по́їзд до Ки́єва?",
+"Таксі́ до́рого. Слу́хай, а ти вже вече́ряєш?",
+"Ти схо́жий на та́та, а сестра́ схо́жа на ма́му.",
+"З днем наро́дження! Бажа́ю здоро́в’я та ща́стя!",
+"Діду́сь розповіда́є ціка́ві істо́рії щове́чора.",
+"Він лежа́в у па́рку на ла́вці. Яко́го він ко́льору?",
+"Не ду́май про це за́раз. Ра́нок від ве́чора мудрі́ший.",
+"На сьо́му є сто́лик ті́льки на тера́сі. Вам підхо́дить?",
+"Дощ? Нічо́го! Нема́є пога́ної пого́ди, є пога́ний о́дяг.",
+"Мені́ сімдеся́т, а я вивча́ю мо́ву. Вік живи́ – вік учи́сь!",
+"О́тже, пробле́ма на лі́нії. Ма́йстер мо́же прийти́ за́втра з деся́тої до дру́гої.",
+"Поду́май, а по́тім пиши́. Сло́во не горобе́ць: ви́летить – не спійма́єш.",
+"До́брий день! Да́йте, будь ла́ска, кілогра́м я́блук.",
+"Вели́ке вам дя́кую! Де ми мо́жемо зустрі́тися?",
+"На твоє́му мі́сці я б пішо́в до лі́каря.",
+"Ні, це безкошто́вно. Ось ва́ша поси́лка.",
+"Я хо́чу, щоб вони́ приї́хали сюди́.",
+"Ви́бачте, тут ві́льно? – Так, сіда́йте.",
+"Бо в ме́не бага́то дру́зів з Украї́ни.",
+"Ми ще не ви́грали. Не кажи́ «гоп», по́ки не переско́чиш.",
+"Чека́ємо вас у п’я́тницю. Бу́дьте здоро́ві!",
+"Вона́ за́вжди купу́є кві́ти на ри́нку.",
+"Домо́вилися. Я надішлю́ вам адре́су повідо́мленням.",
+"Він ду́має ті́льки про се́бе. Своя́ соро́чка бли́жча до ті́ла.",
+"Я народи́вся в Португа́лії і ви́ріс бі́ля мо́ря.",
+"Сього́дні пого́да кра́ща, ніж учо́ра.",
+"У вас є бі́льший ро́змір? Цей замали́й.",
+"Ким ви працю́єте? – Я вчи́тель.",
+"Не поспіша́й! Ти́хіше ї́деш – да́лі бу́деш.",
+"Мій кіт заги́нув. – Мені́ ду́же шко́да.",
+"Зрозумі́ло. Візьмі́ть із собо́ю докуме́нти й не сні́дайте.",
+"Так, здає́ться. Дві кімна́ти, ку́хня і ва́нна.",
+"Їй три́дцять ро́ків, вона́ лі́карка.",
+"Я зна́ю, що тобі́ ва́жко. Трима́йся!",
+"Я загуби́в па́спорт. Що мені́ роби́ти?",
+"Зустріча́ють за о́дягом, а проводжа́ють за ро́зумом.",
+"Ні, те́пло, со́нце сві́тить. Куди́ хо́чеш?",
+"Ви при́йдете до нас на вече́рю?",
+"Так, телефону́йте на цей но́мер.",
+"Сім раз відмі́ряй, а раз відрі́ж.",
+"Хтось дзвони́в? – Так, твоя́ ма́ма.",
+"Я́блуко від я́блуні недале́ко па́дає.",
+"Допоможі́ть, будь ла́ска! Я заблука́в.",
+"Якщо́ бу́де дощ, ми залиши́мося вдо́ма.",
+"Ой! Я вам допоможу́. Ми почина́ємо о дев’я́тій.",
+"Приві́т! Ну що, як твій день?",
+"Не викида́й! Хліб – усьому́ голова́.",
+"Ви́бачте, де тут апте́ка? – Ось там.",
+"Ти за́втра ві́льний? Ході́мо в кіно́!",
+"Така́ га́рна пого́да! Ході́мо гуля́ти!",
+"Ма́єш ра́цію, приро́ду тре́ба берегти́.",
+"Я не прийшо́в, бо був хво́рий.",
+"Він би допомі́г, але́ не мо́же.",
+"Я ви́вчив украї́нську. – Та ну!",
+"Сто гри́вень. – Мо́жна ка́рткою?",
+"О́чі боя́ться, а ру́ки ро́блять.",
+"Нічо́го, про́сто посидимо́ в кафе́.",
+"Я чита́ла, а по́тім диви́лася фільм.",
+"Бі́ля па́рку, на тре́тьому по́версі.",
+"Сіда́йте, будь ла́ска, па́ні Окса́но!",
+"Чолові́к, яки́й тут живе́, – мій друг.",
+"Я бу́ду працюва́ти, але́ вве́чері ві́льна.",
+"На мою́ ду́мку, він ціка́вий, але́ до́вгий.",
+"Алло́, до́брий день! У ме́не для вас поси́лка. Ви вдо́ма?",
+"Чека́ємо на вас. Га́рного дня!",
+"Приві́т! Захо́дь, усі́ вже тут!",
+"До́брий день! Ка́ву, будь ла́ска",
+"А до вокза́лу мо́жна йти пі́шки?",
+"А, тепе́р розумі́ю. Ма́єш ра́цію.",
+"Нова́ робо́та? Я ра́дий за те́бе!",
+"Нічо́го! Є варе́ники з карто́плею.",
+"Вам тре́ба відпочива́ти. Ось лі́ки.",
+"Вчо́ра ми ї́здили в го́ри маши́ною.",
+"О́сінь – моя́ улю́блена пора́ ро́ку.",
+"Ні, мо́жна. Але́ сміти́ти не мо́жна!",
+"Якби́ я був бага́тий, я б купи́в дім.",
+"Я не розумі́ю. Що ти ма́єш на ува́зі?",
+"Оди́н квито́к до Льво́ва, будь ла́ска.",
+"Я не розумі́ю. Напиші́ть, будь ла́ска.",
+"Кни́жка, яку́ я чита́ю, ду́же ціка́ва.",
+"Дру́зі допомогли́ нам із докуме́нтами.",
+"Ми ма́ло знайо́мі. Розкажи́ про се́бе.",
+"Я не мо́жу, у ме́не зу́стріч о деся́тій.",
+"Улі́тку вони́ пої́дуть в го́ри маши́ною.",
+"Ти при́йдеш? – Це зале́жить від пого́ди.",
+"Лю́ди, які́ тут працю́ють, ду́же до́брі.",
+"Зарпла́та невели́ка, але́ робо́та ціка́ва.",
+"Я пога́но почува́юся, мені́ тре́ба додо́му.",
+"Мені́ пропону́ють робо́ту в і́ншому мі́сті.",
+"Ти ду́же до́бре гово́риш! Розкажи́ про се́бе.",
+"Споча́тку закри́йте кран. Він під ра́ковиною.",
+"Що ска́жеш? – На мою́ ду́мку, це до́бра іде́я.",
+"Наре́шті ми тут! Усю́ди до́бре, а вдо́ма найкра́ще.",
+"Я бі́гаю щодня́. У здоро́вому ті́лі – здоро́вий дух!",
+"До́брий день, це клі́ніка. Ви запи́сані до лі́каря на четве́р.",
+"Чудо́во. Ми хоті́ли б зустрі́тися з ва́ми насту́пного вівто́рка.",
+"Ми не пого́джуємося. Скі́льки люде́й, сті́льки й думо́к.",
+"Робо́ти бага́то, але́ о́чі боя́ться, а ру́ки ро́блять.",
+"Не поспіша́йте. Ті́льки візьмі́ть яки́йсь докуме́нт.",
+"Зрозумі́ло. А яки́й у вас до́свід робо́ти з людьми́?",
+"До́брий день! Я хо́чу замо́вити сто́лик на субо́ту.",
+"Алло́? Вас пога́но чу́ти. Повтори́ть, будь ла́ска.",
+"Ти не голо́дний? Апети́т прихо́дить під час їди́.",
+"Кіт – це не пробле́ма. Коли́ хо́чете подиви́тися?",
+"До́брий день! Ви сього́дні нічо́го не загуби́ли?",
+"Чого́ ти чека́єш? На твоє́му мі́сці я б пішо́в.",
+"Я не розумі́ю. Допоможі́ть мені́, будь ла́ска.",
+"Я не зна́ю, що купи́ти. Мо́жеш щось пора́дити?",
+"Сіда́йте до сто́лу! Чим бага́ті, тим і ра́ді.",
+"Коли́ ти приї́деш? Я ду́же за тобо́ю суму́ю!",
+"Зно́ву нема́є інтерне́ту. Мене́ це бі́сить!",
+"Нема́є пога́ної пого́ди, є пога́ний о́дяг.",
+"Скі́льки тобі́ ро́ків? – Мені́ два́дцять.",
+"До́брий день! У нас не працю́є опа́лення.",
+"Брат подарува́в мені́ кни́жку на Різдво́.",
+"Покажі́ть, будь ла́ска, ва́ші докуме́нти.",
+"У ме́не пробле́ма. Мо́жеш щось пора́дити?",
+"Це запові́дник. Не сміті́ть, будь ла́ска.",
+"Дя́кую! Чека́ємо вас у субо́ту о сьо́мій.",
+"Приві́т! Які́ в те́бе пла́ни на за́втра?",
+"Учо́ра тре́ба було́ чека́ти дві годи́ни.",
+"Жі́нка, яка́ нам допомогла́, – лі́карка.",
+"Це дале́ко? – Ні, п’ять хвили́н пі́шки.",
+"Ма́ма хо́че, щоб я поверну́вся додо́му.",
+"Я бу́ду за годи́ну. Яка́ у вас адре́са?",
+"Там старі́ доми́? – Так, вони́ старі́.",
+"А це на́ша кварти́ра. Вона́ мале́нька.",
+"Да́йте, будь ла́ска, кілогра́м я́блук.",
+"Дя́кую, яка́ краса́! Сіда́й до сто́лу.",
+"Хоча́ було́ пі́зно, ми пішли́ гуля́ти.",
+"Ви́бачте, як це сказа́ти украї́нською?",
+"У ме́не з учо́ра не працю́є інтерне́т.",
+"До́брий день! Захо́дьте, будь ла́ска!",
+"Ця замала́. У вас є бі́льший ро́змір?",
+"Якби́ вона́ зна́ла, вона́ б сказа́ла.",
+"Тут напи́сано, що ціна́ сто гри́вень.",
+"До́брий день! Ви наш нови́й коле́га?",
+"Я вже приготува́в вече́рю. Сіда́йте!",
+"Чолові́к, яки́й тут живе́, – лі́кар.",
+"Ти чув, що ста́лося? – Ні, розкажи́!",
+"Вони́ одружи́лися. – Не мо́же бу́ти!",
+"Домо́вилися! Вік живи́ – вік учи́сь!",
+"У ме́не вже ти́ждень боли́ть спина́.",
+"Вона́ щодня́ хо́дить в парк пі́шки.",
+"Скі́льки люде́й, сті́льки й думо́к.",
+"А мені́ здає́ться, що він пога́ний.",
+"Мі́сто, де я народи́вся, мале́ньке.",
+"У ме́не сього́дні до́брий на́стрій.",
+"Дя́кую, але́, на жаль, я не мо́жу.",
+"Так, ти ма́єш ра́цію, це поми́лка.",
+"Скі́льки люде́й, сті́льки й думо́к",
+"Приві́т! Що ново́го? – Та нічо́го.",
+"Яка́ сього́дні пого́да? – Те́пло!",
+"Ось. А по́тім бу́демо танцюва́ти!",
+"Дя́кую. А коли́ це бу́де гото́во?",
+"На твоє́му мі́сці я б пого́дився.",
+"Не мо́же бу́ти! Де ти це чита́ла?",
+"Він про́сить, щоб вона́ прийшла́.",
+"Чо́рний, а всере́дині моє́ фо́то.",
+"П’ять ро́ків у вели́кому готе́лі.",
+"О, приві́т! Давно́ не ба́чилися!",
+"Вчо́ра ми тусува́лися в це́нтрі.",
+"Апети́т прихо́дить під час їди́.",
+"Він працю́є у вели́кій ліка́рні.",
+"За́втра ми летимо́ до Лісабо́на.",
+"Він за́вжди дає́ до́брі пора́ди.",
+"А за́раз ви мене́ до́бре чу́єте?",
+"Мені́ здає́ться, що він пра́вий.",
+"Тре́ба, щоб усі́ зна́ли пра́вду.",
+"Ма́ма хо́че, щоб я поверну́лася.",
+"Подиви́ся на го́ри! Яка́ краса́!",
+"Що ти роби́в учо́ра? – Нічо́го.",
+"До́брий день! Що у вас боли́ть?",
+"Я говори́в із до́брим лі́карем.",
+"Він отри́мав робо́ту по бла́ту.",
+"Я хо́чу, щоб ти був щасли́вий."
+]
+}
+const T = {
+  uk: {
+    title: 'Подаруйте свій голос', lead: 'Прочитайте тут уголос кілька речень українською. Ваш голос допоможе тим, хто вивчає українську. Це кілька хвилин, і зупинитися можна будь-коли.',
+    name: 'Ваше ім’я або псевдонім',
+    tip1: 'Знайдіть тихе місце.', tip2: 'Тримайте телефон чи мікрофон за долоню від рота.',
+    tip3: 'Читайте спокійно, як говорите зазвичай. Значок над літерою показує наголос.',
+    agree: 'Мені є 18 років, і це мій голос. На ньому можна навчати комп’ютерні голоси для застосунку, а створені ними записи можна публікувати.',
+    home: 'До застосунку', test: 'Перевірити мікрофон', testing: n => `Говоріть… ${n}`, hearing: 'А тепер послухайте себе.', fine: 'Звук добрий.',
+    where: 'Записи не залишать вашого пристрою, доки ви самі їх не надішлете.', privacy: 'Приватність',
+    send: 'Надіслати записи', sendHelp: 'Коли закінчите, зробіть три кроки:', folder: 'Відкрити папку на Google Drive', drop: 'У папці натисніть «Створити», потім «Завантажити файл» і виберіть збережений файл. Потрібен обліковий запис Google. Папку бачать усі, хто має посилання.',
+    start: 'Почати', needName: 'Напишіть ім’я або псевдонім.', needAgree: 'Без згоди записувати не можна.',
+    noMic: 'Немає доступу до мікрофона. Дозвольте його в браузері й спробуйте ще раз. Найкраще працює Chrome.',
+    leave: 'Голос і мова', record: 'Записати', stop: 'Зупинити', next: 'Далі', play: 'Прослухати', again: 'Ще раз', back: 'Назад', skip: 'Пропустити',
+    count: (n, of, min) => `Записано ${n} з ${of}, ${min} хв`, save: n => `Зберегти файл із записами (${n})`, testHelp: 'Говоріть 4 секунди, а потім послухайте себе.', how: 'Натисніть «Записати», прочитайте речення вголос і натисніть «Зупинити».', reading: 'Читайте речення вголос.',
+    saveHelp: 'До того часу записи зберігаються в цьому браузері, тож можна продовжити іншого дня.',
+    more: 'Інше', mic: 'Мікрофон', own: 'Власні речення, по одному в рядку. Вони будуть першими.', useOwn: 'Додати речення',
+    wipe: 'Стерти всі записи цього голосу', sure: n => `Стерти назавжди всі записи цього голосу (${n})? Скасувати це не можна.`,
+    ok: s => `Добре, ${s} с.`, better: 'Краще перезаписати: ', silent: 'не чути голосу.', loud: 'занадто гучно, відсуньтеся від мікрофона.',
+    quiet: 'занадто тихо, підсуньтеся ближче.', noisy: 'чути шум у кімнаті.', cut: 'початок або кінець обрізано. Зачекайте секунду до і після читання.', long: 'довга пауза посередині.', full: 'Не вдалося зберегти: бракує місця.',
+  },
+  pt: {
+    title: 'Doe a sua voz', lead: 'Leia aqui em voz alta algumas frases em português. A sua voz vai ajudar quem está a aprender a língua. Demora poucos minutos e pode parar quando quiser.',
+    name: 'O seu nome ou uma alcunha',
+    tip1: 'Escolha um sítio sem barulho.', tip2: 'Fale a um palmo do telemóvel ou do microfone.',
+    tip3: 'Leia com calma, como fala no dia a dia.',
+    agree: 'Tenho 18 anos ou mais e esta é a minha voz. Podem usá-la para treinar vozes de computador para a aplicação e publicar os sons criados com elas.',
+    home: 'Voltar à aplicação', test: 'Experimentar o microfone', testing: n => `Fale… ${n}`, hearing: 'Agora ouça-se.', fine: 'O som está bom.',
+    where: 'As gravações só saem do seu dispositivo se as enviar.', privacy: 'Privacidade',
+    send: 'Enviar as gravações', sendHelp: 'Quando terminar, siga três passos:', folder: 'Abrir a pasta no Google Drive', drop: 'Na pasta, toque em «Novo», depois em «Carregar ficheiro», e escolha o ficheiro que guardou. É preciso uma Conta Google. Quem tem a ligação vê a pasta.',
+    start: 'Começar', needName: 'Escreva um nome ou uma alcunha.', needAgree: 'Sem consentimento não é possível gravar.',
+    noMic: 'Sem acesso ao microfone. Autorize-o no navegador e tente outra vez. O Chrome é o que funciona melhor.',
+    leave: 'Voz e língua', record: 'Gravar', stop: 'Parar', next: 'Seguinte', play: 'Ouvir', again: 'Repetir', back: 'Anterior', skip: 'Saltar',
+    count: (n, of, min) => `${n} de ${of} gravadas, ${min} min`, save: n => `Guardar o ficheiro com as gravações (${n})`, testHelp: 'Fale durante 4 segundos e depois ouça-se.', how: 'Toque em «Gravar», leia a frase em voz alta e toque em «Parar».', reading: 'Leia a frase em voz alta.',
+    saveHelp: 'Até lá, as gravações ficam neste navegador, por isso pode continuar noutro dia.',
+    more: 'Outras opções', mic: 'Microfone', own: 'Frases suas, uma por linha. Aparecem primeiro.', useOwn: 'Juntar frases',
+    wipe: 'Apagar todas as gravações desta voz', sure: n => `Apagar para sempre todas as gravações desta voz (${n})? Não é possível desfazer.`,
+    ok: s => `Está bem, ${s} s.`, better: 'É melhor repetir: ', silent: 'não se ouve a voz.', loud: 'demasiado alto, afaste-se do microfone.',
+    quiet: 'demasiado baixo, aproxime-se.', noisy: 'ouve-se ruído na sala.', cut: 'o início ou o fim ficou cortado. Espere um segundo antes e depois de ler.', long: 'há uma pausa longa a meio.', full: 'Não foi possível guardar: falta espaço.',
+  },
+}
+const FOLDER = 'https://drive.google.com/drive/folders/15uI8OmbIH9YnVU1VbTe7VnzjMLTnq4zY?usp=sharing'
+/** Opened straight from the disk: for making one's own voice, with one's own sentences. */
+const LOCAL = location.protocol === 'file:'
+const $ = id => document.getElementById(id)
+const plain = s => s.replaceAll('\u0301', '')
+const slug = s => s.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '')
+const LATIN = { а: 'a', б: 'b', в: 'v', г: 'h', ґ: 'g', д: 'd', е: 'e', є: 'ie', ж: 'zh', з: 'z', и: 'y', і: 'i', ї: 'i', й: 'i', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'kh', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'shch', ь: '', ю: 'iu', я: 'ia' }
+/** Plain Latin letters: some unzip programs and training tools fail on others. */
+const fileName = s => slug([...s.toLowerCase()].map(c => LATIN[c] ?? c).join('').normalize('NFD').replace(/[^a-z0-9]+/g, m => /^\p{M}+$/u.test(m) || /^['’ʼ]$/.test(m) ? '' : '-')) || 'voice'
+let t = T.uk, list = [], at = 0, clips = new Map(), audio, stream, node, chunks, playing, voice, busy = false
+
+// Keeps every clip in the browser, so that closing the page loses nothing.
+const db = new Promise((ok, no) => { const q = indexedDB.open('voice-recorder', 1); q.onupgradeneeded = () => q.result.createObjectStore('clips'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error) })
+const store = async (mode, work) => { const tx = (await db).transaction('clips', mode), r = work(tx.objectStore('clips')); return new Promise((ok, no) => { tx.oncomplete = () => ok(r?.result); tx.onerror = tx.onabort = () => no(tx.error) }) }
+const range = () => IDBKeyRange.bound([voice, ''], [voice, '\uffff'])
+
+function speakLanguage() {
+  const lang = $('lang').value
+  t = T[lang]; document.documentElement.lang = lang; document.title = t.title
+  for (const e of document.querySelectorAll('[data-t]')) e.textContent = t[e.dataset.t]
+  for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', b.dataset.lang === lang)
+  // Each app speaks to its learners: the one in Portuguese teaches Ukrainian.
+  document.querySelector('.home').href = lang === 'pt' ? 'uk/' : './'
+  $('test').textContent = t.test; $('heard').textContent = ''; $('privacy').href = `privacy.html#${lang}`
+}
+const ownKey = () => `own-${$('lang').value}`
+function fillList() {
+  const own = (LOCAL && localStorage.getItem(ownKey()) || '').split('\n').map(s => s.trim().replaceAll('|', ' ')).filter(Boolean)
+  list = [...new Set([...own, ...SENTENCES[$('lang').value]])]
+}
+const firstOpen = () => Math.max(0, list.findIndex(s => !clips.has(s)))
+
+async function listen(options) {
+  const context = new AudioContext(options)
+  try {
+    const code = "registerProcessor('tap', class extends AudioWorkletProcessor { process([i]) { if (i[0]) this.port.postMessage(i[0].slice()); return true } })"
+    // Chrome loads this from a data address, but not from a blob, when the page is opened as a file.
+    await context.audioWorklet.addModule(`data:text/javascript,${encodeURIComponent(code)}`)
+    node = new AudioWorkletNode(context, 'tap', { numberOfOutputs: 0 })
+    node.port.onmessage = e => { if (chunks) { chunks.push(e.data); if (chunks.length % 12 === 0) drawLive() } }
+    context.createMediaStreamSource(stream).connect(node)
+    await context.resume()
+    audio = context
+  } catch (e) { await context.close(); throw e }
+}
+async function openMic(id) {
+  stream?.getTracks().forEach(x => x.stop())
+  // The browser's own clean-up would spoil the recordings for training.
+  stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: id ? { exact: id } : undefined, channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+  await audio?.close(); audio = undefined
+  // Firefox takes only the microphone's own rate, so the second try leaves it to the browser.
+  try { await listen({ sampleRate: 48000 }) } catch { await listen({}) }
+  const used = stream.getAudioTracks()[0].getSettings().deviceId
+  const mics = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput')
+  $('mics').hidden = mics.length < 2
+  $('mic').replaceChildren(...mics.map(d => new Option(d.label || d.deviceId, d.deviceId, false, d.deviceId === used)))
+}
+
+/** Cuts the silence at both ends and names what is wrong with the take. */
+function judge(raw, rate, text) {
+  const step = Math.round(rate / 100), levels = []
+  for (let i = 0; i + step <= raw.length; i += step) { let sum = 0; for (let j = i; j < i + step; j++) sum += raw[j] ** 2; levels.push(Math.sqrt(sum / step)) }
+  const sorted = [...levels].sort((a, b) => a - b), noise = sorted[Math.floor(sorted.length * .05)] ?? 0, top = sorted[Math.floor(sorted.length * .95)] ?? 0
+  const limit = Math.max(noise * 3, top * .04, .0008)
+  // A click of the mouse is shorter than any sound of speech.
+  const heard = levels.map((l, i) => l > limit && [i - 2, i - 1, i + 1, i + 2].filter(k => levels[k] > limit).length >= 2)
+  const first = heard.indexOf(true), last = heard.lastIndexOf(true), length = plain(text).length
+  if (first < 0 || top < .002 || (last - first) / 100 < length * .025) return { problem: 'silent' }
+  const from = Math.max(0, first - 30) * step, to = Math.min(raw.length, (last + 41) * step), samples = raw.slice(from, to)
+  let peak = 0, gap = 0, longest = 0
+  for (const x of samples) peak = Math.max(peak, Math.abs(x))
+  for (let i = first; i <= last; i++) { gap = heard[i] ? 0 : gap + 1; longest = Math.max(longest, gap) }
+  const problem = peak > .985 ? 'loud' : first < 8 || levels.length - last < 8 ? 'cut' : top < .012 ? 'quiet' : top < noise * 14 ? 'noisy' : longest > 130 ? 'long' : undefined
+  return { samples, problem }
+}
+
+function draw(samples, live) {
+  const c = $('wave'), g = c.getContext('2d'), css = getComputedStyle(document.documentElement); g.clearRect(0, 0, c.width, c.height)
+  if (!samples) return
+  g.fillStyle = css.getPropertyValue(live ? '--live' : '--act')
+  const bars = 280, size = Math.max(1, Math.floor(samples.length / bars))
+  for (let b = 0; b < bars; b++) { let m = 0; for (let i = b * size; i < (b + 1) * size && i < samples.length; i++) m = Math.max(m, Math.abs(samples[i])); const h = Math.max(2, m * c.height); g.fillRect(b * 5, (c.height - h) / 2, 3, h) }
+}
+const joined = parts => { const all = new Float32Array(parts.reduce((n, p) => n + p.length, 0)); let i = 0; for (const p of parts) { all.set(p, i); i += p.length } return all }
+const drawLive = () => draw(joined(chunks.slice(-Math.round(audio.sampleRate * 3 / 128))), true)
+const toFloat = clip => Float32Array.from(clip.pcm, x => x / 32768)
+
+function show() {
+  const text = list[at], clip = clips.get(text), live = Boolean(chunks)
+  $('text').textContent = text
+  $('go').innerHTML = `${live ? t.stop : clip ? t.next : t.record}<kbd>${document.documentElement.lang === 'pt' ? 'espaço' : 'пробіл'}</kbd>`
+  $('go').classList.toggle('live', live)
+  for (const id of ['play', 'again']) $(id).disabled = !clip || live
+  for (const id of ['back', 'skip', 'save', 'leave', 'useOwn', 'wipe']) $(id).disabled = live
+  const seconds = [...clips.values()].reduce((n, c) => n + c.pcm.length / c.rate, 0)
+  $('count').textContent = t.count(list.filter(s => clips.has(s)).length, list.length, (seconds / 60).toFixed(1).replace('.', ','))
+  $('done').max = list.length; $('done').value = list.filter(s => clips.has(s)).length
+  $('save').textContent = t.save(clips.size); $('save').disabled ||= !clips.size
+  if (!live) draw(clip && toFloat(clip))
+  $('verdict').className = !clip || live ? '' : clip.problem ? 'fix' : 'good'
+  $('verdict').textContent = live ? t.reading : !clip ? t.how : clip.problem ? t.better + t[clip.problem] : t.ok((clip.pcm.length / clip.rate).toFixed(1).replace('.', ','))
+}
+function hush() { try { playing?.stop() } catch {} playing = undefined }
+function move(to) { if (chunks || busy) return; hush(); at = Math.min(list.length - 1, Math.max(0, to)); show() }
+function record() { if (chunks || busy) return; hush(); chunks = []; show() }
+async function stop() {
+  const raw = joined(chunks), text = list[at]; chunks = undefined
+  const { samples, problem } = judge(raw, audio.sampleRate, text)
+  if (!samples) { show(); $('verdict').className = 'fix'; $('verdict').textContent = t.better + t[problem]; return }
+  const clip = { pcm: Int16Array.from(samples, x => Math.max(-32768, Math.min(32767, Math.round(x * 32767)))), rate: audio.sampleRate, problem, at: Date.now() }
+  busy = true
+  try { await store('readwrite', s => s.put(clip, [voice, text])); clips.set(text, clip); show() }
+  catch { show(); $('verdict').className = 'fix'; $('verdict').textContent = t.full }
+  finally { busy = false }
+}
+function sound(samples, rate) {
+  hush(); const b = audio.createBuffer(1, samples.length, rate); b.copyToChannel(samples, 0)
+  playing = audio.createBufferSource(); playing.buffer = b; playing.connect(audio.destination); playing.start()
+  return new Promise(done => { playing.onended = done })
+}
+const busyTest = on => { for (const b of [$('test'), $('start'), ...document.querySelectorAll('[data-lang]')]) b.disabled = on }
+/** Records four seconds and plays them back, so that people hear themselves before they begin. */
+async function testMic() {
+  const say = (text, kind = '') => { $('heard').textContent = text; $('heard').className = kind }
+  $('problem').textContent = ''; busyTest(true)
+  try {
+    await openMic($('mic').value)
+    chunks = []
+    for (let n = 4; n; n--) { say(t.testing(n), 'fix'); await new Promise(r => setTimeout(r, 1000)) }
+    const raw = joined(chunks); chunks = undefined
+    const { samples, problem } = judge(raw, audio.sampleRate, '')
+    if (!samples) return say(t[problem], 'fix')
+    say(t.hearing); await sound(samples, audio.sampleRate)
+    // People talk right up to the end of a test, and pause as they like.
+    say(['loud', 'quiet', 'noisy'].includes(problem) ? t[problem] : t.fine, ['loud', 'quiet', 'noisy'].includes(problem) ? 'fix' : 'good')
+  } catch { say(''); $('problem').textContent = t.noMic }
+  finally { chunks = undefined; busyTest(false) }
+}
+function play() {
+  const clip = clips.get(list[at]); if (!clip || chunks) return
+  void sound(toFloat(clip), clip.rate)
+}
+const press = () => chunks ? stop() : clips.has(list[at]) ? move(at + 1) : record()
+
+function wav({ pcm, rate }) {
+  const v = new DataView(new ArrayBuffer(44)), w = (i, s) => [...s].forEach((c, k) => v.setUint8(i + k, c.charCodeAt(0)))
+  w(0, 'RIFF'); v.setUint32(4, 36 + pcm.byteLength, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true)
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, pcm.byteLength, true)
+  const all = new Uint8Array(44 + pcm.byteLength); all.set(new Uint8Array(v.buffer)); all.set(new Uint8Array(pcm.buffer, pcm.byteOffset, pcm.byteLength), 44); return all
+}
+const TABLE = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n })
+const crc = d => { let c = ~0; for (const b of d) c = TABLE[(c ^ b) & 255] ^ (c >>> 8); return ~c >>> 0 }
+/** A zip without compression: sound hardly shrinks anyway. */
+function zip(files) {
+  const parts = [], index = []; let offset = 0
+  for (const [name, data] of files) {
+    const n = new TextEncoder().encode(name), sum = crc(data)
+    const head = (size, sign, shift) => { const v = new DataView(new ArrayBuffer(size)); v.setUint32(0, sign, true); v.setUint16(4 + shift, 20, true); v.setUint16(6 + shift, 0x800, true); v.setUint16(12 + shift, 0x21, true); v.setUint32(14 + shift, sum, true); v.setUint32(18 + shift, data.length, true); v.setUint32(22 + shift, data.length, true); v.setUint16(26 + shift, n.length, true); return v }
+    const c = head(46, 0x02014b50, 2); c.setUint16(4, 20, true); c.setUint32(42, offset, true); index.push(c.buffer, n)
+    parts.push(head(30, 0x04034b50, 0).buffer, n, data); offset += 30 + n.length + data.length
+  }
+  const size = index.reduce((s, p) => s + p.byteLength, 0), end = new DataView(new ArrayBuffer(22))
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, size, true); end.setUint32(16, offset, true)
+  return new Blob([...parts, ...index, end.buffer], { type: 'application/zip' })
+}
+function save() {
+  const lang = $('lang').value, files = [], lj = [], piper = [], stressed = []
+  // Clips of own texts that were taken off the list are still worth keeping.
+  for (const text of new Set([...list, ...clips.keys()])) {
+    const clip = clips.get(text); if (!clip) continue
+    const id = `${fileName($('name').value)}-${lang}-${String(files.length + 1).padStart(4, '0')}`
+    files.push([`wavs/${id}.wav`, wav(clip)]); lj.push(`${id}|${plain(text)}|${plain(text)}`); piper.push(`${id}.wav|${plain(text)}`); stressed.push(`${id}|${text}`)
+  }
+  const e = new TextEncoder(), add = (name, lines) => files.push([name, e.encode(lines.join('\n') + '\n')])
+  add('metadata.csv', lj); add('piper.csv', piper); if (lang === 'uk') add('stress.csv', stressed)
+  add('info.txt', [`Voice: ${$('name').value.trim()}`, `Language: ${lang === 'pt' ? 'pt-PT' : 'uk-UA'}`, `Exported: ${new Date().toISOString()}`, `Consent given on this page: ${t.agree}`, 'Sound: WAV, 16 bit, mono, no processing except trimmed silence.', 'metadata.csv: LJSpeech format. piper.csv: Piper format.'])
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(zip(files)), download: `voice-${fileName($('name').value)}-${lang}-${new Date().toISOString().slice(0, 16).replace(/\D/g, '')}.zip` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000)
+}
+
+for (const b of document.querySelectorAll('[data-lang]')) b.onclick = () => { $('lang').value = b.dataset.lang; history.replaceState(null, '', `#${b.dataset.lang}`); $('problem').textContent = ''; speakLanguage() }
+ $('test').onclick = testMic; $('folder').href = FOLDER
+$('start').onclick = async () => {
+  $('problem').textContent = ''
+  if (!slug($('name').value)) { $('problem').textContent = t.needName; return $('name').focus() }
+  if (!$('agree').checked) { $('problem').textContent = t.needAgree; return $('agree').focus() }
+  $('start').disabled = true
+  try { await openMic($('mic').value) } catch { $('problem').textContent = t.noMic; return } finally { $('start').disabled = false }
+  localStorage.setItem('voice', JSON.stringify([$('name').value, $('lang').value])); navigator.storage?.persist?.()
+  voice = `${slug($('name').value)}/${$('lang').value}`; fillList(); $('own').value = localStorage.getItem(ownKey()) ?? ''
+  const [keys, values] = await Promise.all([store('readonly', s => s.getAllKeys(range())), store('readonly', s => s.getAll(range()))])
+  clips = new Map(keys.map((k, i) => [k[1], values[i]])); at = firstOpen()
+  $('setup').hidden = true; $('studio').hidden = false; show()
+}
+$('leave').onclick = () => { hush(); stream.getTracks().forEach(x => x.stop()); $('agree').checked = false; $('studio').hidden = true; $('setup').hidden = false }
+$('go').onclick = press; $('play').onclick = play; $('again').onclick = record; $('save').onclick = save
+$('back').onclick = () => move(at - 1); $('skip').onclick = () => move(at + 1)
+$('useOwn').onclick = () => { localStorage.setItem(ownKey(), $('own').value); fillList(); move(firstOpen()) }
+$('wipe').onclick = async () => { if (!clips.size || !confirm(t.sure(clips.size))) return; await store('readwrite', s => s.delete(range())); clips.clear(); move(0) }
+addEventListener('keydown', e => {
+  if ($('studio').hidden || e.repeat || e.metaKey || e.ctrlKey || e.altKey || /TEXTAREA|SELECT|INPUT/.test(e.target.tagName)) return
+  const act = { Space: press, KeyP: play, KeyR: record, ArrowLeft: () => move(at - 1), ArrowRight: () => move(at + 1) }[e.code]
+  if (act && !(e.code === 'KeyR' && !clips.has(list[at]))) { e.preventDefault(); act() }
+})
+addEventListener('beforeunload', e => { if (chunks) e.preventDefault() })
+const [name, lang] = JSON.parse(localStorage.getItem('voice') ?? '[""]'); $('name').value = name; $('lang').value = { '#uk': 'uk', '#pt': 'pt' }[location.hash] ?? lang ?? (navigator.languages.find(l => /^(pt|uk)/.test(l))?.slice(0, 2) || 'uk')
+for (const e of document.querySelectorAll('.own')) e.hidden = !LOCAL
+document.querySelector('.home').hidden = LOCAL
+speakLanguage()
+</script>
+</html>

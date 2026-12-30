@@ -31,15 +31,17 @@ export function Welcome({ step }: { step?: string }) {
 function Save() {
   const { progress } = useProgress()
   const [saved, setSaved] = useState(false)
-  const restored = saved && !isNew(progress)
+  const [first] = useState(isNew(progress))
+  const restored = saved && first && !isNew(progress)
+  const onward = isNew(progress) ? '#/welcome/letters' : '#/'
   return (
     <Page title={W.save}>
       <p>{W.saveText}</p>
       <div class="actions">
         {restored && <p>{W.restored}</p>}
-        {saved && <a class="btn" href={restored ? '#/' : '#/welcome/letters'}>{S.next}</a>}
+        {saved && <a class="btn" href={onward}>{S.next}</a>}
         <DriveButton second={saved} onDone={() => setSaved(true)} />
-        {!saved && <a class="btn second" href="#/welcome/letters">{W.later}</a>}
+        {!saved && <a class="btn second" href={onward}>{W.later}</a>}
       </div>
     </Page>
   )
