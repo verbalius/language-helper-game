@@ -41,7 +41,7 @@ function Screen() {
     }
   }
   if (name === 'review') return <Review />
-  if (name === 'welcome') return <Welcome key={id} step={id} />
+  if (name === 'welcome') return <Welcome key={`${id}/${step}`} step={id} part={step} />
   if (name === 'alphabet') {
     if (!id) return <AlphabetList />
     if (COURSE.letters.lessons[Number(id) - 1]) return <AlphabetLesson key={id} n={Number(id) - 1} />

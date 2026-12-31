@@ -37,7 +37,7 @@ export function ExtraLesson({ extra }: { extra: Extra }) {
   const [phase, setPhase] = useState<'read' | 'play' | 'done'>('read')
   const exercises = useMemo(() => extraSession(extra), [])
   if (phase === 'play') return (
-    <Runner exercises={exercises} onDone={() => {
+    <Runner place={extra.id} exercises={exercises} onDone={() => {
       update(p => introduceGaps(p, extra.gaps.map(g => g.id), new Date()))
       setPhase('done')
     }} />

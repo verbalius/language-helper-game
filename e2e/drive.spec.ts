@@ -56,6 +56,7 @@ test('the first press opens the window at once, before the browser can take it f
   await fakeGoogle(page, new Map())
   for (const path of ['settings', 'welcome/save']) {
     await page.goto(`/#/${path}`)
+    await page.evaluate(() => localStorage.removeItem('drive-sign-in'))
     await page.reload()
     await page.waitForFunction(() => 'google' in window)
     const opened = await page.evaluate(async () => {
@@ -118,7 +119,12 @@ test('a returning learner gets everything back on the first visit, and is remind
   await expect(second.getByText(/Вивчено 1 слово/)).toBeVisible()
   await second.waitForTimeout(300)
   await second.reload()
-  await expect(second.getByText('Увійдіть у Google Drive')).toBeVisible()
+  await expect(second.locator('.panel')).toBeVisible()
+  await expect(second.locator('[data-drive-hint]')).toHaveCount(0)
+  // An hour later.
+  await second.evaluate(() => { const k = 'drive-sign-in'; localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k)!), until: Date.now() - 1 })) })
+  await second.reload()
+  await expect(second.getByText('Вхід у Google завершився')).toBeVisible()
 })
 
 test('starting over is not undone by the copy in Drive, which stays there', async ({ page }) => {
@@ -162,4 +168,28 @@ test('the start screen brings every course back from Drive and opens the one lea
   await page.goto('/?native=uk#/')
   await expect(page.locator('.panel')).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'uk')
+})
+
+test('after restoring, the progress stays and every lesson is saved to Drive by itself', async ({ browser }) => {
+  const files = new Map<string, string>()
+  const lastDay = '2026-12-29'
+  files.set('learn-en.json', JSON.stringify({ course: 'en', native: 'uk', ...emptyProgress(), welcomed: true, lettersKnown: true, settings: { newPerDay: 50, hideVulgar: true, drive: 'on' }, streak: { count: 4, lastDay }, blocks: { 1: { stepsDone: ['words'] } } }))
+  const page = await (await browser.newContext({ locale: 'uk-UA' })).newPage()
+  await fakeGoogle(page, files)
+  await page.goto('/')
+  await page.locator('[data-from-drive]').click()
+  await page.locator('[data-drive-restore]').click()
+  await expect(page).toHaveURL(/\/en\/#\/$/)
+  await expect(page.locator('.panel')).toBeVisible()
+  await expect(page.locator('[data-drive-hint]')).toHaveCount(0)
+  await page.goto('/en/#/block/1/grammar')
+  await page.locator('[data-next]').click()
+  while (await page.locator('[data-exercise]').count()) await solve(page)
+  // Well before the pause after which it would be saved anyway.
+  await expect.poll(() => (JSON.parse(files.get('learn-en.json')!) as { blocks: Record<number, { stepsDone: string[] }> }).blocks[1]!.stepsDone, { timeout: 4000 }).toEqual(['words', 'grammar'])
+  await page.reload()
+  await page.goto('/en/#/settings')
+  await expect(page.locator('select').first()).toHaveValue('50')
+  await expect(page.locator('input[type=checkbox]').first()).toBeChecked()
+  expect((JSON.parse(files.get('learn-en.json')!) as { settings: object }).settings).toMatchObject({ newPerDay: 50, hideVulgar: true, drive: 'on' })
 })

@@ -4,7 +4,7 @@ import type { Item } from '../content/types.ts'
 import { localDay, startOfDay, type CardKey, type Progress, type StoredCard } from './progress.ts'
 
 export type Rate = 'again' | 'hard' | 'good' | 'easy'
-const KNOWN_DAYS = 30
+export const KNOWN_DAYS = 30
 const GRADE = { again: Rating.Again, hard: Rating.Hard, good: Rating.Good, easy: Rating.Easy } as const
 // Whole-day intervals only: a lesson or review counts once a day.
 const scheduler = fsrs({ enable_fuzz: false, enable_short_term: false })

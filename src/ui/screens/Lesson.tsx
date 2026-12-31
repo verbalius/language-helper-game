@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'preact/hooks'
 import type { Block } from '../../content/types.ts'
-import { completeStep, isLearned } from '../../core/path.ts'
+import { completeStep, isKnown, isLearned } from '../../core/path.ts'
 import { STEPS, type Step } from '../../core/progress.ts'
 import { newLeftToday } from '../../core/schedule.ts'
-import { phraseSession, wordSession, type Ctx } from '../../core/session.ts'
+import { phraseSession, wordSession, type Ctx, type Exercise } from '../../core/session.ts'
 import { Page } from '../components/Page.tsx'
 import { Runner } from '../components/Runner.tsx'
+import { placeIn } from '../place.ts'
 import { useProgress } from '../state.ts'
 import { S } from '../strings.ts'
 
@@ -45,13 +46,23 @@ export function Words({ block }: { block: Block }) {
   const { progress, update } = useProgress()
   const ctx = useCtx()
   const met = (g: Group) => block.words.slice(g * 5, g * 5 + 5).every(w => isLearned(progress, w))
-  const [group, setGroup] = useState<Group>(() => GROUPS.find(g => !met(g)) ?? 0)
+  const place = (g: Group) => `${block.id}/words/${g + 1}`
+  const repeats = Boolean(progress.blocks[block.id]?.stepsDone.includes('words'))
+  // All words met, but the practice left unfinished: the last group, not the first one again.
+  const [group, setGroup] = useState<Group>(() => GROUPS.find(g => placeIn(place(g))) ?? GROUPS.find(g => !met(g)) ?? (repeats ? 0 : 3))
   const [phase, setPhase] = useState<'play' | 'pause' | 'done'>('play')
   const [ignoreLimit, setIgnoreLimit] = useState(false)
+  /** Without the words already met, and without any practice of those the learner knows. */
+  const remaining = (all: Exercise[]) => {
+    const wordOf = (e: Exercise) => block.words.find(w => 'itemId' in e && w.id === e.itemId)!
+    const unmet = all.filter(e => e.type !== 'meet' || !isLearned(progress, wordOf(e)))
+    const left = repeats ? unmet : unmet.filter(e => !isKnown(progress, wordOf(e)))
+    return left.length ? left : unmet
+  }
   // Fixed at the start of a group, so that progress made during it doesn't reshuffle the session.
   const start = useMemo(() => ({
     isNew: !met(group),
-    exercises: wordSession(block, group, ctx).filter(e => e.type !== 'meet' || !isLearned(progress, block.words.find(w => w.id === e.itemId)!)),
+    exercises: remaining(wordSession(block, group, ctx)),
     overLimit: newLeftToday(progress, new Date()) === 0,
   }), [group])
 
@@ -66,7 +77,7 @@ export function Words({ block }: { block: Block }) {
   )
   if (start.isNew && start.overLimit && !ignoreLimit) return <Limit onContinue={() => setIgnoreLimit(true)} />
   return (
-    <Runner key={group} exercises={start.exercises} onDone={() => {
+    <Runner key={group} place={place(group)} exercises={start.exercises} onDone={() => {
       if (group < 3) return setPhase('pause')
       update(p => completeStep(p, block.id, 'words'))
       setPhase('done')
@@ -86,7 +97,7 @@ export function Phrases({ block }: { block: Block }) {
   if (done) return <StepDone block={block} step="phrases" />
   if (start.overLimit && !ignoreLimit) return <Limit onContinue={() => setIgnoreLimit(true)} />
   return (
-    <Runner exercises={start.exercises} onDone={() => {
+    <Runner place={`${block.id}/phrases`} exercises={start.exercises} onDone={() => {
       update(p => completeStep(p, block.id, 'phrases'))
       setDone(true)
     }} />

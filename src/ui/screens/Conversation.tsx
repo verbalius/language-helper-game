@@ -11,6 +11,8 @@ import { TypedFeedback, WrongPick } from '../components/Mistake.tsx'
 import { StudyTime } from '../components/StudyTime.tsx'
 import { Page } from '../components/Page.tsx'
 import { Foreign, Latin } from '../components/Text.tsx'
+import { saveNow } from '../cloud.ts'
+import { keepPlace, leavePlace, readPlace } from '../place.ts'
 import { useProgress } from '../state.ts'
 import { S } from '../strings.ts'
 
@@ -20,8 +22,13 @@ export function Conversation({ block }: { block: Block }) {
   const { update } = useProgress()
   const lines = block.conversation
   const turns = lines.filter(l => l.who === 'you').length
-  const [at, setAt] = useState(() => lines.findIndex(l => l.who === 'you'))
-  const [correct, setCorrect] = useState(0)
+  const place = `${block.id}/conversation`
+  const [stopped] = useState(() => {
+    const p = readPlace<{ at: number; correct: number }>(place)
+    return p && lines[p.at]?.who === 'you' ? p : undefined
+  })
+  const [at, setAt] = useState(() => stopped?.at ?? lines.findIndex(l => l.who === 'you'))
+  const [correct, setCorrect] = useState(stopped?.correct ?? 0)
   const [check, setCheck] = useState<Check>()
   const [given, setGiven] = useState('')
   const [result, setResult] = useState<'passed' | 'failed'>()
@@ -48,10 +55,15 @@ export function Conversation({ block }: { block: Block }) {
     stopSpeaking()
     setCheck(undefined)
     const following = lines.findIndex((l, i) => i > at && l.who === 'you')
-    if (following !== -1) return setAt(following)
+    if (following !== -1) {
+      keepPlace(place, { at: following, correct })
+      return setAt(following)
+    }
+    leavePlace(place)
     const now = new Date()
     setResult(correct / turns >= PASS_MARK ? 'passed' : 'failed')
     update(p => finishConversation(p, block, correct, turns, now).progress)
+    saveNow()
   }
 
   if (result) {

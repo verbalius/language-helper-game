@@ -17,6 +17,11 @@ test('first visit: language, saving, letters, level, and the right block at the 
   await page.locator('[data-native=uk]').click()
   await shot(page, 'save')
   await page.getByRole('link', { name: 'Пізніше' }).click()
+  for (const title of ['Як влаштована гра', 'Як учитися, щоб запам’яталося', 'Що варто знати']) {
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
+    await shot(page, `intro-${title.length}`)
+    await page.locator('[data-next]').click()
+  }
   await expect(page.getByRole('heading', { name: 'Чи вмієте ви читати португальською?' })).toBeVisible()
   await shot(page, 'letters')
   await page.getByRole('button', { name: 'Так, умію' }).click()
@@ -46,6 +51,8 @@ test('choosing Ukrainian leads into the other app without asking again', async (
   await page.locator('[data-native=pt]').click()
   await expect(page).toHaveURL(/\/uk\/#\/welcome\/save$/)
   await page.getByRole('link', { name: 'Mais tarde' }).click()
+  await shot(page, 'intro-pt')
+  await page.locator('[data-skip-intro]').click()
   await expect(page.getByRole('heading', { name: 'Já sabe ler as letras ucranianas?' })).toBeVisible()
   await shot(page, 'uk-letters')
 })
@@ -168,13 +175,16 @@ test('the start screen is in the browser\'s language, and the first question can
   }
 })
 
-test('on a phone, installing comes first, and is asked only once', async ({ browser }) => {
-  for (const [name, userAgent, locale, text] of [
-    ['iphone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1', 'uk-UA', 'На екран “Початок”'],
-    ['android', 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36', 'pt-PT', 'os três pontos'],
+test('on a phone, the languages come first, then installing in the chosen one, asked only once', async ({ browser }) => {
+  // The browser speaks another language than the learner.
+  for (const [name, userAgent, native, text] of [
+    ['iphone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1', 'uk', 'На екран “Початок”'],
+    ['android', 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36', 'pt', 'os três pontos'],
   ] as const) {
-    const page = await (await browser.newContext({ userAgent, locale, viewport: { width: 375, height: 700 } })).newPage()
+    const page = await (await browser.newContext({ userAgent, locale: 'en-GB', viewport: { width: 375, height: 700 } })).newPage()
     await page.goto('/')
+    await page.locator('[data-course=en]').click()
+    await page.locator(`[data-native=${native}]`).click()
     await expect(page.locator('main')).toContainText(text)
     await shot(page, `install-${name}`)
     // Browsers that can install by themselves offer it with a button.
@@ -182,9 +192,11 @@ test('on a phone, installing comes first, and is asked only once', async ({ brow
     await page.locator('[data-install]').click()
     await expect(page.locator('[data-install-steps]')).toBeVisible()
     await page.locator('[data-skip-install]').click()
-    await expect(page.locator('[data-course]')).toHaveCount(3)
-    await page.reload()
-    await expect(page.locator('[data-course]')).toHaveCount(3)
+    await expect(page).toHaveURL(/#\/welcome\/save$/)
+    await page.goto('/')
+    await page.locator('[data-course=en]').click()
+    await page.locator(`[data-native=${native}]`).click()
+    await expect(page).toHaveURL(/#\/welcome\/save$/)
     await page.close()
   }
 })
@@ -210,4 +222,47 @@ test('the buttons under the flags are all in the middle', async ({ page }) => {
     expect(Math.abs(first!.x - box!.x - (box!.x + box!.width - last!.x - last!.width))).toBeLessThan(2)
     await page.screenshot({ path: `test-results/new/${test.info().project.name}-start-${locale}.png` })
   }
+})
+
+test('added to the home screen right after the choice, the game opens in the chosen languages', async ({ browser }) => {
+  const standalone = () => Object.defineProperty(navigator, 'standalone', { value: true })
+  const iphone = { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1', locale: 'en-GB', viewport: { width: 393, height: 852 } }
+  const safari = await (await browser.newContext(iphone)).newPage()
+  await safari.goto('/')
+  await safari.locator('[data-course=en]').click()
+  await safari.locator('[data-native=pt]').click()
+  await expect(safari.locator('[data-install-steps]')).toBeVisible()
+  // With no manifest an iPhone adds the page's own address.
+  await safari.waitForTimeout(500)
+  expect(await safari.locator('link[rel=manifest]').count()).toBe(0)
+  expect(safari.url()).toMatch(/\/en\/\?native=pt#\/welcome\/shortcut$/)
+  const context = await browser.newContext(iphone)
+  await context.addInitScript(standalone)
+  const app = await context.newPage()
+  await app.goto(safari.url())
+  await expect(app).toHaveURL(/\/en\/#\/welcome\/save$/)
+  await expect(app.getByRole('heading', { level: 1 })).toHaveText('Guardar o progresso?')
+
+  // Android keeps one storage for both, but opens the game at its start page.
+  const android = await browser.newContext({ locale: 'en-GB' })
+  const chrome = await android.newPage()
+  await chrome.goto('/')
+  await chrome.locator('[data-course=uk]').click()
+  await chrome.locator('[data-native=pt]').click()
+  await expect(chrome).toHaveURL(/welcome\/save$/)
+  const added = await android.newPage()
+  await added.addInitScript(standalone)
+  await added.goto('/')
+  await expect(added).toHaveURL(/\/uk\/#\/welcome\/save$/)
+  await expect(added.locator('html')).toHaveAttribute('lang', 'pt-PT')
+  // Going back still lets one choose anew.
+  await added.goto('/')
+  await expect(added.locator('[data-course]')).toHaveCount(3)
+})
+test('how the game works can be read again from the settings', async ({ page }) => {
+  await enter(page, '/en/')
+  await page.goto('/en/#/settings')
+  await page.getByRole('link', { name: 'Як влаштована гра' }).click()
+  for (let i = 0; i < 3; i++) await page.locator('[data-next]').click()
+  await expect(page.locator('.panel')).toBeVisible()
 })

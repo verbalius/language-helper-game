@@ -48,6 +48,8 @@ test('every pair of languages opens the right course in the right language', asy
     await expect(page).toHaveURL(/#\/welcome\/save$/)
     await expect(page).toHaveTitle(TITLE)
     await page.locator('a.second').click()
+    // Explained once, whichever course comes first.
+    if (course === 'pt' && native === 'uk') await page.locator('[data-skip-intro]').click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(letters)
     await expect(page.locator('html')).toHaveAttribute('lang', { uk: 'uk', pt: 'pt-PT', en: 'en-GB' }[native])
   }

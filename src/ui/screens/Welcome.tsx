@@ -5,9 +5,14 @@ import { isNew, type Progress } from '../../core/progress.ts'
 import { CLIENT_ID } from '../../storage/drive.ts'
 import { DriveButton } from '../components/DriveButton.tsx'
 import { Page } from '../components/Page.tsx'
+import { InstallGuide } from '../components/InstallGuide.tsx'
+import { address } from '../components/LanguageSwitch.tsx'
 import { StartScreen } from '../components/StartScreen.tsx'
 import { Foreign, Rich } from '../components/Text.tsx'
+import { guideNeeded, isInstalled, isIos, rememberGuide } from '../install.ts'
+import { introSeen, rememberChoice, rememberIntro, takeChoice } from '../last-course.ts'
 import { takeOver, useRestore } from '../restore.ts'
+import { WORDS } from '../start-words.ts'
 import { go, useProgress } from '../state.ts'
 import { S } from '../strings.ts'
 
@@ -21,21 +26,72 @@ function useFinish() {
   }
 }
 
-export function Welcome({ step }: { step?: string }) {
+/** What follows each step for a newcomer: the home screen, saving, how the game works, then the level. */
+const afterLanguages = () => (guideNeeded() ? '#/welcome/shortcut' : afterShortcut())
+const afterShortcut = () => (CLIENT_ID ? '#/welcome/save' : afterSaving())
+const afterSaving = () => (introSeen() ? '#/welcome/letters' : '#/welcome/intro')
+
+export function Welcome({ step, part }: { step?: string; part?: string }) {
+  if (step === 'shortcut') return <Shortcut />
+  if (step === 'intro') return <Intro at={Number(part ?? 1) - 1} />
   if (step === 'start') return <Start />
   if (step === 'save') return <Save />
   if (step === 'restore') return <Restore />
   if (step === 'letters') return <Reading />
   if (step === 'level') return <Level />
   if (step === 'check') return <LevelCheck />
-  return <div class="page"><main class="welcome"><StartScreen change={step === 'native'} /></main></div>
+  return <First change={step === 'native'} />
+}
+
+function First({ change }: { change: boolean }) {
+  const [choice] = useState(() => (!change && isInstalled() ? takeChoice() : undefined))
+  useEffect(() => { if (choice) location.replace(address(choice.course, choice.native)) }, [])
+  return choice ? null : <div class="page"><main class="welcome"><StartScreen change={change} /></main></div>
 }
 
 /** Every choice of language leads here: newcomers go on with the welcome, the others go home. */
 function Start() {
   const { progress } = useProgress()
-  useEffect(() => location.replace(!isNew(progress) ? '#/' : CLIENT_ID ? '#/welcome/save' : '#/welcome/letters'), [])
+  useEffect(() => {
+    if (isNew(progress)) rememberChoice({ course: COURSE.id, native: COURSE.native })
+    location.replace(isNew(progress) ? afterLanguages() : '#/')
+  }, [])
   return null
+}
+
+/**
+ * Comes after the choice of languages, to be read in one's own. An iPhone adds the page at this very address,
+ * so the game opened from the home screen begins here too, and goes on from this step.
+ */
+function Shortcut() {
+  const { progress } = useProgress()
+  const [needed] = useState(() => isNew(progress) && guideNeeded())
+  useEffect(() => {
+    if (!needed) return location.replace(isNew(progress) ? afterShortcut() : '#/')
+    // The game on an iPhone's home screen can't see the choice made here, so its address says it.
+    if (isIos()) history.replaceState(null, '', `?native=${COURSE.native}${location.hash}`)
+  }, [])
+  if (!needed) return null
+  return <Page><InstallGuide words={WORDS[COURSE.native]} onDone={() => { rememberGuide(); location.hash = afterShortcut() }} /></Page>
+}
+
+/** Shown once, and again from the settings. */
+function Intro({ at }: { at: number }) {
+  const { progress } = useProgress()
+  const words = WORDS[COURSE.native]
+  const screen = words.intro[at] ?? words.intro[0]!
+  const last = at >= words.intro.length - 1
+  const onward = isNew(progress) ? '#/welcome/letters' : '#/'
+  return (
+    <Page title={screen.title}>
+      <p>{screen.lead}</p>
+      <ul class="points">{screen.points.map(([name, text]) => <li key={name}><strong>{name}</strong> {text}</li>)}</ul>
+      <div class="actions">
+        <a class="btn" data-next href={last ? onward : `#/welcome/intro/${at + 2}`} onClick={() => last && rememberIntro()}>{last ? words.introDone : words.introNext}</a>
+        {!last && <a class="btn quiet" data-skip-intro href={onward} onClick={rememberIntro}>{words.introSkip}</a>}
+      </div>
+    </Page>
+  )
 }
 
 function Save() {
@@ -43,7 +99,7 @@ function Save() {
   const [saved, setSaved] = useState(false)
   const [first] = useState(isNew(progress))
   const restored = saved && first && !isNew(progress)
-  const onward = isNew(progress) ? '#/welcome/letters' : '#/'
+  const onward = isNew(progress) ? afterSaving() : '#/'
   return (
     <Page title={W.save}>
       <p>{W.saveText}</p>

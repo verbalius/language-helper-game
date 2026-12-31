@@ -2,15 +2,18 @@ import { useState } from 'preact/hooks'
 import { introduce, previewDays, rate } from '../../core/schedule.ts'
 import { keyOf, requeue, type Exercise } from '../../core/session.ts'
 import { stopSpeaking } from '../../speech/speak.ts'
+import { saveNow } from '../cloud.ts'
+import { keepPlace, leavePlace, placeIn } from '../place.ts'
 import { useProgress } from '../state.ts'
 import { ExerciseView, type Result } from './ExerciseView.tsx'
 import { Page } from './Page.tsx'
 
-/** Plays exercises until none are left. Failed ones come back at the end. */
-export function Runner({ exercises, review = false, onDone }: { exercises: Exercise[]; review?: boolean; onDone: () => void }) {
+/** Plays exercises until none are left. Failed ones come back at the end. With a `place`, goes on where the learner stopped. */
+export function Runner({ exercises, review = false, place, onDone }: { exercises: Exercise[]; review?: boolean; place?: string; onDone: () => void }) {
   const { progress, update } = useProgress()
-  const [queue, setQueue] = useState(exercises)
-  const [turn, setTurn] = useState(0)
+  const [stopped] = useState(() => (place ? placeIn(place) : undefined))
+  const [queue, setQueue] = useState(stopped?.queue ?? exercises)
+  const [turn, setTurn] = useState(stopped?.turn ?? 0)
   // Only the first attempt in a review is rated; the repeat is practice.
   const [rated, setRated] = useState<ReadonlySet<string>>(new Set())
   const [current, ...rest] = queue
@@ -32,7 +35,11 @@ export function Runner({ exercises, review = false, onDone }: { exercises: Exerc
     if (!r.ok) next = requeue(next, current)
     setQueue(next)
     setTurn(turn + 1)
-    if (!next.length) onDone()
+    if (place && next.length) keepPlace(place, { queue: next, turn: turn + 1 })
+    if (next.length) return
+    if (place) leavePlace(place)
+    onDone()
+    saveNow()
   }
   const preview = review && !rated.has(key) ? previewDays(progress, key, new Date()) : undefined
   return (

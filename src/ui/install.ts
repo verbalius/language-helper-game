@@ -28,5 +28,7 @@ export const isAndroid = () => /Android/.test(navigator.userAgent)
 export const isInstalled = () => matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
 
 const SEEN = 'install-guide-seen'
-export const guideSeen = () => { try { return localStorage.getItem(SEEN) !== null } catch { return false } }
+/** Whether to explain the home screen to somebody new. */
+export const guideNeeded = () => (isIos() || isAndroid()) && !isInstalled() && !guideSeen()
+const guideSeen = () => { try { return localStorage.getItem(SEEN) !== null } catch { return false } }
 export const rememberGuide = () => { try { localStorage.setItem(SEEN, '1') } catch { /* shown again next time */ } }

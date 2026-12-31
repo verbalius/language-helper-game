@@ -8,6 +8,7 @@ import { WrongPick } from '../components/Mistake.tsx'
 import { Feedback } from '../components/Feedback.tsx'
 import { Page } from '../components/Page.tsx'
 import { Foreign, Rich, Speak, Speaker } from '../components/Text.tsx'
+import { saveNow } from '../cloud.ts'
 import { useProgress } from '../state.ts'
 import { S } from '../strings.ts'
 
@@ -96,7 +97,9 @@ export function AlphabetLesson({ n }: { n: number }) {
     setQueue(rest)
     setPicked(undefined)
     setTurn(turn + 1)
-    if (!rest.length) update(p => (n === (p.alphabet ?? 0) ? { ...p, alphabet: n + 1 } : p))
+    if (rest.length) return
+    update(p => (n === (p.alphabet ?? 0) ? { ...p, alphabet: n + 1 } : p))
+    saveNow()
   }
   return (
     <Page bar={turn / (turn + queue.length)}>

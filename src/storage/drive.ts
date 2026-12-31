@@ -98,10 +98,25 @@ export const loadSignIn = () => (loading ??= new Promise<void>((resolve, reject)
   document.head.append(script)
 }))
 
-let token: { value: string; until: number } | undefined
-/** The sign-in lasts about an hour and lives only in memory. */
-export const signedIn = () => (token && token.until > Date.now() ? token.value : undefined)
-export const signOut = () => { token = undefined }
+let token: Token | undefined
+const SIGN_IN_KEPT = 'drive-sign-in'
+type Token = { value: string; until: number }
+function keptToken(): Token | undefined {
+  try {
+    const kept = JSON.parse(localStorage.getItem(SIGN_IN_KEPT) ?? 'null') as Token | null
+    return typeof kept?.value === 'string' && typeof kept.until === 'number' ? kept : undefined
+  } catch { return undefined }
+}
+/**
+ * Google lets a page without a server stay signed in for about an hour. It is remembered on this device
+ * for that long, as opening another course or the game anew would end it, and the saving with it.
+ */
+export const signedIn = () => ((token ??= keptToken()) && token.until > Date.now() ? token.value : undefined)
+function keepToken(t: Token | undefined) {
+  token = t
+  try { if (t) localStorage.setItem(SIGN_IN_KEPT, JSON.stringify(t)); else localStorage.removeItem(SIGN_IN_KEPT) } catch { /* storage is blocked: until the page closes, then */ }
+}
+export const signOut = () => keepToken(undefined)
 
 /** Opens Google's window, so it must follow a tap. */
 export async function signIn(clientId: string): Promise<SyncResult> {
@@ -122,7 +137,7 @@ export async function signIn(clientId: string): Promise<SyncResult> {
       scope: SCOPE,
       callback: r => {
         if (!r.access_token) return resolve({ ok: false, reason: 'signin' })
-        token = { value: r.access_token, until: Date.now() + (Number(r.expires_in ?? 3600) - 60) * 1000 }
+        keepToken({ value: r.access_token, until: Date.now() + (Number(r.expires_in ?? 3600) - 60) * 1000 })
         resolve({ ok: true })
       },
       error_callback: e => resolve({ ok: false, reason: e.type === 'popup_failed_to_open' ? 'popup' : 'signin' }),

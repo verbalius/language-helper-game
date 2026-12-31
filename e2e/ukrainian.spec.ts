@@ -11,6 +11,7 @@ test('from the first letter to a finished block', async ({ page }) => {
   await page.locator('[data-course=uk]').click()
   await page.locator('[data-native=pt]').click()
   await page.getByRole('link', { name: 'Mais tarde' }).click()
+  await page.locator('[data-skip-intro]').click()
   await page.getByRole('button', { name: 'Não, quero aprender as letras' }).click()
   await expect(page.getByRole('heading', { name: 'Letras amigas' })).toBeVisible()
   await noSidewaysScroll(page)

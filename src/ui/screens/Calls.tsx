@@ -13,6 +13,7 @@ import { Feedback } from '../components/Feedback.tsx'
 import { WrongPick } from '../components/Mistake.tsx'
 import { Page } from '../components/Page.tsx'
 import { Foreign, Speaker } from '../components/Text.tsx'
+import { saveNow } from '../cloud.ts'
 import { useProgress } from '../state.ts'
 import { S } from '../strings.ts'
 
@@ -103,7 +104,10 @@ export function PhoneCall({ call }: { call: Call }) {
   }
   const finishOrNext = (count = understood) => {
     const score = scoreOf(call, level)
-    if (at + 1 === turns.length - 1) update(p => ({ ...p, calls: { ...p.calls, [score]: Math.max(p.calls?.[score] ?? 0, count) } }))
+    if (at + 1 === turns.length - 1) {
+      update(p => ({ ...p, calls: { ...p.calls, [score]: Math.max(p.calls?.[score] ?? 0, count) } }))
+      saveNow()
+    }
     goTo(at + 1)
   }
   const ownReply = (fits: boolean) => {

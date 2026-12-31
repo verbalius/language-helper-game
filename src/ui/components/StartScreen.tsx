@@ -4,22 +4,20 @@ import type { Native } from '../../content/native.ts'
 import { courseOf, nativeIn } from '../../storage/backup.ts'
 import { CLIENT_ID, loadSignIn } from '../../storage/drive.ts'
 import { restoreFromDrive } from '../cloud.ts'
-import { guideSeen, isAndroid, isInstalled, isIos, rememberGuide } from '../install.ts'
+import { isInstalled, isIos } from '../install.ts'
 import { chosenText, handOver, useRestore } from '../restore.ts'
 import { flushed, go } from '../state.ts'
 import { WORDS, type Words } from '../start-words.ts'
-import { InstallGuide } from './InstallGuide.tsx'
 import { address, find, Flag, isLanguage, LANGUAGES, nativeFor, preferred, sharedPage } from './LanguageSwitch.tsx'
 
 /** For the first visit: the language to learn, then the learner's own. Changing one's own language begins at the second question. */
 export function StartScreen({ change }: { change?: boolean }) {
-  const [step, setStep] = useState<'install' | 'choose' | 'drive'>(!change && (isIos() || isAndroid()) && !isInstalled() && !guideSeen() ? 'install' : 'choose')
+  const [step, setStep] = useState<'choose' | 'drive'>('choose')
   const [course, setCourse] = useState<Native | undefined>(change ? COURSE.id : undefined)
   const { id, lang } = find(change ? COURSE.native : preferred())
   const words = WORDS[id]
   return (
     <div class="actions" lang={lang}>
-      {step === 'install' && <InstallGuide words={words} onDone={() => { rememberGuide(); setStep('choose') }} />}
       {step === 'drive' && <DriveRestore words={words} id={id} onBack={() => setStep('choose')} />}
       {step === 'choose' && (
         <>

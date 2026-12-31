@@ -8,6 +8,7 @@ import { Page } from '../components/Page.tsx'
 import { Runner } from '../components/Runner.tsx'
 import { Foreign, Rich } from '../components/Text.tsx'
 import { VerbTable } from '../components/VerbTable.tsx'
+import { placeIn } from '../place.ts'
 import { useProgress } from '../state.ts'
 import { S } from '../strings.ts'
 import { StepDone, useCtx } from './Lesson.tsx'
@@ -28,11 +29,12 @@ export function Grammar({ block }: { block: Block }) {
   const { update } = useProgress()
   const ctx = useCtx()
   const { title, gaps } = block.grammar
-  const [phase, setPhase] = useState<'read' | 'play' | 'done'>('read')
+  const place = `${block.id}/grammar`
+  const [phase, setPhase] = useState<'read' | 'play' | 'done'>(() => (placeIn(place) ? 'play' : 'read'))
   const exercises = useMemo(() => grammarSession(block, ctx), [])
   if (phase === 'done') return <StepDone block={block} step="grammar" />
   if (phase === 'play') return (
-    <Runner exercises={exercises} onDone={() => {
+    <Runner place={place} exercises={exercises} onDone={() => {
       update(p => completeStep(introduceGaps(p, gaps.map(g => g.id), new Date()), block.id, 'grammar'))
       setPhase('done')
     }} />

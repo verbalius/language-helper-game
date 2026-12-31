@@ -3,7 +3,7 @@
 Run with: npm run make:audio:pt, make:audio:uk or make:audio:en   (needs ffmpeg and Pokka in .tts/pokka, see README)
 Add `-- --all` to generate everything again. It can be stopped and started again at any time.
 """
-import json, os, sys, time, unicodedata
+import json, os, re, sys, time, unicodedata
 from pathlib import Path
 
 os.environ.setdefault('HF_HOME', str(Path('.tts/hf').resolve()))
@@ -22,12 +22,16 @@ OUT = Path(f'public-{LANGUAGE}/audio')
 VOICES = {'pokka-en': 'en-gb-f', 'pokka-en-man': 'en-gb-m2', 'pokka-uk': 'voices/donated-uk.wav', 'pokka-uk-man': 'voices/donated-uk-man.wav',
           'pokka-pt': 'voices/donated-pt.wav', 'pokka-pt-man': 'voices/donated-pt-man.wav'}
 ACCENT = {'en': 'en-GB', 'pt': 'pt-PT', 'uk': None}[LANGUAGE]
+# Written for the voice the way it sounds, where it reads the spelling wrongly: this x is "sh", not "ks" or "s".
+SOUNDS = {'pt': {r'\bfixe\b': 'fiche', r'\bFixe\b': 'Fiche'}}.get(LANGUAGE, {})
 TAKES = 24  # at most, for each text; the best one is kept. Most need only one or two
 
 
 def spoken(text):
     """Pokka ignores Ukrainian stress marks. The dash keeps it from starting in the middle of a vowel."""
     text = unicodedata.normalize('NFC', text.replace('\u0301', '')) if LANGUAGE == 'uk' else text
+    for written, said in SOUNDS.items():
+        text = re.sub(written, said, text)
     return '— ' + text + ('' if text[-1] in '.!?…' else '.')
 
 

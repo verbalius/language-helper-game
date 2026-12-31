@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks'
 import { isNew } from '../core/progress.ts'
 import { readBackup } from '../storage/backup.ts'
+import { forgetPlaces } from './place.ts'
 import { useProgress } from './state.ts'
 import { S } from './strings.ts'
 
@@ -16,6 +17,7 @@ export function useRestore() {
     if (!backup.ok) outcome = backup.reason
     else if (!isNew(progress) && !confirm(S.backupConfirm)) outcome = 'kept'
     else {
+      forgetPlaces()
       update(() => backup.progress)
       outcome = 'done'
     }

@@ -223,7 +223,7 @@ export const S: Strings = {
   donateVoice: 'Doar a sua voz à aplicação',
   donateVoiceHelp: 'Leia algumas frases em português, para os exercícios terem vozes naturais.',
   driveBusy: 'A ligar ao Google…',
-  driveHelp: 'Junta o progresso de todos os seus dispositivos. A aplicação só vê o ficheiro dela, nunca os seus documentos. Enquanto a sessão durar (cerca de uma hora), o progresso guarda-se sozinho.',
+  driveHelp: 'Junta o progresso de todos os seus dispositivos. A aplicação só vê o ficheiro dela, nunca os seus documentos. Depois de entrar, o progresso guarda-se sozinho sempre que acaba uma sessão. A Google permite-o durante cerca de uma hora; depois pedimos-lhe que entre outra vez.',
   driveDone: 'Progresso guardado no Google Drive',
   driveProblem: {
     signin: 'O início de sessão não terminou. Tente outra vez.',
@@ -279,7 +279,7 @@ export const S: Strings = {
     startAt: block => `Começar no bloco ${block}`,
   },
   driveHint: 'Guarde o progresso no Google Drive para não o perder.',
-  driveAgain: 'Entre no Google Drive para o progresso continuar a ser guardado.',
+  driveAgain: 'A sessão da Google terminou. Toque para o progresso continuar a guardar-se sozinho.',
   driveNever: 'Não sugerir',
   newVersion: 'Atualizar para a nova versão',
   voiceCredit: 'As vozes são artificiais, faladas pelo Pokka (Apache 2.0). As duas vozes, de mulher e de homem, são cópias de vozes doadas.',

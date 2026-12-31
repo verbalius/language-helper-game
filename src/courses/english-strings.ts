@@ -222,7 +222,7 @@ export const englishStrings = (taught: string, own: Pick<Strings, 'callRepeat' |
   donateVoice: 'Donate your voice to the app',
   donateVoiceHelp: '',
   driveBusy: 'Connecting to Google…',
-  driveHelp: 'Combines the progress from all your devices. The app sees only its own file, never your documents. While you’re signed in (about an hour), progress saves itself.',
+  driveHelp: 'Combines the progress from all your devices. The app sees only its own file, never your documents. Once you’ve signed in, your progress saves itself whenever you finish a session. Google allows this for about an hour, then we’ll ask you to sign in again.',
   driveDone: 'Progress saved to Google Drive',
   driveProblem: {
     signin: 'The sign-in wasn’t finished. Try again.',
@@ -278,7 +278,7 @@ export const englishStrings = (taught: string, own: Pick<Strings, 'callRepeat' |
     startAt: block => `Start with block ${block}`,
   },
   driveHint: 'Save your progress to Google Drive so you don’t lose it.',
-  driveAgain: 'Sign in to Google Drive to keep saving your progress.',
+  driveAgain: 'Your Google sign-in has ended. Tap to keep your progress saving itself.',
   driveNever: 'Don’t suggest this',
   newVersion: 'Update to the new version',
 })

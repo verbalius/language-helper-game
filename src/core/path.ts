@@ -2,7 +2,7 @@ import { CATALOG, COURSE, type Catalog } from '../content/index.ts'
 import type { Extra } from '../content/extra.ts'
 import { itemsOf, type Block } from '../content/types.ts'
 import type { Progress, Step } from './progress.ts'
-import { introduce, introduceGaps, keysOf } from './schedule.ts'
+import { introduce, introduceGaps, keysOf, KNOWN_DAYS } from './schedule.ts'
 
 export const PASS_MARK = 0.8
 
@@ -21,6 +21,8 @@ export function currentBlock(p: Progress, blocks: Block[]): Block {
 }
 
 export const isLearned = (p: Progress, item: Block['words'][number]) => keysOf(item).some(k => p.cards[k])
+/** Whether the learner said they know it, so it needs no practice in the lesson. */
+export const isKnown = (p: Progress, item: Block['words'][number]) => keysOf(item).every(k => (p.cards[k]?.scheduled_days ?? 0) >= KNOWN_DAYS)
 export const learnedCount = (p: Progress, block: Block) => block.words.filter(w => isLearned(p, w)).length
 
 export function completeStep(p: Progress, id: number, step: Step): Progress {

@@ -62,6 +62,7 @@ export function Settings() {
         </fieldset>
       )}
       {(isIos() || isAndroid()) && !isInstalled() && <a class="btn second" href="#/install">{WORDS[COURSE.native].installButton}</a>}
+      <a class="btn second" href="#/welcome/intro">{WORDS[COURSE.native].introOpen}</a>
       <StudyTime always />
       <Backup />
       <a class="btn second" href="#/ai">{S.ai.title}</a>

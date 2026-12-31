@@ -6,7 +6,8 @@ import type { Native } from '../content/native.ts'
 import { loadProgress, saveProgress } from '../storage/store.ts'
 import { rememberCourse } from './last-course.ts'
 import { CLIENT_ID, loadSignIn, readAll, signedIn, signIn, signOut, syncFile, type SyncResult } from '../storage/drive.ts'
-import { current, onChange, update } from './state.ts'
+import { forgetPlaces } from './place.ts'
+import { current, onChange, startProgress, update } from './state.ts'
 
 const PAUSE = 15_000
 /** Needs no upload of its own: it is in Drive already, or its upload failed and waits for the next change. */
@@ -22,7 +23,8 @@ function sync(): Promise<SyncResult> {
     const lastBackupAt = new Date().toISOString()
     let sent = current()
     const result = await syncFile(token, `${COURSE.database}.json`, remote => {
-      if (remote) update(p => merge(p, remote))
+      // On a new device the settings come along too.
+      if (remote) update(p => (isNew(p) ? { ...remote, rev: p.rev, settings: { ...remote.settings, drive: 'on' } } : merge(p, remote)))
       sent = current()
       return { ...sent, lastBackupAt }
     })
@@ -41,18 +43,32 @@ function sync(): Promise<SyncResult> {
   }))
 }
 
+const unsaved = () => Boolean(signedIn()) && current() !== settled && !isNew(current())
+
 function schedule() {
-  if (running || !signedIn() || current() === settled) return
+  if (running || !unsaved()) return
   clearTimeout(timer)
   timer = setTimeout(() => void sync(), PAUSE)
 }
 
-/** While signed in, saves a little after the learner pauses, and at once when they leave. */
+/** At the end of every lesson, call or review. Does nothing for those who don't use Drive. */
+export function saveNow() {
+  if (CLIENT_ID && unsaved()) void sync()
+}
+
+/** Asks the browser not to clear what is kept here when space runs low. */
+const keepForGood = () => void globalThis.navigator?.storage?.persist?.().catch(() => {})
+
+/** While signed in, fetches what other devices saved, then saves after each lesson, after a pause, and when the learner leaves. */
 export function startCloud() {
   if (!CLIENT_ID) return
   onChange(schedule)
+  saveNow()
+  globalThis.addEventListener?.('hashchange', saveNow)
+  // An upload that failed without a connection is tried again.
+  globalThis.addEventListener?.('online', () => { if (signedIn() && !isNew(current())) void sync() })
   globalThis.document?.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden' && signedIn() && current() !== settled) void sync()
+    if (document.visibilityState === 'hidden') saveNow()
   })
 }
 
@@ -61,6 +77,7 @@ export async function startOver() {
   signOut()
   await running?.catch(() => {})
   rememberCourse(undefined)
+  forgetPlaces()
   update(emptyProgress)
 }
 
@@ -80,6 +97,10 @@ export async function restoreFromDrive(): Promise<DriveRestored> {
     const kept = await saveProgress({ ...joined, settings: { ...joined.settings, drive: 'on' } }, database)
     if (!kept.ok) return { ok: false, reason: 'failed' }
   }
+  // This page still holds what was here before, and would save that over the settings just restored.
+  await startProgress()
+  settled = current()
+  keepForGood()
   return { ok: true, course: saved[0]!.course, native: saved[0]!.native }
 }
 
@@ -90,6 +111,7 @@ export function useDrive() {
     setState('busy')
     const entered = await signIn(CLIENT_ID!)
     if (entered.ok && current().settings.drive !== 'on') update(p => ({ ...p, settings: { ...p.settings, drive: 'on' } }))
+    if (entered.ok) keepForGood()
     const result = entered.ok ? await sync() : entered
     setState(result)
     return result.ok

@@ -27,9 +27,15 @@ export type Words = {
   installNow: string
   installed: string
   installSkip: string
+  /** Three short screens shown once, after the languages are chosen. */
+  intro: { title: string; lead: string; points: [name: string, text: string][] }[]
+  introOpen: string
+  introNext: string
+  introDone: string
+  introSkip: string
 }
 
-/** The start screen comes before any choice of language, so it is in the browser's. */
+/** The first question comes before any choice of language, so it is in the browser's. The rest is in the learner's. */
 export const WORDS: Record<Native, Words> = {
   uk: {
     speak: 'Яка ваша рідна мова?', learn: 'Яку мову хочете вивчати?', back: 'Змінити мову навчання',
@@ -48,6 +54,28 @@ export const WORDS: Record<Native, Words> = {
     installAndroid: ['Відкрийте меню браузера (три крапки).', 'Виберіть «Додати на головний екран» або «Установити».', 'Відкрийте гру з головного екрана.'],
     installFrom: 'Відкрили посилання в Telegram чи іншому застосунку? Спершу відкрийте цю сторінку у своєму браузері.',
     installNow: 'Установити', installed: 'Готово. Тепер відкрийте гру з головного екрана.', installSkip: 'Продовжити в браузері',
+    introOpen: 'Як влаштована гра', introNext: 'Далі', introDone: 'Зрозуміло', introSkip: 'Пропустити',
+    intro: [
+      { title: 'Як влаштована гра', lead: 'Попереду 25 блоків: від найпростішого до вільної розмови. У кожному чотири кроки.', points: [
+        ['Слова.', '20 слів, найпотрібніших для теми.'],
+        ['Граматика.', 'Коротке пояснення й вправи.'],
+        ['Фрази.', 'Те, що справді кажуть люди: звороти, приказки, сленг.'],
+        ['Розмова.', 'Ви відповідаєте співрозмовнику. Впоралися – відкривається наступний блок.'],
+      ] },
+      { title: 'Як учитися, щоб запам’яталося', lead: 'Вистачить 10–15 хвилин на день.', points: [
+        ['Щодня потроху.', 'Це дає більше, ніж дві години раз на тиждень.'],
+        ['Спершу повторення.', 'Гра повертає слова саме тоді, коли ви от-от їх забудете.'],
+        ['Кажіть уголос.', 'Навіть наодинці: так легше заговорити з людьми.'],
+        ['Не бійтеся помилок.', 'Гра пояснить, що не так, і запитає ще раз наприкінці.'],
+      ] },
+      { title: 'Що варто знати', lead: 'Кілька зручностей.', points: [
+        ['Слухайте.', 'Натисніть на текст зі значком гучномовця, і його прочитають уголос.'],
+        ['Пропускайте знайоме.', 'Знаєте слово – так і скажіть. Знаєте тему – переходьте одразу до розмови.'],
+        ['Зупиняйтеся будь-коли.', 'Блок продовжиться з того самого місця.'],
+        ['Тренуйтеся окремо.', 'На головній є телефонні дзвінки з поганим зв’язком і тренажер дієслів.'],
+        ['Підлаштуйте під себе.', 'У налаштуваннях є кількість нових слів на день, клавіатура й нагадування.'],
+      ] },
+    ],
   },
   pt: {
     speak: 'Qual é a sua língua materna?', learn: 'Que língua quer aprender?', back: 'Mudar a língua a aprender',
@@ -66,6 +94,28 @@ export const WORDS: Record<Native, Words> = {
     installAndroid: ['Abra o menu do navegador (os três pontos).', 'Escolha «Adicionar ao ecrã principal» ou «Instalar».', 'Abra o jogo a partir do ecrã principal.'],
     installFrom: 'Abriu a ligação no WhatsApp ou noutra aplicação? Abra primeiro esta página no seu navegador.',
     installNow: 'Instalar', installed: 'Já está. Agora abra o jogo a partir do ecrã principal.', installSkip: 'Continuar no navegador',
+    introOpen: 'Como funciona o jogo', introNext: 'Seguinte', introDone: 'Entendido', introSkip: 'Saltar',
+    intro: [
+      { title: 'Como funciona o jogo', lead: 'Tem pela frente 25 blocos, do mais simples até à conversa à vontade. Cada um tem quatro passos.', points: [
+        ['Palavras.', 'As 20 mais úteis para o tema.'],
+        ['Gramática.', 'Uma explicação curta e exercícios.'],
+        ['Frases.', 'O que as pessoas dizem mesmo: expressões, provérbios e calão.'],
+        ['Conversa.', 'Responde a outra pessoa. Se correr bem, abre-se o bloco seguinte.'],
+      ] },
+      { title: 'Como aprender para não esquecer', lead: 'Bastam 10 a 15 minutos por dia.', points: [
+        ['Um pouco todos os dias.', 'Rende mais do que duas horas uma vez por semana.'],
+        ['Primeiro as revisões.', 'O jogo traz de volta as palavras quando está quase a esquecê-las.'],
+        ['Diga em voz alta.', 'Mesmo a sós: depois custa menos falar com as pessoas.'],
+        ['Não tenha medo de errar.', 'O jogo explica o erro e volta a perguntar no fim.'],
+      ] },
+      { title: 'Vale a pena saber', lead: 'Algumas ajudas.', points: [
+        ['Ouça.', 'Toque num texto com o símbolo do altifalante para o ouvir.'],
+        ['Salte o que já sabe.', 'Se conhece a palavra, diga-o. Se conhece o tema, vá logo à conversa.'],
+        ['Pare quando quiser.', 'O bloco continua no mesmo sítio.'],
+        ['Treine à parte.', 'No início há chamadas telefónicas com má ligação e um treino de verbos.'],
+        ['Ajuste a seu gosto.', 'Nas definições estão as palavras novas por dia, o teclado e o lembrete.'],
+      ] },
+    ],
   },
   en: {
     speak: 'What’s your native language?', learn: 'What language do you want to learn?', back: 'Change the language to learn',
@@ -84,5 +134,27 @@ export const WORDS: Record<Native, Words> = {
     installAndroid: ['Open the browser menu (three dots).', 'Choose “Add to Home screen” or “Install”.', 'Open the game from your home screen.'],
     installFrom: 'Opened the link inside another app, such as Telegram? Open this page in your browser first.',
     installNow: 'Install', installed: 'Done. Now open the game from your home screen.', installSkip: 'Continue in the browser',
+    introOpen: 'How the game works', introNext: 'Next', introDone: 'Got it', introSkip: 'Skip',
+    intro: [
+      { title: 'How the game works', lead: 'There are 25 blocks ahead, from the very basics to relaxed conversation. Each has four steps.', points: [
+        ['Words.', 'The 20 most useful ones for the topic.'],
+        ['Grammar.', 'A short explanation and some practice.'],
+        ['Phrases.', 'What people really say: expressions, sayings and slang.'],
+        ['Conversation.', 'You reply to someone. Do well, and the next block opens.'],
+      ] },
+      { title: 'How to make it stick', lead: '10–15 minutes a day is enough.', points: [
+        ['A little every day.', 'It does more than two hours once a week.'],
+        ['Reviews first.', 'The game brings words back just as you’re about to forget them.'],
+        ['Say it aloud.', 'Even on your own: talking to people will come more easily.'],
+        ['Don’t fear mistakes.', 'The game explains what went wrong and asks again at the end.'],
+      ] },
+      { title: 'Good to know', lead: 'A few things that help.', points: [
+        ['Listen.', 'Tap any text with a speaker icon to hear it.'],
+        ['Skip what you know.', 'If you know a word, say so. If you know the topic, go straight to the conversation.'],
+        ['Stop any time.', 'The block picks up exactly where you left it.'],
+        ['Practise separately.', 'The start page has phone calls on a bad line and a verb trainer.'],
+        ['Make it yours.', 'The settings have new words per day, the keyboard and a reminder.'],
+      ] },
+    ],
   },
 }
