@@ -29,7 +29,8 @@ canvas { width: 100%; height: 72px; background: var(--paper); border-radius: 8px
 .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem } .buttons .main { grid-column: 1 / -1; padding: 1rem; font-size: 1.1rem }
 #verdict { min-height: 3rem } .good { color: var(--good) } .fix { color: var(--fix) }
 #score { display: grid; gap: .4rem } #redo { justify-self: start }
-progress { width: 100%; height: .8rem; accent-color: var(--act) } details { border-top: 1px solid var(--line); padding-top: .8rem } summary { cursor: pointer; font-weight: 600 } details > * + * { margin-top: .7rem }
+progress { width: 100%; height: .8rem; accent-color: var(--act) } .done { display: flex; align-items: center; gap: .6rem } #tick { width: 1.6rem; flex: none; color: var(--good) } .done.all progress { accent-color: var(--good) }
+details { border-top: 1px solid var(--line); padding-top: .8rem } summary { cursor: pointer; font-weight: 600 } details > * + * { margin-top: .7rem }
 button, a.button, a, summary { transition: scale .16s ease-out, background-color .16s, border-color .16s, color .16s }
 @media (hover: hover) {
   button:not(:disabled):hover, a.button:hover { scale: 1.02; border-color: var(--act); background: color-mix(in srgb, var(--paper), var(--act) 9%) }
@@ -62,7 +63,7 @@ button:not(:disabled):active, a.button:active { scale: .98 }
   <div class="bar"><span id="count"></span><button id="leave" data-t="leave"></button></div>
   <section id="score" aria-live="polite">
     <p><b id="points"></b> <span id="level"></span></p>
-    <progress id="done" max="100" aria-labelledby="points"></progress>
+    <div class="done"><progress id="done" aria-labelledby="count"></progress><svg id="tick" viewBox="0 0 24 24" aria-hidden="true" hidden><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="m7 12.5 3.5 3.5L17 9" fill="none" stroke="var(--ground)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <p class="soft" id="more"></p>
     <button id="redo" hidden></button>
   </section>
@@ -701,7 +702,7 @@ const T = {
     send: 'Надіслати записи', sendHelp: 'Коли закінчите, зробіть три кроки:', folder: 'Відкрити папку на Google Drive', drop: 'У папці натисніть «Створити», потім «Завантажити файл» і виберіть збережений файл. Потрібен обліковий запис Google. Папку бачать усі, хто має посилання.',
     start: 'Почати', needName: 'Напишіть ім’я або псевдонім.', needAgree: 'Без згоди записувати не можна.',
     noMic: 'Немає доступу до мікрофона. Дозвольте його в браузері й спробуйте ще раз. Найкраще працює Chrome.',
-    leave: 'Голос і мова', record: 'Записати', stop: 'Зупинити', next: 'Далі', play: 'Прослухати', erase: 'Стерти', back: 'Назад', skip: 'Пропустити',
+    leave: 'Голос і мова', record: 'Записати', stop: 'Зупинити', next: 'Далі', finish: 'Готово, до збереження файлу', play: 'Прослухати', erase: 'Стерти', back: 'Назад', skip: 'Пропустити',
     count: (n, of, min) => `Записано ${n} з ${of}, ${min} хв`, save: n => `Зберегти файл із записами (${n})`, testHelp: 'Говоріть 4 секунди, а потім послухайте себе.', how: 'Натисніть «Записати», прочитайте речення вголос і натисніть «Зупинити».', wait: 'Зачекайте…', reading: 'Читайте вголос. Потім секунду помовчіть і натисніть «Зупинити».',
     points: n => `Оцінка голосу: ${n} зі 100.`, need: (n, goal) => `Ще приблизно ${n} ${n % 10 === 1 && n % 100 !== 11 || n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? 'речення' : 'речень'}, ${goal}.`, redo: n => `Перезаписати невдалі (${n})`,
     levels: ['Поки що замало записів.', 'Голос уже можна скопіювати.', 'Копія голосу вийде доброю.', 'Чудово, цього досить! Дякуємо.'],
@@ -723,7 +724,7 @@ const T = {
     send: 'Enviar as gravações', sendHelp: 'Quando terminar, siga três passos:', folder: 'Abrir a pasta no Google Drive', drop: 'Na pasta, toque em «Novo», depois em «Carregar ficheiro», e escolha o ficheiro que guardou. É preciso uma Conta Google. Quem tem a ligação vê a pasta.',
     start: 'Começar', needName: 'Escreva um nome ou uma alcunha.', needAgree: 'Sem consentimento não é possível gravar.',
     noMic: 'Sem acesso ao microfone. Autorize-o no navegador e tente outra vez. O Chrome é o que funciona melhor.',
-    leave: 'Voz e língua', record: 'Gravar', stop: 'Parar', next: 'Seguinte', play: 'Ouvir', erase: 'Apagar', back: 'Anterior', skip: 'Saltar',
+    leave: 'Voz e língua', record: 'Gravar', stop: 'Parar', next: 'Seguinte', finish: 'Pronto, ir guardar o ficheiro', play: 'Ouvir', erase: 'Apagar', back: 'Anterior', skip: 'Saltar',
     count: (n, of, min) => `${n} de ${of} gravadas, ${min} min`, save: n => `Guardar o ficheiro com as gravações (${n})`, testHelp: 'Fale durante 4 segundos e depois ouça-se.', how: 'Toque em «Gravar», leia a frase em voz alta e toque em «Parar».', wait: 'Espere…', reading: 'Leia em voz alta. Depois fique um segundo em silêncio e toque em «Parar».',
     points: n => `Pontuação da voz: ${n} em 100.`, need: (n, goal) => n === 1 ? `Grave mais uma frase ${goal}.` : `Grave mais umas ${n} frases ${goal}.`, redo: n => `Repetir as que ficaram mal (${n})`,
     levels: ['Ainda há poucas gravações.', 'Já dá para copiar a voz.', 'Já dá para fazer uma boa cópia da voz.', 'Excelente, já chega! Obrigado.'],
@@ -860,16 +861,16 @@ const drawLive = () => draw(joined(chunks.slice(-Math.round(audio.sampleRate * 3
 const toFloat = clip => Float32Array.from(clip.pcm, x => x / 32768)
 
 function show() {
-  const text = list[at], clip = clips.get(text), live = Boolean(chunks)
+  const text = list[at], clip = clips.get(text), live = Boolean(chunks), done = list.filter(s => clips.has(s)).length, all = done === list.length
   $('text').textContent = text
-  $('go').innerHTML = `${live ? t.stop : clip ? t.next : t.record}<kbd>${document.documentElement.lang === 'pt' ? 'espaço' : 'пробіл'}</kbd>`
+  $('go').innerHTML = `${live ? t.stop : clip ? (all ? t.finish : t.next) : t.record}<kbd>${document.documentElement.lang === 'pt' ? 'espaço' : 'пробіл'}</kbd>`
   $('go').classList.toggle('live', live)
   for (const id of ['play', 'erase']) $(id).disabled = !clip || live
   for (const id of ['back', 'skip', 'save', 'leave', 'useOwn', 'wipe']) $(id).disabled = live
   const seconds = [...clips.values()].reduce((n, c) => n + c.pcm.length / c.rate, 0)
-  $('count').textContent = t.count(list.filter(s => clips.has(s)).length, list.length, (seconds / 60).toFixed(1).replace('.', ','))
+  $('count').textContent = t.count(done, list.length, (seconds / 60).toFixed(1).replace('.', ','))
   const { level, points, more, faulty } = score([...clips.values()])
-  $('done').value = points; $('points').textContent = t.points(points); $('level').textContent = t.levels[level]
+  $('done').max = list.length; $('done').value = done; $('done').parentElement.classList.toggle('all', all); $('tick').toggleAttribute('hidden', !all); $('points').textContent = t.points(points); $('level').textContent = t.levels[level]
   $('more').textContent = more ? t.need(more, t.goals[level]) : ''
   $('redo').hidden = !faulty; $('redo').disabled = live; $('redo').textContent = t.redo(faulty)
   $('save').textContent = t.save(clips.size); $('save').disabled ||= !clips.size
@@ -933,7 +934,14 @@ function play() {
   const clip = clips.get(list[at]); if (!clip || chunks) return
   void sound(toFloat(clip), clip.rate)
 }
-const press = () => chunks ? stop() : clips.has(list[at]) ? move(at + 1) : record()
+const press = () => {
+  if (chunks) return stop()
+  if (!clips.has(list[at])) return record()
+  if (busy) return
+  if (list.every(s => clips.has(s))) return toSaving()
+  // After the last sentence, back to those that were skipped.
+  move(at + 1 < list.length ? at + 1 : firstOpen())
+}
 
 function wav({ pcm, rate }) {
   const v = new DataView(new ArrayBuffer(44)), w = (i, s) => [...s].forEach((c, k) => v.setUint8(i + k, c.charCodeAt(0)))
@@ -995,8 +1003,13 @@ $('redo').onclick = () => {
 $('back').onclick = () => move(at - 1); $('skip').onclick = () => move(at + 1)
 $('useOwn').onclick = () => { localStorage.setItem(ownKey(), $('own').value); fillList(); move(firstOpen()) }
 $('wipe').onclick = async () => { if (!clips.size || !confirm(t.sure(clips.size))) return; await store('readwrite', s => s.delete(range())); clips.clear(); move(0) }
+/** Everything is recorded: what is left is to save the file. */
+function toSaving() {
+  hush(); $('save').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); $('save').focus({ preventScroll: true })
+}
 addEventListener('keydown', e => {
   if ($('studio').hidden || e.repeat || e.metaKey || e.ctrlKey || e.altKey || /TEXTAREA|SELECT|INPUT/.test(e.target.tagName)) return
+  if (e.code === 'Space' && e.target === $('save')) return // Here the space bar saves the file.
   const act = { Space: press, KeyP: play, Backspace: erase, Delete: erase, ArrowLeft: () => move(at - 1), ArrowRight: () => move(at + 1) }[e.code]
   if (act) { e.preventDefault(); act() }
 })
