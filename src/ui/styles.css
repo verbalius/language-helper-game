@@ -34,6 +34,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .languages svg { width: 1.6rem; border-radius: 3px; flex: none; }
 main.welcome { justify-content: center; }
 .welcome h1 { margin: .75rem 0 .25rem; }
+.welcome h1 .line { display: block; }
 .welcome .actions { margin-top: 0; }
 .btn.quiet { background: none; color: var(--soft); }
 .flags { display: grid; grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); gap: .75rem; }

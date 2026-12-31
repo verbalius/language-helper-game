@@ -5,17 +5,20 @@ test.beforeEach(() => test.skip(test.info().project.name === 'phone', 'touch scr
 
 /** Every button and link that shows on the page answers the mouse; returns how many there were. */
 async function allAnswer(page: Page) {
-  const buttons = page.locator('button:enabled:visible, a:visible, summary:visible, .choice label:visible, .start-extras span.btn:visible')
+  const buttons = page.locator('button:enabled:visible, a:visible, summary:visible, .choice label:not(:has(:disabled)):visible, .start-extras span.btn:visible')
   await expect(buttons.first()).toBeVisible()
   const look = (el: Element) => [el, ...el.querySelectorAll('svg')].map(e => { const s = getComputedStyle(e); return [s.scale, s.backgroundColor, s.boxShadow, s.color, s.borderColor].join() }).join('|')
   const count = Math.min(await buttons.count(), 40)
   for (let i = 0; i < count; i++) {
     const button = buttons.nth(i)
-    await page.mouse.move(0, 0)
-    await button.scrollIntoViewIfNeeded()
-    const before = await button.evaluate(look)
-    await button.hover()
-    expect(await button.evaluate(look), await button.evaluate(e => e.outerHTML.slice(0, 160))).not.toBe(before)
+    // Again if the page moved meanwhile, as when the browser's voices arrive late.
+    await expect(async () => {
+      await page.mouse.move(0, 0)
+      await button.scrollIntoViewIfNeeded({ timeout: 1000 })
+      const before = await button.evaluate(look)
+      await button.hover({ timeout: 1000 })
+      expect(await button.evaluate(look), await button.evaluate(e => e.outerHTML.slice(0, 160))).not.toBe(before)
+    }).toPass({ timeout: 4000 })
   }
   return count
 }

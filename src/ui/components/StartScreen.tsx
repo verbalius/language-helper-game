@@ -21,11 +21,11 @@ export function StartScreen({ change }: { change?: boolean }) {
       {step === 'drive' && <DriveRestore words={words} id={id} onBack={() => setStep('choose')} />}
       {step === 'choose' && (
         <>
-          <h1 class="center" aria-live="polite">{course ? words.speak : words.learn}</h1>
+          <h1 class="center" aria-live="polite">{course ? words.speak : LANGUAGES.map(l => <span key={l.id} class="line" lang={l.lang}>{WORDS[l.id].learn}</span>)}</h1>
           <div class="flags">
             {course
               ? LANGUAGES.filter(l => l.id !== course).map(l => <a key={l.id} class="btn second" data-native={l.id} lang={l.lang} href={address(course, l.id)}><Flag of={l.id} />{WORDS[l.id].names[l.id]}</a>)
-              : LANGUAGES.map(l => <button key={l.id} type="button" class="btn second" data-course={l.id} onClick={() => setCourse(l.id)}><Flag of={l.id} />{words.names[l.id]}</button>)}
+              : LANGUAGES.map(l => <button key={l.id} type="button" class="btn second" data-course={l.id} lang={l.lang} onClick={() => setCourse(l.id)}><Flag of={l.id} />{WORDS[l.id].names[l.id]}</button>)}
           </div>
           {!change && !course && isIos() && isInstalled() && <p class="note" data-learned-before>{words.learnedBefore}</p>}
           {course
