@@ -31,6 +31,28 @@ test('the trainer asks for verb forms, explains a mistake and asks again', async
   await expect(page.locator('[data-start]')).toBeVisible()
 })
 
+for (const [root, native] of [['/', 'en'], ['/uk/', 'en'], ['/uk/', 'pt'], ['/en/', 'uk'], ['/en/', 'pt']] as const)
+  test(`a beginner of ${root} who speaks ${native} gets a whole round`, async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', e => errors.push(e.message))
+    await enter(page, root)
+    await page.goto(`${root}?native=${native}#/verbs`)
+    await noSidewaysScroll(page)
+    await page.goto(`${root}?native=${native}#/forms/train`)
+    await page.locator('[data-start]').click()
+    // Nothing is known yet, so all ten come back once more.
+    const seen = new Set<string>()
+    for (let i = 0; i < 10; i++) {
+      seen.add((await page.locator('[data-exercise=verb]').getAttribute('data-id'))!)
+      await chooseKeyboard(page)
+      await page.locator('input').fill('x')
+      await page.locator('input').press('Enter')
+      await page.locator('[data-next]').click()
+    }
+    expect(seen.size).toBe(10)
+    expect(errors).toEqual([])
+  })
+
 for (const [root, block, lesson] of [['/', 13, 'x-story'], ['/uk/', 9, 'x-pronouns'], ['/en/', 5, 'x-pronouns']] as const)
   test(`finishing block ${block} of ${root} opens a lesson on forms`, async ({ page }) => {
     const errors: string[] = []

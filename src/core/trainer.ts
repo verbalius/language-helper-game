@@ -13,8 +13,13 @@ const CORE = 12
 /** The commonest verbs and those of the blocks the learner has reached. */
 export function verbsMet(p: Progress, blocks: Block[]): VerbInfo[] {
   const met = new Set(blocks.filter(b => blockStatus(p, b.id) !== 'locked').flatMap(b => b.words.map(verbOf)))
-  return VERBS.filter((v, i) => (i < CORE || met.has(v)) && !COURSE.trainer.skip.includes(v.inf))
+  const usable = VERBS.filter(v => !COURSE.trainer.skip.includes(v.inf))
+  const core = usable.filter(v => v.table(COURSE.tenses[0]!).length).slice(0, CORE)
+  return usable.filter(v => core.includes(v) || met.has(v))
 }
+
+/** A course may begin before its first tense is explained; the trainer then starts with the present. */
+export const trainable = (visible: readonly string[]): readonly string[] => (visible.length ? visible : COURSE.tenses.slice(0, 1))
 
 const persons = (person: string) => person.replace(/\s*\(.*\)/, '').split(', ')
 

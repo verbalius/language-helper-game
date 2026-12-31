@@ -4,7 +4,7 @@ import type { Extra } from '../../content/extra.ts'
 import { extraDone, extraOpen, visibleTenses } from '../../core/path.ts'
 import { introduceGaps, touchStreak } from '../../core/schedule.ts'
 import { extraSession, type Exercise } from '../../core/session.ts'
-import { ROUND, trainerSession, verbsMet } from '../../core/trainer.ts'
+import { ROUND, trainable, trainerSession, verbsMet } from '../../core/trainer.ts'
 import { Page } from '../components/Page.tsx'
 import { Runner } from '../components/Runner.tsx'
 import { useProgress } from '../state.ts'
@@ -62,7 +62,7 @@ export function ExtraLesson({ extra }: { extra: Extra }) {
 const ALL = ''
 export function Trainer() {
   const { progress, update } = useProgress()
-  const tenses = visibleTenses(progress, BLOCKS, EXTRAS)
+  const tenses = trainable(visibleTenses(progress, BLOCKS, EXTRAS))
   const [tense, setTense] = useState(ALL)
   const [round, setRound] = useState<Exercise[]>()
   const [done, setDone] = useState(false)

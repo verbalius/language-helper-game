@@ -5,7 +5,7 @@ import { extraDone, extraOpen, visibleTenses } from '../src/core/path.ts'
 import { emptyProgress } from '../src/core/progress.ts'
 import { introduceGaps } from '../src/core/schedule.ts'
 import { extraSession } from '../src/core/session.ts'
-import { ROUND, trainerSession, verbsMet } from '../src/core/trainer.ts'
+import { ROUND, trainable, trainerSession, verbsMet } from '../src/core/trainer.ts'
 import { EXTRAS as PT } from '../src/courses/pt/extras.ts'
 import { extrasIn } from '../src/content/extra.ts'
 import { VERBS as PT_VERBS } from '../src/courses/pt/verbs.ts'
@@ -97,6 +97,8 @@ test('a beginner practises only the present', () => {
   const tenses = visibleTenses(p, BLOCKS, EXTRAS)
   expect(tenses).toEqual(['present'])
   expect(trainerSession(verbsMet(p, BLOCKS), tenses, seeded(1))).toHaveLength(ROUND)
+  expect(trainable([])).toEqual(['present'])
+  expect(trainable(['past'])).toEqual(['past'])
 })
 test('a mistake is named after the tense that was asked for', () => {
   const language = { verbs: VERBS, tenses: COURSE.tenses, rules: COURSE.answers, meaningOf: () => undefined }
