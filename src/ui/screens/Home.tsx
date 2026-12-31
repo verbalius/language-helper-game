@@ -76,6 +76,7 @@ export function Home() {
           )}
           {block && status === 'done' && <a class="btn second" href={`#/block/${selected}`}>{S.repeatBlock}</a>}
           {due > 0 ? <a class="btn second" href="#/review">{S.review(due)}</a> : <p class="soft center">{S.nothingDue}</p>}
+          <a class="btn second" href="#/forms">{S.forms.title}</a>
           {CALLS.length > 0 && <a class="btn second" href="#/calls">{S.practiseCalls}</a>}
           {reads && <a class="link" href="#/alphabet">{strings.alphabet}</a>}
         </div>

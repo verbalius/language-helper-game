@@ -1,6 +1,6 @@
 import { spokenGap } from '../../speech/audio.ts'
 import { useEffect, useState } from 'preact/hooks'
-import { BLOCKS, GAPS, ITEMS, KNOWN_FORMS } from '../../content/index.ts'
+import { BLOCKS, COURSE, GAPS, ITEMS, KNOWN_FORMS, VERBS } from '../../content/index.ts'
 import { checkAnswer, type Check } from '../../core/answer.ts'
 import type { Rate } from '../../core/schedule.ts'
 import type { Exercise } from '../../core/session.ts'
@@ -68,7 +68,7 @@ function Choose({ exercise, onResult }: Props<Extract<Exercise, { type: 'choose'
   )
 }
 
-function Typed({ exercise, preview, onResult }: Props) {
+function Typed({ exercise, preview, onResult }: Props<Exclude<Exercise, { type: 'verb' }>>) {
   const gap = exercise.type === 'gap' ? GAPS.get(exercise.gapId)! : null
   const item = exercise.type === 'gap' ? null : ITEMS.get(exercise.itemId)!
   const [check, setCheck] = useState<Check>()
@@ -92,8 +92,27 @@ function Typed({ exercise, preview, onResult }: Props) {
       {exercise.type === 'type' && <p class="prompt">{item!.meaning}</p>}
       {exercise.type === 'listen' && !check && <Speak text={spoken} />}
       {check
-        ? <><TypedFeedback check={check} typed={typed} answers={[answer, ...alts]} meaning={exercise.type === 'listen' ? item!.meaning : undefined} /><Finish ok={check.verdict !== 'wrong'} preview={preview} onResult={onResult} /></>
+        ? <><TypedFeedback check={check} typed={typed} answers={[answer, ...alts]} tense={exercise.type === 'gap' ? exercise.tense : undefined} meaning={exercise.type === 'listen' ? item!.meaning : undefined} /><Finish ok={check.verdict !== 'wrong'} preview={preview} onResult={onResult} /></>
         : <AnswerInput onSubmit={submit} />}
+    </>
+  )
+}
+
+/** A form from the verb's table, in a sentence that shows the time. It has no recording. */
+function VerbForm({ exercise: { inf, tense, row, who }, onResult }: Props<Extract<Exercise, { type: 'verb' }>>) {
+  const verb = VERBS.find(v => v.inf === inf)!
+  const { form, alts = [] } = verb.table(tense)[row]!
+  const [check, setCheck] = useState<Check>()
+  const [typed, setTyped] = useState('')
+  const [before, after] = COURSE.trainer.frames[tense]!.replace('{p}', who).split('___')
+  return (
+    <>
+      <p class="soft">{S.forms.ask}</p>
+      <p class="sentence"><Foreign>{before}<span class="blank">{check ? form : `(${inf})`}</span>{after}</Foreign></p>
+      <p><b>{S.tenses[tense]}</b><br /><span class="soft"><Foreign>{inf}</Foreign> – {verb.meaning}</span></p>
+      {check
+        ? <><TypedFeedback check={check} typed={typed} answers={[form, ...alts]} tense={tense} /><Next onClick={() => onResult({ ok: check.verdict !== 'wrong' })} /></>
+        : <AnswerInput onSubmit={text => { setCheck(checkAnswer(text, form, alts, KNOWN_FORMS)); setTyped(text) }} />}
     </>
   )
 }
@@ -134,7 +153,8 @@ function Recall({ exercise, preview, onResult }: Props<Extract<Exercise, { type:
 export function ExerciseView(p: Props) {
   const e = p.exercise
   if (e.type === 'meet') return <Meet {...p} exercise={e} />
+  if (e.type === 'verb') return <VerbForm {...p} exercise={e} />
   if (e.type === 'choose') return <Choose {...p} exercise={e} />
   if (e.type === 'say' || e.type === 'read') return <Recall {...p} exercise={{ type: e.type, itemId: e.itemId }} />
-  return <Typed {...p} />
+  return <Typed {...p} exercise={e} />
 }

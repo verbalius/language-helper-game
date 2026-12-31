@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks'
-import { BLOCKS, VERBS } from '../../content/index.ts'
+import { BLOCKS, EXTRAS, VERBS } from '../../content/index.ts'
 import type { VerbInfo } from '../../content/course.ts'
 import { visibleTenses } from '../../core/path.ts'
 import { searchVerbs } from '../../core/verbs.ts'
@@ -9,11 +9,17 @@ import { VerbTable } from '../components/VerbTable.tsx'
 import { useProgress } from '../state.ts'
 import { S } from '../strings.ts'
 
+/** Where a tense is explained. */
+const lessonOf = (tense: string) => {
+  const block = BLOCKS.find(b => b.grammar.tense === tense)
+  return block ? `#/block/${block.id}/grammar` : `#/forms/${EXTRAS.find(x => x.tense === tense)!.id}`
+}
+
 export function Verbs() {
   const { progress } = useProgress()
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set())
-  const tenses = visibleTenses(progress, BLOCKS)
+  const tenses = visibleTenses(progress, BLOCKS, EXTRAS)
   const found = searchVerbs(query, VERBS)
   const toggle = (v: VerbInfo, isOpen: boolean) => {
     const next = new Set(open)
@@ -26,6 +32,7 @@ export function Verbs() {
       <input class="search" type="search" placeholder={S.verbSearch} aria-label={S.verbSearch} value={query}
         autocapitalize="off" spellcheck={false} onInput={e => setQuery(e.currentTarget.value)} />
       <p class="soft">{S.verbLegend}</p>
+      <p><a class="link" href="#/forms/train">{S.forms.train}</a></p>
       {found.length === 0 && <p>{S.verbNone}</p>}
       <div class="verbs">
         {found.map(v => (
@@ -35,7 +42,7 @@ export function Verbs() {
               <div>
                 {tenses.filter(t => v.table(t).length > 0).map(t => (
                   <section key={t}>
-                    <h2><a href={`#/block/${BLOCKS.find(b => b.grammar.tense === t)!.id}/grammar`}>{S.tenses[t]}</a></h2>
+                    <h2><a href={lessonOf(t)}>{S.tenses[t]}</a></h2>
                     <VerbTable rows={v.table(t)} />
                   </section>
                 ))}

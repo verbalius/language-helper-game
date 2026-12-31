@@ -18,8 +18,8 @@ LANGUAGE = sys.argv[1]
 OUT = Path(f'public-{LANGUAGE}/audio')
 # Built-in voices by name, or a recording to copy. Pokka's own Portuguese voice is Brazilian and stays so
 # even with the accent set to Portugal, so both Portuguese voices are copies of donated European ones.
-# The Ukrainian man's voice was donated too. Those recordings stay out of Git, only the clips are published.
-VOICES = {'pokka-en': 'en-gb-f', 'pokka-en-man': 'en-gb-m2', 'pokka-uk': 'uk', 'pokka-uk-man': 'voices/donated-uk-man.wav',
+# Both Ukrainian voices were donated too. Those recordings stay out of Git, only the clips are published.
+VOICES = {'pokka-en': 'en-gb-f', 'pokka-en-man': 'en-gb-m2', 'pokka-uk': 'voices/donated-uk.wav', 'pokka-uk-man': 'voices/donated-uk-man.wav',
           'pokka-pt': 'voices/donated-pt.wav', 'pokka-pt-man': 'voices/donated-pt-man.wav'}
 ACCENT = {'en': 'en-GB', 'pt': 'pt-PT', 'uk': None}[LANGUAGE]
 TAKES = 24  # at most, for each text; the best one is kept. Most need only one or two

@@ -32,14 +32,14 @@ export function englishProblems(text: string): string[] {
 }
 
 const VOWELS = /[аеиіоуєїюя]/gi
-/** What is wrong with a Ukrainian text: every word of two or more syllables needs exactly one stress mark. Endings such as *-ою* need none. */
+/** What is wrong with a Ukrainian text: every word of two or more syllables needs exactly one stress mark. Endings and prefixes such as *-ою* and *пере-* need none. */
 export function ukrainianProblems(text: string): string[] {
   const problems: string[] = []
   if (/[ыэъё]/i.test(text)) problems.push('Russian letter')
   if (/[a-z]/i.test(text)) problems.push('Latin letter')
   if (/['ʼ‘`]/.test(text)) problems.push('wrong apostrophe, use ’')
   if (/(^|[^аеиіоуєїюя])\u0301/i.test(text)) problems.push('stress mark not after a vowel')
-  for (const w of text.normalize('NFC').match(/(?<!-)(?<![\p{L}\u0301’])[\p{L}\u0301’]+/gu) ?? []) {
+  for (const w of text.normalize('NFC').replace(/\p{L}+-(?!\p{L})/gu, '').match(/(?<!-)(?<![\p{L}\u0301’])[\p{L}\u0301’]+/gu) ?? []) {
     const vowels = (w.match(VOWELS) ?? []).length
     const marks = (w.match(/\u0301/g) ?? []).length
     if (vowels > 1 && marks !== 1) problems.push(`"${w}" has ${marks} stress marks`)

@@ -1,8 +1,9 @@
 import type { Strings } from '../courses/pt/strings.ts'
 import type { Native } from './native.ts'
+import type { Extra } from './extra.ts'
 import type { Block, Call } from './types.ts'
 
-export type VerbRow = { person: string; form: string; irregular: boolean }
+export type VerbRow = { person: string; form: string; irregular: boolean; /** Other right answers, not shown in the table. */ alts?: string[] }
 export type VerbInfo = {
   inf: string
   meaning: string
@@ -61,9 +62,13 @@ export type Course = {
   native: Native
   blocks: Block[]
   calls: Call[]
+  /** Lessons on changing words, beside the blocks. */
+  extras: Extra[]
   verbs: VerbInfo[]
   /** In the order they are shown. */
   tenses: readonly string[]
+  /** For practising forms: a sentence for each tense, with `{p}` for the person, and verbs that make no sense there. */
+  trainer: { frames: Record<string, string>; skip: string[] }
   /** Real words the content doesn't contain, but which are not typos either. */
   moreForms: string[]
   strings: Strings

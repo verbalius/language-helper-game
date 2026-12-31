@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { CALL_VOICES, CAST, WORD_VOICES, talkVoices } from '../scripts/cast.ts'
 import { SPEAKER, plain } from '../scripts/speaker.ts'
-import { CALLS, COURSE } from '../src/content/index.ts'
+import { CALLS, COURSE, EXTRAS } from '../src/content/index.ts'
 import { BLOCKS } from '../src/content/index.ts'
 import { scriptsOf } from '../src/content/types.ts'
 import { audioName, callTexts, spokenTexts } from '../src/speech/audio.ts'
@@ -19,7 +19,7 @@ test('the words are shared evenly between the voices', () => {
 const WOMEN = ['F07', 'tugao', 'voice3', 'pokka-pt', 'pokka-uk', 'pokka-en']
 const MEN = ['voice4', 'pokka-pt-man', 'pokka-uk-man', 'pokka-en-man']
 test('a line that shows who is speaking is said by a woman or a man to match', () => {
-  const said = new Map(spokenTexts(BLOCKS).map(t => [plain(t), voiceOf(t)]))
+  const said = new Map(spokenTexts(BLOCKS, EXTRAS).map(t => [plain(t), voiceOf(t)]))
   const { woman, man } = SPEAKER[COURSE.id]
   expect(woman.filter(t => said.get(t) !== WORD_VOICES[0])).toEqual([])
   expect(man.filter(t => said.get(t) !== WORD_VOICES[1])).toEqual([])
@@ -46,6 +46,6 @@ test('in every conversation a woman talks with a man, each in one voice', () => 
 test('no text is shared with a call, which could give it a second voice', () => {
   const calls = CALLS.flatMap(c => callTexts([c]))
   expect(new Set(calls).size).toBe(calls.length)
-  const blocks = new Set(spokenTexts(BLOCKS))
+  const blocks = new Set(spokenTexts(BLOCKS, EXTRAS))
   expect(calls.filter(t => blocks.has(t))).toEqual([])
 })

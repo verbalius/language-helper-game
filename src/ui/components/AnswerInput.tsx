@@ -7,6 +7,11 @@ import { S } from '../strings.ts'
 const isLetter = (key: string) => /\p{L}/u.test(key)
 /** The apostrophe and the hyphen go beside the space bar, which leaves room for a wide delete key. */
 const ROWS = COURSE.keyboard.map(row => row.filter(isLetter))
+/** The accents of Portuguese are one key more than the letters in a row, and need not make those narrower. */
+const COLUMNS = Math.max(...ROWS.slice(-3).map(row => row.length))
+const last = ROWS.at(-1)!
+/** Room for a wide delete key, as beside the seven letters of an English keyboard. */
+const ROOMY = COLUMNS - last.length > 2
 const MARKS = COURSE.keyboard.flat().filter(key => !isLetter(key))
 
 type Props = { onSubmit: (text: string) => void; /** For free writing: the button's name, and keys for punctuation. */ send?: string }
@@ -16,7 +21,6 @@ export function AnswerInput({ onSubmit, send }: Props) {
   // Whoever has a real keyboard sees the game's keys too, for letters it lacks.
   const keyboard = progress.settings.keyboard ?? (navigator.maxTouchPoints > 0 ? undefined : 'app')
   const input = useRef<HTMLInputElement>(null)
-  const widest = Math.max(...ROWS.map(row => row.length))
   useLayoutEffect(() => {
     // Set as an attribute: as a property, the string 'off' would count as true.
     input.current!.setAttribute('autocorrect', 'off')
@@ -57,11 +61,12 @@ export function AnswerInput({ onSubmit, send }: Props) {
           <p class="soft">{S.keyboardLater}</p>
         </div>
       )}
-      {keyboard === 'app' && <div class="board" style={{ '--widest': widest }}>
-        {ROWS.map((row, i) => (
-          <div class="keys" key={row[0]}>
+      {keyboard === 'app' && <div class={ROOMY ? 'board roomy' : 'board'} data-rows={ROWS.length}>
+        {ROWS.map(row => (
+          <div class="keys" key={row[0]} style={{ '--columns': Math.max(row.length, COLUMNS) }}>
+            {row === last && <i class="side" />}
             {row.map(k => <button type="button" key={k} onClick={() => insert(k)}>{k}</button>)}
-            {i === ROWS.length - 1 && (
+            {row === last && (
               <button type="button" class="erase" aria-label={S.erase} onClick={erase}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5H21v14H8.5L2.5 12zM12 9l6 6M18 9l-6 6" /></svg>
               </button>
@@ -70,9 +75,9 @@ export function AnswerInput({ onSubmit, send }: Props) {
         ))}
         <div class="keys wide">
           {[...MARKS, ...(send ? [',', '?'] : [])].map(k => <button type="button" key={k} class="mark" onClick={() => insert(k)}>{k}</button>)}
-          <button type="button" onClick={() => insert(' ')}>{S.space}</button>
+          <button type="button" class="space" aria-label={S.space} onClick={() => insert(' ')}><small aria-hidden="true">{COURSE.id.toUpperCase()}</small></button>
           <button class="enter" aria-label="Enter" disabled={!text.trim()}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v7H5M9.5 7.5 5 12l4.5 4.5" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 13 4 5 8-12" /></svg>
           </button>
         </div>
       </div>}

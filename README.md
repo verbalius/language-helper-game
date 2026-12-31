@@ -6,7 +6,7 @@ Three free browser games that share one engine, for speakers of Ukrainian, Portu
 - **Ucraniano para o dia a dia** teaches Ukrainian, starting with the alphabet, explained in Portuguese or English. It is published in the folder `uk/` of the same site.
 - **English for every day** teaches British English, explained in Ukrainian or Portuguese. It is published in the folder `en/`.
 
-Each has 500 words in 25 blocks, grammar, phrases, sayings, slang, and 13 kinds of phone call with a bad line. Each call has two scripts that take turns, and a harder level in which learners write their own replies. The app works without a connection and cannot judge free text, so it shows a sample reply and learners decide whether theirs fits. They work offline, need no account, and keep progress in the browser. Progress can also be saved to Google Drive or, on iPhone and iPad, to iCloud Drive. After a block, learners can put a daily reminder into their own calendar; no server is involved.
+Each has 500 words in 25 blocks, grammar, phrases, sayings, slang, and 13 kinds of phone call with a bad line. Each call has two scripts that take turns, and a harder level in which learners write their own replies. The app works without a connection and cannot judge free text, so it shows a sample reply and learners decide whether theirs fits. Beside the blocks there are lessons on changing words by person and tense, and a trainer that asks for random verb forms. They work offline, need no account, and keep progress in the browser. Progress can also be saved to Google Drive or, on iPhone and iPad, to iCloud Drive. After a block, learners can put a daily reminder into their own calendar; no server is involved.
 
 ## Run and check
 
@@ -20,7 +20,7 @@ For all at once: `npm test` (unit tests), `npm run e2e` (plays the apps in a bro
 
 ## Where things are
 
-- `src/courses/pt`, `src/courses/uk`, `src/courses/en`: words, grammar, conversations, calls, verbs and interface texts of each app. Edit these to change what is taught. The files are explained in the course's first language; `natives/` holds the same explanations in the second one, in the same order.
+- `src/courses/pt`, `src/courses/uk`, `src/courses/en`: words, grammar, conversations, calls, verbs and interface texts of each app. Edit these to change what is taught. `extras.ts` holds the lessons beside the blocks, explained in both languages. The files are explained in the course's first language; `natives/` holds the same explanations in the second one, in the same order.
 - `public-pt`, `public-uk`, `public-en`: sound and icons of each app.
 - `src/content`: what a course consists of.
 - `src/core`: rules without any screen: answers, review schedule, phone line, merging progress.
@@ -38,7 +38,7 @@ After changing a text, generate its sound again. All scripts need `ffmpeg`.
 | Portuguese, words, conversations and the man in most phone calls | [Pokka](https://huggingface.co/bgub/pokka) with the accent `pt-PT`, copying two donated voices from `voices/donated-pt.wav` (woman) and `voices/donated-pt-man.wav` (man), which Git ignores | `.tts/pokka` (Python environment with `pokka-tts`) and `.tts/hf` (model) | Apache-2.0 |
 | Portuguese, some phone calls | F07 (woman) from [tiny-voca PT-PT](https://huggingface.co/joserui/tiny-voca-pt-pt) 2.1.1 | `.tts/voca`: its code in `code`, a Python environment in `venv`, and `tiny-voca-pt-pt-2.1.1.pt` | Apache-2.0 |
 | Portuguese, other phone calls | tugão from [Piper](https://huggingface.co/rhasspy/piper-voices/tree/main/pt/pt_PT); [voice3](https://huggingface.co/TigreGotico/pipertts_pt-PT_voice3) and [voice4](https://huggingface.co/TigreGotico/pipertts_pt-PT_voice4) from TigreGotico | `.tts/venv` (Python environment with [Piper](https://github.com/OHF-Voice/piper1-gpl)) and `.tts/voice` (`tugao.onnx`, `voice3.onnx`, `voice4.onnx`, each with its `.onnx.json`) | tugão CC0, the others CC BY-NC 4.0 |
-| Ukrainian | Pokka: its own woman's voice (OpenTTS Ukrainian, speaker tetiana), and a donated man's voice copied from `voices/donated-uk-man.wav`, which Git ignores | As for Portuguese | Apache-2.0 |
+| Ukrainian | Pokka, copying two donated voices from `voices/donated-uk.wav` (woman) and `voices/donated-uk-man.wav` (man), which Git ignores | As for Portuguese | Apache-2.0 |
 | English | Pokka with the accent `en-GB`: its own voices `en-gb-f` (CSTR VCTK Corpus) and `en-gb-m2` (Stuart Bell) | As for Portuguese | Apache-2.0; `en-gb-f` CC BY 4.0, `en-gb-m2` CC0 |
 
 Pokka's own Portuguese voice is Brazilian, and stays so with the accent set to Portugal. Its accent follows the voice, so only copy European Portuguese voices.

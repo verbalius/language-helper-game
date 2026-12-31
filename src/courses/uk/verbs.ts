@@ -1,6 +1,6 @@
 import type { VerbInfo, VerbRow } from '../../content/course.ts'
 
-export const TENSES = ['present', 'past', 'future', 'imperative'] as const
+export const TENSES = ['present', 'past', 'future', 'imperative', 'conditional'] as const
 type Six = [string, string, string, string, string, string]
 type Four = [string, string, string, string]
 export type UkVerb = {
@@ -57,10 +57,14 @@ const rows = (persons: string[], forms: string[], irregular = false): VerbRow[] 
 export function infoOf(v: UkVerb, pair = 'par'): VerbInfo {
   const past = v.past ?? pastOf(v.inf)
   const future = v.perfective ? v.forms : v.inf === 'бу́ти' ? WILL : WILL.map((w, i) => (v.forms[i] ? `${w} ${v.inf}` : ''))
+  /** *чита́тиму*, *диви́тимуся*: one word that means the same as *бу́ду чита́ти*. */
+  const self = v.inf.endsWith('ся')
+  const short = v.perfective || v.inf === 'бу́ти' ? [] : ['му', 'меш', 'ме', 'мемо', 'мете', 'муть'].map((e, i) => (self ? `${v.inf.slice(0, -2)}${e}${i === 2 ? 'ться' : 'ся'}` : v.inf + e))
   const table = (tense: string): VerbRow[] => {
     if (tense === 'present') return v.perfective ? [] : rows(PERSONS, v.forms, v.irregular)
     if (tense === 'past') return rows(GENDERS, past, v.past !== undefined && !v.inf.endsWith('ся'))
-    if (tense === 'future') return rows(PERSONS, future, v.perfective && v.irregular)
+    if (tense === 'future') return rows(PERSONS, future, v.perfective && v.irregular).map(r => ({ ...r, ...(short.length && { alts: [short[PERSONS.indexOf(r.person)]!] }) }))
+    if (tense === 'conditional') return rows(GENDERS, past.map(f => f && `${f} ${/[аеиіоуяюєї]\u0301?$/.test(f) ? 'б' : 'би'}`))
     return v.imperative ? rows(['ти', 'ви'], v.imperative) : []
   }
   return {

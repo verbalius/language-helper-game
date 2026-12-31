@@ -17,7 +17,10 @@ export type Words = {
   goBack: string
   install: string
   installWhy: string
-  installFresh: string
+  installCarries: string
+  installApart: string
+  installButton: string
+  learnedBefore: string
   installIos: string[]
   installAndroid: string[]
   installFrom: string
@@ -36,9 +39,12 @@ export const WORDS: Record<Native, Words> = {
     driveOpen: 'Увійти в Google', driveBusy: 'Шукаємо ваш прогрес…',
     driveProblem: { none: 'У цьому обліковому записі немає збереженого прогресу.', popup: 'Браузер заблокував вікно Google. Дозвольте спливні вікна й спробуйте ще раз.', newer: 'Цей прогрес із новішої версії гри. Оновіть сторінку й спробуйте ще раз.', failed: 'Не вдалося отримати прогрес. Перевірте інтернет і спробуйте ще раз.' },
     privacy: 'Приватність', goBack: 'Назад',
-    install: 'Спершу додайте гру на головний екран', installWhy: 'Так вона відкриватиметься, як звичайний застосунок, і працюватиме без інтернету.',
-    installFresh: 'Зробіть це зараз: гра на головному екрані починає з нуля й не бачить того, що ви вивчили в браузері.',
-    installIos: ['Натисніть «Поділитися» (квадрат зі стрілкою вгору). Якщо кнопки не видно, спершу натисніть «•••».', 'Прокрутіть список і виберіть «На екран “Початок”».', 'Натисніть «Додати» й відкрийте гру з головного екрана.'],
+    install: 'Додайте гру на головний екран', installWhy: 'Так вона відкриватиметься, як звичайний застосунок, і працюватиме без інтернету.',
+    installCarries: 'Ваш прогрес перейде разом із грою.',
+    installApart: 'Гра на головному екрані й гра в браузері зберігають прогрес окремо. Тому надалі відкривайте лише ту, що на головному екрані.',
+    installButton: 'Додати на головний екран',
+    learnedBefore: 'Уже вчилися в Safari? Відкрийте гру там, зайдіть у «Налаштування» й натисніть «Додати на головний екран»: прогрес перейде разом із нею. Або відновіть його тут, нижче.',
+    installIos: ['Натисніть «Поділитися» (квадрат зі стрілкою вгору). Якщо кнопки не видно, спершу натисніть «•••» або значок меню біля адреси.', 'Натисніть «Більше» або прокрутіть список і виберіть «На екран “Початок”».', 'Натисніть «Додати» й відкрийте гру з головного екрана.'],
     installAndroid: ['Відкрийте меню браузера (три крапки).', 'Виберіть «Додати на головний екран» або «Установити».', 'Відкрийте гру з головного екрана.'],
     installFrom: 'Відкрили посилання в Telegram чи іншому застосунку? Спершу відкрийте цю сторінку у своєму браузері.',
     installNow: 'Установити', installed: 'Готово. Тепер відкрийте гру з головного екрана.', installSkip: 'Продовжити в браузері',
@@ -51,9 +57,12 @@ export const WORDS: Record<Native, Words> = {
     driveOpen: 'Entrar no Google', driveBusy: 'À procura do seu progresso…',
     driveProblem: { none: 'Não há progresso guardado nesta conta.', popup: 'O navegador bloqueou a janela do Google. Autorize as janelas pop-up e tente outra vez.', newer: 'Este progresso é de uma versão mais recente do jogo. Atualize a página e tente outra vez.', failed: 'Não foi possível obter o progresso. Verifique a ligação à Internet e tente outra vez.' },
     privacy: 'Privacidade', goBack: 'Voltar',
-    install: 'Primeiro, ponha o jogo no ecrã principal', installWhy: 'Assim abre como qualquer aplicação e funciona sem Internet.',
-    installFresh: 'Faça-o já: no ecrã principal, o jogo começa do zero e não vê o que aprendeu no navegador.',
-    installIos: ['Toque em «Partilhar» (o quadrado com uma seta para cima). Se não o vir, toque primeiro em «•••».', 'Desça na lista e escolha «Adicionar ao ecrã principal».', 'Toque em «Adicionar» e abra o jogo a partir do ecrã principal.'],
+    install: 'Ponha o jogo no ecrã principal', installWhy: 'Assim abre como qualquer aplicação e funciona sem Internet.',
+    installCarries: 'O seu progresso vai juntamente com o jogo.',
+    installApart: 'O jogo no ecrã principal e o do navegador guardam o progresso em separado. A partir de agora, abra só o do ecrã principal.',
+    installButton: 'Pôr no ecrã principal',
+    learnedBefore: 'Já aprendeu no Safari? Abra lá o jogo, vá às «Definições» e toque em «Pôr no ecrã principal»: o progresso vai com ele. Ou restaure-o aqui em baixo.',
+    installIos: ['Toque em «Partilhar» (o quadrado com uma seta para cima). Se não o vir, toque primeiro em «•••» ou no ícone do menu junto ao endereço.', 'Toque em «Ver mais» ou desça na lista e escolha «Adicionar ao ecrã principal».', 'Toque em «Adicionar» e abra o jogo a partir do ecrã principal.'],
     installAndroid: ['Abra o menu do navegador (os três pontos).', 'Escolha «Adicionar ao ecrã principal» ou «Instalar».', 'Abra o jogo a partir do ecrã principal.'],
     installFrom: 'Abriu a ligação no WhatsApp ou noutra aplicação? Abra primeiro esta página no seu navegador.',
     installNow: 'Instalar', installed: 'Já está. Agora abra o jogo a partir do ecrã principal.', installSkip: 'Continuar no navegador',
@@ -66,9 +75,12 @@ export const WORDS: Record<Native, Words> = {
     driveOpen: 'Sign in to Google', driveBusy: 'Looking for your progress…',
     driveProblem: { none: 'There’s no saved progress in this account.', popup: 'The browser blocked the Google window. Allow pop-ups and try again.', newer: 'This progress is from a newer version of the game. Refresh the page and try again.', failed: 'Couldn’t get your progress. Check your connection and try again.' },
     privacy: 'Privacy', goBack: 'Back',
-    install: 'First, add the game to your home screen', installWhy: 'It’ll open like any other app and work without the internet.',
-    installFresh: 'Do it now: the game on the home screen starts from scratch and can’t see what you’ve learned in the browser.',
-    installIos: ['Tap Share (the square with an arrow pointing up). If you can’t see it, tap ••• first.', 'Scroll down and choose “Add to Home Screen”.', 'Tap “Add”, then open the game from your home screen.'],
+    install: 'Add the game to your home screen', installWhy: 'It’ll open like any other app and work without the internet.',
+    installCarries: 'Your progress will come along with the game.',
+    installApart: 'The game on your home screen and the one in the browser save progress separately, so from now on open only the one on your home screen.',
+    installButton: 'Add to home screen',
+    learnedBefore: 'Already been learning in Safari? Open the game there, go to Settings and tap “Add to home screen”: your progress will come with it. Or restore it below.',
+    installIos: ['Tap Share (the square with an arrow pointing up). If you can’t see it, tap ••• or the menu icon next to the address first.', 'Tap “View More” or scroll down, then choose “Add to Home Screen”.', 'Tap “Add”, then open the game from your home screen.'],
     installAndroid: ['Open the browser menu (three dots).', 'Choose “Add to Home screen” or “Install”.', 'Open the game from your home screen.'],
     installFrom: 'Opened the link inside another app, such as Telegram? Open this page in your browser first.',
     installNow: 'Install', installed: 'Done. Now open the game from your home screen.', installSkip: 'Continue in the browser',

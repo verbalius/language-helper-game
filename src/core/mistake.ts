@@ -10,7 +10,7 @@ export type Mistake =
   | { kind: 'word'; word: string; meaning: string }
 export type Explained = { mistake: Mistake; expected: string }
 /** `meaningOf` finds a word that the app teaches. */
-export type Language = { verbs: VerbInfo[]; tenses: readonly string[]; rules: AnswerRules; meaningOf: (word: string) => string | undefined }
+export type Language = { verbs: VerbInfo[]; tenses: readonly string[]; rules: AnswerRules; meaningOf: (word: string) => string | undefined; /** The tense asked for, where several share a form. */ tense?: string }
 
 const STRESS = /\u0301/g
 /** Letters, each with the marks that sit on it. */
@@ -58,12 +58,16 @@ function left(short: string[], long: string[]): string[] | undefined {
   return i === short.length && rest.length ? rest : undefined
 }
 
-function verbForm(typed: string, wanted: string, { verbs, tenses, rules }: Language): Mistake | undefined {
+function verbForm(typed: string, wanted: string, { verbs, tenses, rules, tense: asked }: Language): Mistake | undefined {
   const plain = (s: string) => normalise(s, rules)
   const verb = verbs.find(v => [typed, wanted].every(w => [...v.forms].some(f => plain(f) === w)))
   if (!verb) return
-  const uses = (form: string) => tenses.flatMap(tense => verb.table(tense).filter(r => plain(r.form) === form).map(r => ({ tense, person: r.person })))
-  const [mine, right] = [uses(typed), uses(wanted)]
+  // *Beber* is simply the infinitive, although other tenses share it, unless one of those was asked for.
+  const bare = plain(verb.inf)
+  const own = !verb.table(tenses[0]!).some(r => plain(r.form) === bare)
+  const uses = (form: string) => tenses.filter(t => !(own && form === bare && t !== asked)).flatMap(tense => verb.table(tense).filter(r => plain(r.form) === form).map(r => ({ tense, person: r.person })))
+  const [mine, all] = [uses(typed), uses(wanted)]
+  const right = all.some(u => u.tense === asked) ? all.filter(u => u.tense === asked) : all
   const inf = verb.inf
   const persons = (list: typeof mine, tense: string) => [...new Set(list.filter(u => u.tense === tense).map(u => u.person))].join(' / ')
   if (!right.length || !mine.length) return { kind: 'form', inf, ...(right.length && { wanted: persons(right, right[0]!.tense) }) }

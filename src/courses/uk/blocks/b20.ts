@@ -53,6 +53,7 @@ export const b20: Block = {
       'É também a forma educada de pedir: *Я хоті́ла б ка́ву.* – «Queria um café.»',
       'Para aconselhar: *На твоє́му мі́сці я б…* ou *Кра́ще* com o infinitivo ou o imperativo: *Кра́ще запита́ти. Кра́ще запита́й.*',
     ],
+    tense: 'conditional',
     gaps: [
       gap(1, 'Я ___ б чай, будь ла́ска. (А́на)', 'хоті́ла', 'Queria um chá, por favor. (Ana)', 'хоті́ти'),
       gap(2, '___ бу́де дощ, ми залиши́мося вдо́ма.', 'Якщо́', 'Se chover, ficamos em casa.', 'se'),

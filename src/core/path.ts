@@ -1,4 +1,5 @@
 import { CATALOG, COURSE, type Catalog } from '../content/index.ts'
+import type { Extra } from '../content/extra.ts'
 import { itemsOf, type Block } from '../content/types.ts'
 import type { Progress, Step } from './progress.ts'
 import { introduce, introduceGaps, keysOf } from './schedule.ts'
@@ -41,8 +42,12 @@ export function finishConversation(
   return { progress: { ...next, blocks: { ...next.blocks, [block.id]: { ...state, completedAt } } }, passed: true }
 }
 
-/** Tenses explained in the blocks the learner has finished or can open. */
-export function visibleTenses(p: Progress, blocks: Block[]): string[] {
-  const seen = new Set(blocks.filter(b => blockStatus(p, b.id) !== 'locked').map(b => b.grammar.tense))
+/** Open once its block is finished, or was skipped at the start. */
+export const extraOpen = (p: Progress, extra: Extra) => blockStatus(p, extra.after + 1) !== 'locked'
+export const extraDone = (p: Progress, extra: Extra) => extra.gaps.every(g => p.cards[`${g.id}:prod`])
+
+/** Tenses explained in the lessons the learner has finished or can open. */
+export function visibleTenses(p: Progress, blocks: Block[], extras: Extra[] = []): string[] {
+  const seen = new Set([...blocks.filter(b => blockStatus(p, b.id) !== 'locked').map(b => b.grammar), ...extras.filter(x => extraOpen(p, x))].map(l => l.tense))
   return COURSE.tenses.filter(t => seen.has(t))
 }

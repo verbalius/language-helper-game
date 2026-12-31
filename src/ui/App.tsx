@@ -1,6 +1,6 @@
-import { BLOCKS, CALLS, COURSE } from '../content/index.ts'
+import { BLOCKS, CALLS, COURSE, EXTRAS } from '../content/index.ts'
 import { isNew, STEPS } from '../core/progress.ts'
-import { blockStatus } from '../core/path.ts'
+import { blockStatus, extraOpen } from '../core/path.ts'
 import { sceneOfBlock, sceneOfCall } from '../ai/talk.ts'
 import { keepAudio, spokenTexts } from '../speech/audio.ts'
 import { setSound } from '../speech/speak.ts'
@@ -12,8 +12,10 @@ import { AlphabetLesson, AlphabetList } from './screens/Alphabet.tsx'
 import { BlockSteps } from './screens/BlockSteps.tsx'
 import { CallList, PhoneCall } from './screens/Calls.tsx'
 import { Conversation } from './screens/Conversation.tsx'
+import { Forms, ExtraLesson, Trainer } from './screens/Forms.tsx'
 import { Grammar } from './screens/Grammar.tsx'
 import { Home } from './screens/Home.tsx'
+import { Install } from './screens/Install.tsx'
 import { Phrases, Words } from './screens/Lesson.tsx'
 import { Review } from './screens/Review.tsx'
 import { Settings } from './screens/Settings.tsx'
@@ -27,7 +29,17 @@ function Screen() {
   const { progress } = useProgress()
   if (!name) return isNew(progress) ? <Welcome /> : <Home />
   if (name === 'settings') return <Settings />
+  if (name === 'install' || name === 'carry') return <Install />
   if (name === 'verbs') return <Verbs />
+  if (name === 'forms') {
+    if (!id) return <Forms />
+    if (id === 'train') return <Trainer />
+    const extra = EXTRAS.find(x => x.id === id)
+    if (extra && extraOpen(progress, extra)) {
+      if ((progress.settings.sound ?? 'recorded') === 'recorded') keepAudio(spokenTexts([], [extra]))
+      return <ExtraLesson key={id} extra={extra} />
+    }
+  }
   if (name === 'review') return <Review />
   if (name === 'welcome') return <Welcome key={id} step={id} />
   if (name === 'alphabet') {

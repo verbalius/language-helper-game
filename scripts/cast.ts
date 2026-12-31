@@ -1,4 +1,4 @@
-import { BLOCKS, CALLS, COURSE } from '../src/content/index.ts'
+import { BLOCKS, CALLS, COURSE, EXTRAS } from '../src/content/index.ts'
 import { scriptsOf } from '../src/content/types.ts'
 import { askAgain, audioName, letterWords, spokenTexts } from '../src/speech/audio.ts'
 import { SPEAKER, plain } from './speaker.ts'
@@ -94,7 +94,7 @@ const wordVoice = (text: string) => (woman.includes(plain(text)) ? WORD_VOICES[0
 
 /** Who says each text. */
 export const CAST: Record<string, { text: string; voice: string }> = Object.fromEntries([
-  ...[...spokenTexts(BLOCKS), ...letterWords(COURSE.letters.lessons)].map(text => ({ text, voice: wordVoice(text) })),
+  ...[...spokenTexts(BLOCKS, EXTRAS), ...letterWords(COURSE.letters.lessons)].map(text => ({ text, voice: wordVoice(text) })),
   ...BLOCKS.flatMap(b => b.conversation.map(l => ({ text: l.who === 'them' ? l.text : l.answer, voice: talkVoices(b.id)[l.who] }))),
   ...CALLS.flatMap(c => {
     const [caller, learner] = CALL_VOICES[c.id]!

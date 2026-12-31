@@ -1,17 +1,18 @@
 import { COURSE } from '#course'
+import type { Extra } from './extra.ts'
 import type { Block, Gap, Item } from './types.ts'
 import { itemsOf } from './types.ts'
 
 export { COURSE }
-export const { blocks: BLOCKS, calls: CALLS, verbs: VERBS } = COURSE
+export const { blocks: BLOCKS, calls: CALLS, extras: EXTRAS, verbs: VERBS } = COURSE
 
 export type Catalog = { blocks: Block[]; items: ReadonlyMap<string, Item>; gaps: ReadonlyMap<string, Gap> }
-export const makeCatalog = (blocks: Block[]): Catalog => ({
+export const makeCatalog = (blocks: Block[], extras: Extra[] = []): Catalog => ({
   blocks,
   items: new Map(blocks.flatMap(b => itemsOf(b).map(i => [i.id, i] as const))),
-  gaps: new Map(blocks.flatMap(b => b.grammar.gaps.map(g => [g.id, g] as const))),
+  gaps: new Map([...blocks.map(b => b.grammar), ...extras].flatMap(l => l.gaps.map(g => [g.id, g] as const))),
 })
-export const CATALOG = makeCatalog(BLOCKS)
+export const CATALOG = makeCatalog(BLOCKS, EXTRAS)
 export const ITEMS = CATALOG.items
 export const GAPS = CATALOG.gaps
 

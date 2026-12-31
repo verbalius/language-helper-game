@@ -1,15 +1,16 @@
 import { existsSync, readFileSync } from 'node:fs'
-import { BLOCKS, CALLS, COURSE, VERBS } from '../src/content/index.ts'
+import { BLOCKS, CALLS, COURSE, EXTRAS, VERBS } from '../src/content/index.ts'
 import type { Course, VerbInfo } from '../src/content/course.ts'
-import { itemsOf, scriptsOf, type Block, type Call } from '../src/content/types.ts'
+import type { Extra } from '../src/content/extra.ts'
+import { itemsOf, scriptsOf, type Block, type Call, type Gap } from '../src/content/types.ts'
 import { englishProblems, portugueseProblems, ukrainianProblems } from './language-checks.ts'
 
 /** Optional private list (hashes of words to keep out of the texts), one per line. */
 const AVOID_FILE = '.superpowers/avoid.txt'
 
-type Options = { complete: boolean; avoid?: string[]; calls?: Call[]; course?: Course['id'] }
+type Options = { complete: boolean; avoid?: string[]; calls?: Call[]; extras?: Extra[]; course?: Course['id'] }
 
-export function checkContent(blocks: Block[], verbs: Pick<VerbInfo, 'inf'>[], { complete, avoid = [], calls = [], course = 'pt' }: Options): string[] {
+export function checkContent(blocks: Block[], verbs: Pick<VerbInfo, 'inf'>[], { complete, avoid = [], calls = [], extras = [], course = 'pt' }: Options): string[] {
   const problems: string[] = []
   const ids = new Set<string>()
   const wordOwner = new Map<string, string>()
@@ -31,6 +32,16 @@ export function checkContent(blocks: Block[], verbs: Pick<VerbInfo, 'inf'>[], { 
       if (i % 2) checkLanguage(where, [part])
       else for (const problem of portugueseProblems(part, avoid)) problems.push(`${where}: ${problem}`)
     }))
+  }
+
+  const checkGaps = (gaps: Gap[]) => {
+    for (const g of gaps) {
+      claimId(g.id)
+      if (g.text.split('___').length !== 2) problems.push(`${g.id}: needs exactly one ___`)
+      if (course === 'uk') checkExplanation(g.id, [g.meaning])
+      if (!g.answer.trim() || !g.meaning.trim()) problems.push(`${g.id}: empty field`)
+      checkLanguage(g.id, [g.text.replace('___', g.answer)])
+    }
   }
 
   for (const b of blocks) {
@@ -61,13 +72,7 @@ export function checkContent(blocks: Block[], verbs: Pick<VerbInfo, 'inf'>[], { 
       checkLanguage(i.id, [i.text, i.example.text, ...(i.alts ?? [])])
       checkExplanation(i.id, [i.note ?? '', ...(course === 'uk' ? [i.meaning, i.example.meaning] : [])])
     }
-    for (const g of b.grammar.gaps) {
-      claimId(g.id)
-      if (g.text.split('___').length !== 2) problems.push(`${g.id}: needs exactly one ___`)
-      if (course === 'uk') checkExplanation(g.id, [g.meaning])
-      if (!g.answer.trim() || !g.meaning.trim()) problems.push(`${g.id}: empty field`)
-      checkLanguage(g.id, [g.text.replace('___', g.answer)])
-    }
+    checkGaps(b.grammar.gaps)
     checkExplanation(`${name} grammar`, b.grammar.body)
 
     const turns = b.conversation.filter(l => l.who === 'you').length
@@ -79,6 +84,16 @@ export function checkContent(blocks: Block[], verbs: Pick<VerbInfo, 'inf'>[], { 
       if (l.who === 'you' && l.options && !l.options.includes(l.answer)) problems.push(`${where}: options don't include the answer`)
       checkLanguage(where, l.who === 'them' ? [l.text] : [l.answer, ...(l.alts ?? [])])
     })
+  }
+
+  for (const x of extras) {
+    if (x.gaps.length < 10) problems.push(`${x.id}: ${x.gaps.length} gaps, expected at least 10`)
+    if (!x.title || !x.body.length) problems.push(`${x.id}: missing title or explanation`)
+    if (!blocks.some(b => b.id === x.after)) problems.push(`${x.id}: no block ${x.after}`)
+    for (const v of x.verbs ?? []) if (!verbNames.has(v)) problems.push(`${x.id}: ${v} is missing from VERBS`)
+    checkGaps(x.gaps)
+    checkExplanation(x.id, x.body)
+    checkLanguage(x.id, (x.tables ?? []).flatMap(t => t.rows.flat()))
   }
 
   for (const c of calls) {
@@ -111,7 +126,7 @@ export function checkContent(blocks: Block[], verbs: Pick<VerbInfo, 'inf'>[], { 
 
 if (import.meta.main) {
   const avoid = existsSync(AVOID_FILE) ? readFileSync(AVOID_FILE, 'utf8').split('\n').filter(Boolean) : []
-  const problems = checkContent(BLOCKS, VERBS, { avoid, complete: process.argv.includes('--complete'), calls: CALLS, course: COURSE.id })
+  const problems = checkContent(BLOCKS, VERBS, { avoid, complete: process.argv.includes('--complete'), calls: CALLS, extras: EXTRAS, course: COURSE.id })
   problems.forEach(p => console.error(p))
   console.log(problems.length ? `${problems.length} problem(s)` : `content ok: ${BLOCKS.length} block(s)`)
   process.exitCode = problems.length ? 1 : 0

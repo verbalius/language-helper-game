@@ -1,5 +1,6 @@
 import { shuffle } from './shuffle.ts'
 import { CATALOG, type Catalog } from '../content/index.ts'
+import type { Extra } from '../content/extra.ts'
 import type { Block, Item } from '../content/types.ts'
 import type { CardKey, Progress } from './progress.ts'
 import { dueKeys } from './schedule.ts'
@@ -8,7 +9,9 @@ export type Exercise =
   | { type: 'meet'; itemId: string }
   | { type: 'choose'; itemId: string; options: string[] }
   | { type: 'type' | 'say' | 'listen' | 'read'; itemId: string }
-  | { type: 'gap'; gapId: string }
+  | { type: 'gap'; gapId: string; /** The tense the lesson is about. */ tense?: string }
+  /** A form from the verb's table. Practice only: it gets no card. */
+  | { type: 'verb'; inf: string; tense: string; row: number; who: string }
 export type Ctx = { hideVulgar: boolean; random: () => number }
 
 /** Longer texts are said aloud; typing them on a phone tests patience, not the language. */
@@ -36,6 +39,9 @@ export function wordSession(block: Block, group: 0 | 1 | 2 | 3, ctx: Ctx): Exerc
 export const grammarSession = (block: Block, ctx: Ctx): Exercise[] =>
   shuffle(block.grammar.gaps, ctx.random).map(g => ({ type: 'gap', gapId: g.id }))
 
+/** In order, as the sentences may tell a story. */
+export const extraSession = ({ gaps, tense }: Extra): Exercise[] => gaps.map(g => ({ type: 'gap', gapId: g.id, tense }))
+
 export function phraseSession(block: Block, ctx: Ctx): Exercise[] {
   const items = [...block.phrases, block.saying, ...block.slang].filter(i => !(ctx.hideVulgar && i.label === 'vulgar'))
   const practice = (i: Item): Exercise => {
@@ -58,4 +64,4 @@ export function reviewSession(p: Progress, now: Date, cat: Catalog = CATALOG): E
 export const requeue = (queue: Exercise[], failed: Exercise): Exercise[] => [...queue, failed]
 export const isProduction = (e: Exercise) => e.type === 'type' || e.type === 'say' || e.type === 'gap'
 export const keyOf = (e: Exercise): CardKey =>
-  e.type === 'gap' ? `${e.gapId}:prod` : e.type === 'listen' || e.type === 'read' ? `${e.itemId}:rec` : `${e.itemId}:prod`
+  e.type === 'gap' ? `${e.gapId}:prod` : e.type === 'verb' ? `${e.inf}/${e.tense}/${e.row}:prod` : e.type === 'listen' || e.type === 'read' ? `${e.itemId}:rec` : `${e.itemId}:prod`

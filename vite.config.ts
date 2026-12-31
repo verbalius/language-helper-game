@@ -60,6 +60,16 @@ export default defineConfig({
         }],
       },
     }),
+    {
+      name: 'no-manifest-for-iphones',
+      enforce: 'post',
+      transformIndexHtml: {
+        order: 'post',
+        // iPhones keep the first manifest they see, and theirs has to hold the progress: see src/ui/carry.ts.
+        handler: html => html.replace(/<link rel="manifest" href="([^"]+)"[^>]*>/, (_, href: string) =>
+          `<script>if(!(/iPhone|iPad/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)){const l=document.createElement('link');l.rel='manifest';l.href='${href}';document.head.append(l)}</script>`),
+      },
+    },
   ],
   test: { include: ['tests/**/*.test.ts'] },
 })

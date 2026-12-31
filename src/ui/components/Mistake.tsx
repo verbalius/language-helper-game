@@ -27,9 +27,9 @@ const UNLIKE: Mistake['kind'][] = ['other', 'word', 'order']
 const Marked = ({ parts }: { parts: Part[] }) => <>{parts.map((p, i) => (p.wrong ? <mark key={i}>{p.text}</mark> : p.text))}</>
 
 /** The verdict on a typed answer, with the wrong letters marked and the kind of mistake named. */
-export function TypedFeedback({ check, typed, answers, meaning, show = s => s }: { check: Check; typed: string; answers: string[]; meaning?: string; show?: (answer: string) => string }) {
+export function TypedFeedback({ check, typed, answers, meaning, tense, show = s => s }: { check: Check; typed: string; answers: string[]; meaning?: string; tense?: string; show?: (answer: string) => string }) {
   // For "almost right", compare with the answer that was accepted.
-  const found = explain(typed, check.verdict === 'wrong' ? answers : [check.expected], LANGUAGE)
+  const found = explain(typed, check.verdict === 'wrong' ? answers : [check.expected], { ...LANGUAGE, tense })
   const answer = show(found?.expected ?? check.expected)
   const plain = (text: string): Part[] => [{ text, wrong: false }]
   const [mine, right] = !found || UNLIKE.includes(found.mistake.kind) ? [plain(typed.trim()), plain(answer)] : difference(typed.trim(), answer)

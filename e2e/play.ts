@@ -1,11 +1,18 @@
 import { expect, type Page } from '@playwright/test'
-import { BLOCKS, makeCatalog } from '../src/content/index.ts'
+import { BLOCKS, EXTRAS, makeCatalog } from '../src/content/index.ts'
+import { extrasIn } from '../src/content/extra.ts'
+import { EXTRAS as EN_EXTRAS } from '../src/courses/en/extras.ts'
+import { EXTRAS as UK_EXTRAS } from '../src/courses/uk/extras.ts'
 import { BLOCKS as EN_BLOCKS } from '../src/courses/en/blocks/index.ts'
 import { BLOCKS as UK_BLOCKS } from '../src/courses/uk/blocks/index.ts'
 
 /** The blocks behind the page that is open. */
 const blocksOf = (page: Page) => (page.url().includes('/uk/') ? UK_BLOCKS : page.url().includes('/en/') ? EN_BLOCKS : BLOCKS)
-const catalogs = new Map([BLOCKS, UK_BLOCKS, EN_BLOCKS].map(b => [b, makeCatalog(b)]))
+const catalogs = new Map([
+  [BLOCKS, makeCatalog(BLOCKS, EXTRAS)],
+  [UK_BLOCKS, makeCatalog(UK_BLOCKS, extrasIn(UK_EXTRAS, ['pt', 'en'], 'pt'))],
+  [EN_BLOCKS, makeCatalog(EN_BLOCKS, extrasIn(EN_EXTRAS, ['uk', 'pt'], 'uk'))],
+])
 
 export async function noSidewaysScroll(page: Page) {
   const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)

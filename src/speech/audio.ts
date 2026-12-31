@@ -2,17 +2,18 @@ import { COURSE } from '#course'
 import { AUDIO_CACHES } from './cache.ts'
 import { phaseOf, silence, take, type Turn } from './playing.ts'
 import type { LetterLesson } from '../content/course.ts'
+import type { Extra } from '../content/extra.ts'
 import { itemsOf, scriptsOf, type Block, type Call, type Gap } from '../content/types.ts'
 
 /** The whole sentence of a gap exercise, without the hint in brackets that some have. */
 export const spokenGap = (g: Gap) => g.text.replace('___', g.answer).replace(/\s*\([^)]*\)/g, '')
 
 /** Every text in the language taught that the app can say, once each. */
-export const spokenTexts = (blocks: Block[]): string[] => [...new Set(blocks.flatMap(b => [
+export const spokenTexts = (blocks: Block[], extras: Extra[] = []): string[] => [...new Set([...blocks.flatMap(b => [
   ...itemsOf(b).flatMap(i => [i.text, i.example.text]),
   ...b.grammar.gaps.map(spokenGap),
   ...b.conversation.map(l => (l.who === 'them' ? l.text : l.answer)),
-]))]
+]), ...extras.flatMap(x => x.gaps.map(spokenGap))])]
 
 export const letterWords = (lessons: LetterLesson[]): string[] => [...new Set(lessons.flatMap(l => l.letters.map(x => x.word)))]
 

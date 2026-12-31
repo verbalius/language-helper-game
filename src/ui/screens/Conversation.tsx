@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { KNOWN_FORMS } from '../../content/index.ts'
+import { EXTRAS, KNOWN_FORMS } from '../../content/index.ts'
 import type { Block, Line } from '../../content/types.ts'
 import { checkAnswer, type Check } from '../../core/answer.ts'
 import { finishConversation, PASS_MARK } from '../../core/path.ts'
@@ -62,6 +62,7 @@ export function Conversation({ block }: { block: Block }) {
         <div class="actions">
           {!passed && <button class="btn" onClick={() => { setResult(undefined); setCorrect(0); setAt(lines.findIndex(l => l.who === 'you')) }}>{S.tryAgain}</button>}
           <a class={passed ? 'btn' : 'btn second'} href="#/">{S.home}</a>
+          {passed && EXTRAS.filter(x => x.after === block.id).map(x => <a key={x.id} class="btn second" href={`#/forms/${x.id}`}>{S.forms.newLesson(x.title)}</a>)}
           <a class="btn second" href={`#/block/${block.id}/ai`}>{S.ai.talk}</a>
         </div>
         {passed && <StudyTime />}

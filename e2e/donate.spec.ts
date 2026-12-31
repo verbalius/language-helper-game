@@ -177,7 +177,7 @@ test('when everything is recorded, the bar turns green with a tick and the space
   await page.evaluate('move(list.length - 2)')
   await page.keyboard.press('Space')
   await page.keyboard.press('Space')
-  await page.waitForTimeout(5700)
+  await page.waitForTimeout(7500)
   await page.keyboard.press('Space')
   await expect(page.locator('#count')).toContainText('Записано 30 з 30,')
   await expect(page.locator('#tick')).toBeVisible()

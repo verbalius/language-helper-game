@@ -1,0 +1,175 @@
+import type { ExtraSource } from '../../content/extra.ts'
+
+export const EXTRAS: ExtraSource<'uk' | 'pt'>[] = [
+  {
+    id: 'x-pronouns', after: 5,
+    tables: [
+      [['I', 'me'], ['you', 'you'], ['he', 'him'], ['she', 'her'], ['it', 'it'], ['we', 'us'], ['they', 'them']],
+      [['I', 'my'], ['you', 'your'], ['he', 'his'], ['she', 'her'], ['it', 'its'], ['we', 'our'], ['they', 'their']],
+      [['I', 'mine'], ['you', 'yours'], ['he', 'his'], ['she', 'hers'], ['we', 'ours'], ['they', 'theirs']],
+      [['I', 'myself'], ['you', 'yourself, yourselves'], ['he', 'himself'], ['she', 'herself'], ['it', 'itself'], ['we', 'ourselves'], ['they', 'themselves']],
+    ],
+    told: {
+      uk: {
+        title: 'I, me, my, mine: як змінюється особа',
+        body: [
+          'Після дієслова чи прийменника *I* стає *me*: *Help me. Come with me.* Форма одна на «мене», «мені» й «мною».',
+          '*My* стоїть перед предметом: *my phone*. *Mine* – замість нього: *This phone is mine.*',
+          '*His* – його, *her* – її, *their* – їхній. Рід залежить від власника, а не від речі: *her brother* – «її брат».',
+          '*Its* без апострофа – «його, її» про річ чи тварину. *It’s* – це *it is*.',
+          '*Myself* – коли дія повертається до того, хто діє: *I cut myself.* – «Я порізався». Або коли зроблено самотужки: *I did it myself.*',
+        ],
+        tables: ['Кого? Кому?', 'Чий? (перед предметом)', 'Чий? (без предмета)', 'Себе, сам'],
+      },
+      pt: {
+        title: 'I, me, my, mine: como muda a pessoa',
+        body: [
+          'Depois de um verbo ou de uma preposição, *I* passa a *me*: *Help me. Come with me.* A mesma forma serve para «me», «mim» e «comigo».',
+          '*My* vem antes da coisa: *my phone*. *Mine* fica no lugar dela: *This phone is mine.*',
+          '*His* é «dele», *her* «dela», *their* «deles». O género é o do dono, não o da coisa: *her brother* – «o irmão dela».',
+          '*Its*, sem apóstrofo, é o possessivo de coisas e animais. *It’s* quer dizer *it is*.',
+          '*Myself* usa-se quando a ação volta a quem a faz: *I cut myself.* – «Cortei-me». Ou quando se faz algo sozinho: *I did it myself.*',
+        ],
+        tables: ['Quem? A quem?', 'De quem? (antes da coisa)', 'De quem? (sem a coisa)', 'A si próprio'],
+      },
+    },
+    gaps: [
+      ['Can you help ___?', 'me', 'I', 'Можеш мені допомогти?', 'Podes ajudar-me?'],
+      ['I don’t know ___.', 'him', 'he', 'Я його не знаю.', 'Não o conheço.'],
+      ['This is ___ phone, not yours.', 'my', 'I', 'Це мій телефон, а не твій.', 'Este é o meu telemóvel, não o teu.'],
+      ['That bag is ___.', 'hers', 'she', 'Та сумка – її.', 'Aquele saco é dela.'],
+      ['Give ___ the keys, please.', 'them', 'they', 'Дай їм ключі, будь ласка.', 'Dá-lhes as chaves, por favor.'],
+      ['Is this ___ coat?', 'your', 'you', 'Це твоє пальто?', 'Este casaco é teu?'],
+      ['They live with ___ parents.', 'their', 'they', 'Вони живуть зі своїми батьками.', 'Eles vivem com os pais.'],
+      ['The dog hurt ___ leg.', 'its', 'it', 'Собака поранив лапу.', 'O cão magoou a pata.'],
+      ['This table is ___.', 'ours', 'we', 'Цей столик – наш.', 'Esta mesa é nossa.'],
+      ['She told ___ a secret.', 'us', 'we', 'Вона розповіла нам таємницю.', 'Ela contou-nos um segredo.'],
+      ['I cut ___ this morning.', 'myself', 'I', 'Я порізався сьогодні вранці.', 'Cortei-me esta manhã.'],
+      ['They did it ___.', 'themselves', 'they', 'Вони зробили це самі.', 'Eles fizeram isso sozinhos.'],
+    ],
+  },
+  {
+    id: 'x-had', after: 14, tense: 'pastPerfect', verbs: ['see', 'leave', 'go'],
+    told: {
+      uk: {
+        title: 'Had done: що сталося ще раніше',
+        body: [
+          'Коли в минулому було дві події, раніша стоїть у формі *had* + третя форма: *The train had left when I arrived.* – «Коли я прийшов, поїзд уже поїхав».',
+          'Порівняйте: *The train left when I arrived.* – він рушив саме тоді, коли я прийшов.',
+          '*Had* однакове для всіх осіб. Заперечення – *hadn’t*, запитання – *Had you…?*',
+          'Поруч часто є *already* – «уже», *never* – «ніколи», *before* – «раніше», *by the time* – «на той час, як».',
+          'Якщо порядок подій і так ясний, досить простого минулого: *I got up and had breakfast.*',
+        ],
+      },
+      pt: {
+        title: 'Had done: o que tinha acontecido antes',
+        body: [
+          'É o «tinha feito» português: *had* + particípio. *The train had left when I arrived.* – «O comboio tinha partido quando cheguei».',
+          'Compare: *The train left when I arrived.* – partiu nesse preciso momento.',
+          '*Had* é igual para todas as pessoas. Na negativa, *hadn’t*; na pergunta, *Had you…?*',
+          'Aparece muito com *already* – «já», *never* – «nunca», *before* – «antes», *by the time* – «quando».',
+          'Se a ordem já é clara, basta o passado simples: *I got up and had breakfast.*',
+        ],
+      },
+    },
+    gaps: [
+      ['The train ___ left when I arrived.', 'had', 'have', 'Коли я прийшов, поїзд уже поїхав.', 'O comboio tinha partido quando cheguei.'],
+      ['She had never ___ the sea.', 'seen', 'see', 'Вона ніколи раніше не бачила моря.', 'Ela nunca tinha visto o mar.'],
+      ['We were hungry because we hadn’t ___.', 'eaten', 'eat', 'Ми були голодні, бо не їли.', 'Estávamos com fome porque não tínhamos comido.'],
+      ['I realised I had ___ my keys.', 'forgotten', 'forget', 'Я зрозумів, що забув ключі.', 'Percebi que me tinha esquecido das chaves.'],
+      ['When we got there, the film had already ___.', 'started', 'start', 'Коли ми прийшли, фільм уже почався.', 'Quando chegámos, o filme já tinha começado.'],
+      ['He ___ finished, so he went home.', 'had', 'have', 'Він закінчив, тому пішов додому.', 'Ele tinha acabado, por isso foi para casa.'],
+      ['They had ___ each other for years.', 'known', 'know', 'Вони знали одне одного вже багато років.', 'Eles já se conheciam há anos.'],
+      ['Had you ___ there before?', 'been', 'be', 'Ви бували там раніше?', 'Já lá tinhas estado?'],
+      ['I ___ read the book, so I didn’t understand the film.', 'hadn’t', 'not have', 'Я не читав книжки, тому не зрозумів фільму.', 'Não tinha lido o livro, por isso não percebi o filme.', ['had not']],
+      ['She was tired because she had ___ badly.', 'slept', 'sleep', 'Вона була втомлена, бо погано спала.', 'Ela estava cansada porque tinha dormido mal.'],
+      ['After he had ___, we started to laugh.', 'left', 'leave', 'Коли він пішов, ми почали сміятися.', 'Depois de ele sair, começámos a rir.'],
+      ['It was the worst mistake I had ever ___.', 'made', 'make', 'Це була найгірша помилка в моєму житті.', 'Foi o pior erro que alguma vez tinha cometido.'],
+    ],
+  },
+  {
+    id: 'x-story', after: 15,
+    told: {
+      uk: {
+        title: 'Як розповісти історію',
+        body: [
+          'Події, що йдуть одна за одною, – *past simple*: *The car stopped. A man came.*',
+          'Тло, що тривало, – *past continuous*: *It was snowing. We were driving home.*',
+          'Те, що сталося ще до цього, – *had* + третя форма: *We had forgotten to buy petrol.*',
+          'Те, що триває дотепер, – *present perfect*: *We have been friends ever since.* – «Відтоді ми друзі».',
+          'Слова, що ведуть слухача: *one night* – «одного вечора», *suddenly* – «раптом», *while* – «поки», *then* – «потім», *in the end* – «зрештою».',
+          'Нижче одна історія, речення за реченням.',
+        ],
+      },
+      pt: {
+        title: 'Contar uma história',
+        body: [
+          'Os acontecimentos seguidos ficam no *past simple*: *The car stopped. A man came.*',
+          'O cenário, o que estava a decorrer, fica no *past continuous*: *It was snowing. We were driving home.*',
+          'O que tinha acontecido antes leva *had* + particípio: *We had forgotten to buy petrol.*',
+          'O que dura até hoje fica no *present perfect*: *We have been friends ever since.* – «Somos amigos desde então».',
+          'Palavras que guiam quem ouve: *one night* – «uma noite», *suddenly* – «de repente», *while* – «enquanto», *then* – «depois», *in the end* – «no fim».',
+          'Em baixo está uma história, frase a frase.',
+        ],
+      },
+    },
+    gaps: [
+      ['It was a cold night and it ___ snowing.', 'was', 'be', 'Була холодна ніч, ішов сніг.', 'Era uma noite fria e estava a nevar.'],
+      ['We ___ driving home from a party.', 'were', 'be', 'Ми їхали додому з вечірки.', 'Voltávamos de carro de uma festa.'],
+      ['Suddenly the car ___.', 'stopped', 'stop', 'Раптом машина зупинилася.', 'De repente, o carro parou.'],
+      ['We ___ forgotten to buy petrol!', 'had', 'have', 'Ми забули купити бензину!', 'Tínhamo-nos esquecido de meter gasolina!'],
+      ['While my brother was calling for help, I ___ a light.', 'saw', 'see', 'Поки брат кликав на допомогу, я побачив світло.', 'Enquanto o meu irmão pedia ajuda, vi uma luz.'],
+      ['An old man was ___ towards us.', 'walking', 'walk', 'До нас ішов старий чоловік.', 'Um senhor de idade vinha na nossa direção.'],
+      ['He ___ us to his house.', 'took', 'take', 'Він повів нас до свого дому.', 'Ele levou-nos para casa dele.'],
+      ['His wife had just ___ some soup.', 'made', 'make', 'Його дружина щойно зварила суп.', 'A mulher dele tinha acabado de fazer sopa.'],
+      ['We ate, talked and ___ for hours.', 'laughed', 'laugh', 'Ми годинами їли, розмовляли й сміялися.', 'Comemos, conversámos e rimos durante horas.'],
+      ['By morning the snow had ___.', 'stopped', 'stop', 'До ранку сніг припинився.', 'De manhã já tinha parado de nevar.'],
+      ['The man ___ us some petrol and we drove home.', 'gave', 'give', 'Чоловік дав нам бензину, і ми поїхали додому.', 'O homem deu-nos gasolina e fomos para casa.'],
+      ['We have ___ friends ever since.', 'been', 'be', 'Відтоді ми друзі.', 'Somos amigos desde então.'],
+    ],
+  },
+  {
+    id: 'x-times', after: 17,
+    tables: [
+      [['every day', 'I work'], ['now', 'I’m working'], ['yesterday', 'I worked'], ['when you called', 'I was working'], ['since May', 'I’ve worked'], ['tomorrow', 'I’ll work, I’m going to work']],
+      [['every day', 'she works'], ['now', 'she’s working'], ['yesterday', 'she worked'], ['when you called', 'she was working'], ['since May', 'she’s worked'], ['tomorrow', 'she’ll work, she’s going to work']],
+      [['every day', 'they go'], ['now', 'they’re going'], ['yesterday', 'they went'], ['when you called', 'they were going'], ['since May', 'they’ve gone'], ['tomorrow', 'they’ll go, they’re going to go']],
+    ],
+    told: {
+      uk: {
+        title: 'Учора, зараз, завтра: одне дієслово в усіх часах',
+        body: [
+          'Час підказує обставина: *every day* – *present simple*, *now* – *continuous*, *yesterday* – *past simple*, *since, for* – *present perfect*, *tomorrow* – *will* або *going to*.',
+          'Особа змінює мало: у теперішньому *he, she, it* додають *-s*, а *have* стає *has*. *Was* – для *I, he, she, it*, *were* – для решти.',
+          'У запитанні та запереченні час показує допоміжне слово, а дієслово лишається простим: *Did she go? She didn’t go.*',
+          'Прочитайте таблиці вголос, а потім поставте на це місце інше дієслово.',
+        ],
+        tables: ['I, work', 'she, work', 'they, go (неправильне)'],
+      },
+      pt: {
+        title: 'Ontem, agora, amanhã: um verbo em todos os tempos',
+        body: [
+          'O tempo vê-se pela pista: *every day* – *present simple*, *now* – *continuous*, *yesterday* – *past simple*, *since, for* – *present perfect*, *tomorrow* – *will* ou *going to*.',
+          'A pessoa muda pouco: no presente, *he, she, it* levam *-s*, e *have* passa a *has*. *Was* é para *I, he, she, it*, e *were* para as outras.',
+          'Nas perguntas e negativas, é o auxiliar que mostra o tempo, e o verbo fica na forma simples: *Did she go? She didn’t go.*',
+          'Leia as tabelas em voz alta e depois troque o verbo por outro.',
+        ],
+        tables: ['I, work', 'she, work', 'they, go (irregular)'],
+      },
+    },
+    gaps: [
+      ['She ___ up at seven every day.', 'gets', 'get', 'Вона щодня встає о сьомій.', 'Ela levanta-se às sete todos os dias.'],
+      ['Yesterday she ___ up at nine.', 'got', 'get', 'Учора вона встала о дев’ятій.', 'Ontem ela levantou-se às nove.'],
+      ['Tomorrow she ___ going to get up at six.', 'is', 'be', 'Завтра вона встане о шостій.', 'Amanhã ela vai levantar-se às seis.', ['’s']],
+      ['What are they ___ now?', 'doing', 'do', 'Що вони зараз роблять?', 'O que é que eles estão a fazer agora?'],
+      ['What ___ they doing when you called?', 'were', 'be', 'Що вони робили, коли ти зателефонував?', 'O que é que eles estavam a fazer quando ligaste?'],
+      ['What ___ they do last night?', 'did', 'do', 'Що вони робили вчора ввечері?', 'O que é que eles fizeram ontem à noite?'],
+      ['He ___ to work by bus every day.', 'goes', 'go', 'Він щодня їздить на роботу автобусом.', 'Ele vai de autocarro para o trabalho todos os dias.'],
+      ['Yesterday he ___ to work on foot.', 'went', 'go', 'Учора він пішов на роботу пішки.', 'Ontem ele foi a pé para o trabalho.'],
+      ['He isn’t at home: he has ___ to work.', 'gone', 'go', 'Його немає вдома: він пішов на роботу.', 'Ele não está em casa: foi trabalhar.'],
+      ['We ___ in Kyiv when I was a child.', 'lived', 'live', 'Ми жили в Києві, коли я був малим.', 'Vivíamos em Kiev quando eu era criança.'],
+      ['We ___ lived here for five years.', 'have', 'have', 'Ми живемо тут уже п’ять років.', 'Vivemos aqui há cinco anos.'],
+      ['If I have time, I ___ call you tonight.', 'will', 'will / would', 'Якщо матиму час, подзвоню тобі ввечері.', 'Se tiver tempo, ligo-te hoje à noite.'],
+    ],
+  },
+]

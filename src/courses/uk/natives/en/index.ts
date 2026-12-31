@@ -12,8 +12,8 @@ export { ENGLISH_SCRIPT_STRINGS as SCRIPT_STRINGS } from '../../../english-strin
 export const STRINGS = englishStrings('Ukrainian', {
   callRepeat: S.callRepeat,
   levels: ['Everyday life', 'What happened', 'People and places', 'Plans and advice', 'Opinions'],
-  tenses: { present: 'Present', past: 'Past', future: 'Future', imperative: 'Imperative' },
-  voiceCredit: 'The voices are artificial, spoken by Pokka (Apache 2.0). Woman: OpenTTS Ukrainian by Yehor Smoliakov (Apache 2.0). Man: a copy of a donated voice.',
+  tenses: { present: 'Present', past: 'Past', future: 'Future', imperative: 'Imperative', conditional: 'Conditional (би)' },
+  voiceCredit: 'The voices are artificial, spoken by Pokka (Apache 2.0). Both, the woman’s and the man’s, are copies of donated voices.',
 })
 export const LETTER_STRINGS: Letters['strings'] = {
   ...englishLetterStrings({

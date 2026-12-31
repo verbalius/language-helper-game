@@ -1,14 +1,14 @@
-import type { ComponentChildren } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import { COURSE } from '../../content/index.ts'
 import type { Native } from '../../content/native.ts'
 import { courseOf, nativeIn } from '../../storage/backup.ts'
 import { CLIENT_ID, loadSignIn } from '../../storage/drive.ts'
 import { restoreFromDrive } from '../cloud.ts'
-import { canInstall, guideSeen, install, isAndroid, isInstalled, isIos, onInstallOffer, rememberGuide } from '../install.ts'
+import { guideSeen, isAndroid, isInstalled, isIos, rememberGuide } from '../install.ts'
 import { chosenText, handOver, useRestore } from '../restore.ts'
 import { flushed, go } from '../state.ts'
 import { WORDS, type Words } from '../start-words.ts'
+import { InstallGuide } from './InstallGuide.tsx'
 import { address, find, Flag, isLanguage, LANGUAGES, nativeFor, preferred, sharedPage } from './LanguageSwitch.tsx'
 
 /** For the first visit: the language to learn, then the learner's own. Changing one's own language begins at the second question. */
@@ -29,6 +29,7 @@ export function StartScreen({ change }: { change?: boolean }) {
               ? LANGUAGES.filter(l => l.id !== course).map(l => <a key={l.id} class="btn second" data-native={l.id} lang={l.lang} href={address(course, l.id)}><Flag of={l.id} />{WORDS[l.id].names[l.id]}</a>)
               : LANGUAGES.map(l => <button key={l.id} type="button" class="btn second" data-course={l.id} onClick={() => setCourse(l.id)}><Flag of={l.id} />{words.names[l.id]}</button>)}
           </div>
+          {!change && !course && isIos() && isInstalled() && <p class="note" data-learned-before>{words.learnedBefore}</p>}
           {course
             ? <button type="button" class="btn quiet" data-back onClick={() => setCourse(undefined)}>{words.back}</button>
             : <Extras words={words} id={id} onDrive={() => setStep('drive')} />}
@@ -83,32 +84,6 @@ function DriveRestore({ words, id, onBack }: { words: Words; id: Native; onBack:
       <button type="button" class="btn" data-drive-restore disabled={state === 'busy'} onClick={() => void start()}>{state === 'busy' ? words.driveBusy : words.driveOpen}</button>
       {state !== 'idle' && state !== 'busy' && <p class="note bad" role="alert">{words.driveProblem[state]}</p>}
       <button type="button" class="btn quiet" data-back onClick={onBack}>{words.goBack}</button>
-    </>
-  )
-}
-
-const ShareIcon = () => <svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 10H5v11h14V10h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
-
-function InstallGuide({ words, onDone }: { words: Words; onDone: () => void }) {
-  const [offered, setOffered] = useState(canInstall)
-  const [installed, setInstalled] = useState(false)
-  useEffect(() => onInstallOffer(() => setOffered(true)), [])
-  const ios = isIos()
-  const steps: ComponentChildren[] = ios ? words.installIos : words.installAndroid
-  if (installed) return <p class="note good" role="status">{words.installed}</p>
-  return (
-    <>
-      <h1>{words.install}</h1>
-      <p>{words.installWhy} {ios && words.installFresh}</p>
-      {offered
-        ? <button type="button" class="btn" data-install onClick={() => void install().then(ok => ok ? (rememberGuide(), setInstalled(true)) : setOffered(false))}>{words.installNow}</button>
-        : (
-          <>
-            <ol class="steps-list" data-install-steps>{steps.map((s, i) => <li key={i}>{ios && i === 0 && <ShareIcon />}{s}</li>)}</ol>
-            <p class="soft">{words.installFrom}</p>
-          </>
-        )}
-      <button type="button" class="btn second" data-skip-install onClick={onDone}>{words.installSkip}</button>
     </>
   )
 }

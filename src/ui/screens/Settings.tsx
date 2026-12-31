@@ -8,6 +8,8 @@ import { StudyTime } from '../components/StudyTime.tsx'
 import { Page } from '../components/Page.tsx'
 import { DriveButton } from '../components/DriveButton.tsx'
 import { LanguageSwitch, sharedPage } from '../components/LanguageSwitch.tsx'
+import { isAndroid, isInstalled, isIos } from '../install.ts'
+import { WORDS } from '../start-words.ts'
 import { chosenText, useRestore } from '../restore.ts'
 import { startOver } from '../cloud.ts'
 import { go, useProgress } from '../state.ts'
@@ -59,6 +61,7 @@ export function Settings() {
           ))}
         </fieldset>
       )}
+      {(isIos() || isAndroid()) && !isInstalled() && <a class="btn second" href="#/install">{WORDS[COURSE.native].installButton}</a>}
       <StudyTime always />
       <Backup />
       <a class="btn second" href="#/ai">{S.ai.title}</a>

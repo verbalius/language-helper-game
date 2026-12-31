@@ -11,7 +11,7 @@ export const CALLS = withMore(FIRST_CALLS, MORE)
 export const STRINGS = englishStrings('Portuguese', {
   callRepeat: S.callRepeat,
   levels: ['Everyday life', 'What happened', 'How it used to be', 'Plans and advice', 'Opinions'],
-  tenses: { present: 'Present', preterite: 'Past, completed', imperfect: 'Past, ongoing', future: 'Future', conditional: 'Conditional (would)', presentSubjunctive: 'Present subjunctive' },
+  tenses: { present: 'Present', preterite: 'Past, completed', imperfect: 'Past, ongoing', future: 'Future', conditional: 'Conditional (would)', presentSubjunctive: 'Present subjunctive', pluperfect: 'Past perfect (tinha feito)', presentPerfect: 'Lately (tenho feito)', personalInfinitive: 'Personal infinitive (para fazermos)', futureSubjunctive: 'Future subjunctive (quando for)', imperfectSubjunctive: 'Past subjunctive (se fosse)' },
   voiceCredit: 'Voices: words and conversations are spoken by Pokka (Apache 2.0), which reproduces two donated voices. Calls: ‘tiny-voca PT-PT’ by joserui (Apache 2.0), ‘voice3’ and ‘voice4’ by TigreGotico (CC BY-NC 4.0) and ‘tugão’ by Piper (CC0).',
 })
 export const LETTER_STRINGS: Letters['strings'] = englishLetterStrings({

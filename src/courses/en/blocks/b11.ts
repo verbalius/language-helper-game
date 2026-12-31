@@ -53,6 +53,7 @@ export const b11: Block = {
       'Довга дія – тло, коротка її перериває: *I was playing when Grandma called me.*',
       'Дієслова *know, like, want* зазвичай не вживають з *-ing*: *I knew him*, а не *I was knowing him*.',
     ],
+    tense: 'pastContinuous',
     gaps: [
       gap(1, 'We ___ to play in the garden.', 'used', 'Колись ми гралися в саду.', 'use'),
       gap(2, 'I ___ sleeping when you called.', 'was', 'Я спав, коли ви зателефонували.', 'be'),

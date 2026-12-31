@@ -14,3 +14,6 @@ voice-test*
 # Recordings of real voices
 voices/*
 !voices/texts.md
+
+# Voice recordings from the donation page
+/*.zip

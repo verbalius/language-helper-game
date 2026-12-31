@@ -37,7 +37,7 @@ export function Runner({ exercises, review = false, onDone }: { exercises: Exerc
   const preview = review && !rated.has(key) ? previewDays(progress, key, new Date()) : undefined
   return (
     <Page bar={turn / (turn + queue.length)}>
-      <div class="exercise" key={turn} data-exercise={current.type} data-id={current.type === 'gap' ? current.gapId : current.itemId}>
+      <div class="exercise" key={turn} data-exercise={current.type} data-id={current.type === 'gap' ? current.gapId : current.type === 'verb' ? `${current.inf}/${current.tense}/${current.row}` : current.itemId}>
         <ExerciseView exercise={current} preview={preview} onResult={finish} />
       </div>
     </Page>

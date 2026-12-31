@@ -37,7 +37,7 @@ main.welcome { justify-content: center; }
 .welcome .actions { margin-top: 0; }
 .btn.quiet { background: none; color: var(--soft); }
 .flags { display: grid; grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); gap: .75rem; }
-.flags .btn { display: grid; justify-items: center; gap: .6rem; padding: .9rem .4rem; font-size: 1rem; }
+.flags .btn { display: grid; justify-items: center; gap: .6rem; padding: .9rem .2rem; font-size: clamp(.78rem, 3.7vw, 1rem); min-width: 0; }
 .flags svg { width: 100%; max-width: 6.5rem; border-radius: 6px; }
 .start-extras { display: grid; gap: .6rem; margin-top: 1rem; }
 .start-extras .btn { font-size: .95rem; line-height: 1.35; }
@@ -123,6 +123,7 @@ form .actions { margin-top: 0; padding-top: .4rem; }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
 .steps a { display: flex; justify-content: space-between; padding: 1rem; background: var(--glaze); text-decoration: none; font-weight: 600; border-left: 6px solid var(--cobalt); }
 .steps .soft { font-weight: 400; }
+.steps .locked { padding: 1rem; border-left: 6px solid var(--line); color: var(--soft); }
 .search { width: 100%; border: 2px solid var(--line); background: var(--glaze); color: var(--ink); border-radius: 10px; padding: .75rem .85rem; font: inherit; }
 .verbs details { background: var(--glaze); border-bottom: 1px solid var(--line); }
 .verbs summary { padding: .85rem 1rem; cursor: pointer; }
@@ -161,27 +162,33 @@ form .actions { margin-top: 0; padding-top: .4rem; }
 .letters { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; background: var(--line); }
 .letters button { width: 100%; display: grid; grid-template-columns: 4.5rem 1fr; align-items: center; gap: .75rem; padding: .7rem 1rem; background: var(--glaze); text-align: left; }
 .letter { font-size: 1.9rem; font-weight: 600; color: var(--cobalt); }
-/* The keys look and lie as on an iPhone. */
+/* The keys look and lie as on an iPhone: measured on a real one, 393 points wide. Low screens get lower keys. */
 .board {
-  --key: #fff; --key-text: #000; --key-dark: #abb0bc; --key-shadow: #888a8f; --tray: #d2d5dc; --go: #007aff;
-  position: sticky; bottom: 0; z-index: 3; display: grid; gap: 10px; margin: auto -1rem calc(-1 * max(1rem, env(safe-area-inset-bottom)));
-  padding: 9px 3px max(9px, env(safe-area-inset-bottom)); background: var(--tray); font-family: -apple-system, system-ui, 'Helvetica Neue', Roboto, sans-serif;
+  --key: #fff; --key-text: #000; --key-press: #c3c6cf; --tray: #dcdee4; --go: #007aff; --gap: 6px;
+  position: sticky; bottom: 0; z-index: 3; display: grid; gap: clamp(7px, 1.4svh, 12px); margin: auto -1rem calc(-1 * max(1rem, env(safe-area-inset-bottom)));
+  padding: clamp(10px, 2.9svh, 26px) 7px calc(max(10px, env(safe-area-inset-bottom)) + 4px); background: var(--tray); border-radius: 26px 26px 0 0;
+  font-family: -apple-system, system-ui, 'Helvetica Neue', Roboto, sans-serif;
 }
-@media (prefers-color-scheme: dark) { .board { --key: #6b6b6f; --key-text: #fff; --key-dark: #47474a; --key-shadow: #1c1c1e; --tray: #2c2c2e; --go: #0a84ff; } }
-@media (min-width: 31rem) { .board { border-radius: 12px 12px 0 0; } }
-.board .keys { display: flex; justify-content: center; gap: 5px; }
+.board[data-rows='4'] { padding-top: clamp(10px, 1.8svh, 16px); }
+@media (prefers-color-scheme: dark) { .board { --key: #6d6f7c; --key-text: #fff; --key-press: #4a4c59; --tray: #2c3041; --go: #0a84ff; } }
+.board .keys { display: flex; justify-content: center; gap: var(--gap); }
 .board .keys button {
-  flex: 0 0 calc((100% - 5px * (var(--widest) - 1)) / var(--widest)); padding: 0; min-width: 0; min-height: 42px; font-family: inherit; font-size: 1.4rem; font-weight: 400; line-height: 1;
-  color: var(--key-text); background: var(--key); border-radius: 5px; box-shadow: 0 1px 0 var(--key-shadow); touch-action: manipulation;
+  flex: 0 0 calc((100% - var(--gap) * (var(--columns) - 1)) / var(--columns)); padding: 0; min-width: 0; min-height: clamp(38px, 5.6svh, 48px); font-family: inherit; font-size: 1.5rem; font-weight: 400; line-height: 1;
+  color: var(--key-text); background: var(--key); border-radius: 8.5px; touch-action: manipulation;
 }
-.board .wide button { flex: 3 1 0; font-size: 1rem; }
-.board .keys .erase { flex-grow: 1; max-width: calc(200% / var(--widest)); background: var(--key-dark); }
-.board .wide .mark { flex: 0 0 11%; font-size: 1.4rem; }
-.board .wide .enter { flex-grow: 1; background: var(--go); color: #fff; }
-.board .wide .enter:disabled { background: var(--key-dark); color: var(--key-text); cursor: default; }
-.board .keys button:not(:disabled):active { scale: 1; background: var(--key-dark); }
-.board .keys .erase:active { background: var(--key); }
-html:has(.board) { scroll-padding-bottom: 17rem; }
+.board[data-rows='4'] .keys:first-child button { min-height: clamp(34px, 4.9svh, 42px); font-size: 1.3rem; }
+/* An empty place as wide as the delete key keeps the letters in the middle. */
+.board .keys .side { flex: 1 1 0; }
+.board .keys .erase { flex: 1 1 0; }
+.board.roomy .side { margin-right: 8px; }
+.board.roomy .erase { margin-left: 8px; }
+.board .wide .mark { flex: 0 0 11%; }
+.board .wide .space { flex: 1 1 0; display: flex; align-items: end; justify-content: end; padding: 0 5px 5px; }
+.board .space small { font-size: .7rem; opacity: .5; }
+.board .wide .enter { flex: 0 0 23.6%; background: var(--go); color: #fff; }
+.board .wide .enter:disabled { background: var(--key); color: var(--key-text); cursor: default; }
+.board .keys button:not(:disabled):active { scale: 1; background: var(--key-press); }
+html:has(.board) { scroll-padding-bottom: 22rem; }
 .answer-form { flex: 1; display: flex; flex-direction: column; }
 .keyboard-choice { margin-top: 1.25rem; display: grid; gap: .6rem; }
 .keyboard-choice p { margin: 0; }
@@ -206,7 +213,7 @@ form.custom-time { display: flex; flex-flow: row nowrap; gap: .6rem; align-items
   .btn.danger:not(:disabled):hover { background: var(--bad-bg); box-shadow: inset 0 0 0 1.5px var(--bad); }
   .btn.quiet:hover { background: color-mix(in srgb, transparent, var(--cobalt) 9%); color: var(--ink); }
   .rate button:hover, .keys button:not(:disabled):hover { scale: 1.06; background: color-mix(in srgb, var(--glaze), var(--cobalt) 14%); }
-  .board .keys button:not(:disabled):hover { scale: 1; background: color-mix(in srgb, var(--key), var(--key-dark) 45%); }
+  .board .keys button:not(:disabled):hover { scale: 1; background: color-mix(in srgb, var(--key), var(--key-press) 45%); }
   .board .wide .enter:not(:disabled):hover { background: color-mix(in srgb, var(--go), #000 15%); }
   .talk button.say:hover { scale: 1.02; }
   .steps a:hover, .choice label:not(:has(:disabled)):hover, .letters button:hover, .verbs summary:hover { background: color-mix(in srgb, var(--glaze), var(--cobalt) 9%); }
