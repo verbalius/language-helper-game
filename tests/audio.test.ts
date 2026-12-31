@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { afterEach, expect, test, vi } from 'vitest'
 import { CALLS, COURSE } from '../src/content/index.ts'
-import { BLOCKS } from '../src/content/index.ts'
+import { BLOCKS, EXTRAS } from '../src/content/index.ts'
 import { audioName, letterWords, spokenTexts, callTexts, spokenGap } from '../src/speech/audio.ts'
 import { setSound, speak, stopSpeaking } from '../src/speech/speak.ts'
 import { makeBlock } from './fixtures.ts'
@@ -16,7 +16,7 @@ test('everything the game says is listed: items, examples, full sentences and bo
   expect(new Set(texts).size).toBe(texts.length)
 })
 test('every text has its own recording, and none is left over', () => {
-  const texts = [...new Set([...spokenTexts(BLOCKS), ...callTexts(CALLS), ...letterWords(COURSE.letters.lessons)])]
+  const texts = [...new Set([...spokenTexts(BLOCKS, EXTRAS), ...callTexts(CALLS), ...letterWords(COURSE.letters.lessons)])]
   expect(texts.filter(t => !existsSync(file(t)) || statSync(file(t)).size < 1000)).toEqual([])
   expect(new Set(texts.map(audioName)).size).toBe(texts.length)
   expect(readdirSync('public-pt/audio').filter(f => f.endsWith('.webm'))).toHaveLength(texts.length)
