@@ -162,7 +162,7 @@ test('the start screen leads to donating a voice', async ({ browser }) => {
 
 test('the start screen is in the browser\'s language, and the first question can be asked again', async ({ browser }) => {
   const learn = [/^Хочу вчити$/, /^Quero aprender$/, /^Want to learn$/], names = ['Українська', 'Português', 'English']
-  for (const [locale, speak] of [['pt-PT', 'Qual é a sua língua materna?'], ['uk-UA', 'Яка ваша рідна мова?'], ['en-GB', 'What’s your native language?'], ['de-DE', 'Яка ваша рідна мова?']] as const) {
+  for (const locale of ['pt-PT', 'uk-UA', 'en-GB', 'de-DE']) {
     const page = await (await browser.newContext({ locale })).newPage()
     await page.goto('/')
     // Readable whatever the browser speaks.
@@ -170,11 +170,16 @@ test('the start screen is in the browser\'s language, and the first question can
     await expect(page.locator('[data-course]')).toHaveText(names)
     await shot(page, `learn-${locale}`)
     await page.locator('[data-course=en]').click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(speak)
+    await expect(page.locator('h1 .line')).toHaveText([/^Моя мова$/, /^A minha língua$/])
     await expect(page.locator('[data-native]')).toHaveText(['Українська', 'Português'])
     await shot(page, `native-${locale}`)
     await page.locator('[data-back]').click()
     await expect(page.locator('h1 .line')).toHaveText(learn)
+    for (const [course, speak] of [['uk', ['A minha língua', 'My language']], ['pt', ['Моя мова', 'My language']]] as const) {
+      await page.locator(`[data-course=${course}]`).click()
+      await expect(page.locator('h1 .line')).toHaveText([...speak])
+      await page.locator('[data-back]').click()
+    }
     await page.close()
   }
 })

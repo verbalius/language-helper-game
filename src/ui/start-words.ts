@@ -35,10 +35,10 @@ export type Words = {
   introSkip: string
 }
 
-/** The first question comes before any choice of language, so `learn` is shown in all three at once. What follows is in the browser's, then the learner's. */
+/** The first question comes before any choice of language, so `learn` and `speak` are shown in every language offered. The buttons below are in the browser's, what follows in the learner's. */
 export const WORDS: Record<Native, Words> = {
   uk: {
-    speak: 'Яка ваша рідна мова?', learn: 'Хочу вчити', back: 'Змінити мову навчання',
+    speak: 'Моя мова', learn: 'Хочу вчити', back: 'Змінити мову навчання',
     restore: 'Відновити з резервної копії', notBackup: 'Це не копія прогресу, або вона з новішої версії.', donate: 'Подарувати голос',
     names: { uk: 'Українська', pt: 'Португальська', en: 'Англійська' },
     drive: 'Відновити з Google Drive', driveText: 'Якщо ви вже зберігали прогрес у Google Drive, увійдіть у той самий обліковий запис. Гра бачить лише власні файли.',
@@ -78,7 +78,7 @@ export const WORDS: Record<Native, Words> = {
     ],
   },
   pt: {
-    speak: 'Qual é a sua língua materna?', learn: 'Quero aprender', back: 'Mudar a língua a aprender',
+    speak: 'A minha língua', learn: 'Quero aprender', back: 'Mudar a língua a aprender',
     restore: 'Restaurar cópia de segurança', notBackup: 'Não é uma cópia do progresso, ou é de uma versão mais recente.', donate: 'Doar a sua voz',
     names: { uk: 'Ucraniano', pt: 'Português', en: 'Inglês' },
     drive: 'Restaurar do Google Drive', driveText: 'Se já guardou o progresso no Google Drive, entre com a mesma conta. O jogo só vê os seus próprios ficheiros.',
@@ -118,7 +118,7 @@ export const WORDS: Record<Native, Words> = {
     ],
   },
   en: {
-    speak: 'What’s your native language?', learn: 'Want to learn', back: 'Change the language to learn',
+    speak: 'My language', learn: 'Want to learn', back: 'Change the language to learn',
     restore: 'Restore from backup', notBackup: 'This isn’t a copy of your progress, or it’s from a newer version.', donate: 'Donate a Portuguese or Ukrainian voice',
     names: { uk: 'Ukrainian', pt: 'Portuguese', en: 'English' },
     drive: 'Restore from Google Drive', driveText: 'If you’ve saved your progress in Google Drive before, sign in with the same account. The game sees only its own files.',

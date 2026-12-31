@@ -16,16 +16,17 @@ export function StartScreen({ change }: { change?: boolean }) {
   const [course, setCourse] = useState<Native | undefined>(change ? COURSE.id : undefined)
   const { id, lang } = find(change ? COURSE.native : preferred())
   const words = WORDS[id]
+  const offered = LANGUAGES.filter(l => l.id !== course)
   return (
     <div class="actions" lang={lang}>
       {step === 'drive' && <DriveRestore words={words} id={id} onBack={() => setStep('choose')} />}
       {step === 'choose' && (
         <>
-          <h1 class="center" aria-live="polite">{course ? words.speak : LANGUAGES.map(l => <span key={l.id} class="line" lang={l.lang}>{WORDS[l.id].learn}</span>)}</h1>
+          <h1 class="center" aria-live="polite">{offered.map(l => <span key={l.id} class="line" lang={l.lang}>{WORDS[l.id][course ? 'speak' : 'learn']}</span>)}</h1>
           <div class="flags">
             {course
-              ? LANGUAGES.filter(l => l.id !== course).map(l => <a key={l.id} class="btn second" data-native={l.id} lang={l.lang} href={address(course, l.id)}><Flag of={l.id} />{WORDS[l.id].names[l.id]}</a>)
-              : LANGUAGES.map(l => <button key={l.id} type="button" class="btn second" data-course={l.id} lang={l.lang} onClick={() => setCourse(l.id)}><Flag of={l.id} />{WORDS[l.id].names[l.id]}</button>)}
+              ? offered.map(l => <a key={l.id} class="btn second" data-native={l.id} lang={l.lang} href={address(course, l.id)}><Flag of={l.id} />{WORDS[l.id].names[l.id]}</a>)
+              : offered.map(l => <button key={l.id} type="button" class="btn second" data-course={l.id} lang={l.lang} onClick={() => setCourse(l.id)}><Flag of={l.id} />{WORDS[l.id].names[l.id]}</button>)}
           </div>
           {!change && !course && isIos() && isInstalled() && <p class="note" data-learned-before>{words.learnedBefore}</p>}
           {course
