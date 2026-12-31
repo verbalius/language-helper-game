@@ -39,10 +39,10 @@ main.welcome { justify-content: center; }
 .flags { display: grid; grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); gap: .75rem; }
 .flags .btn { display: grid; justify-items: center; gap: .6rem; padding: .9rem .4rem; font-size: 1rem; }
 .flags svg { width: 100%; max-width: 6.5rem; border-radius: 6px; }
-.start-extras { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-top: 1rem; }
-.start-extras > * { flex: 0 1 calc(50% - .3rem); }
-.start-extras .btn { display: grid; place-content: center; height: 100%; font-size: .95rem; line-height: 1.35; }
-.start-extras .note { flex-basis: 100%; order: 1; }
+.start-extras { display: grid; gap: .6rem; margin-top: 1rem; }
+.start-extras .btn { font-size: .95rem; line-height: 1.35; }
+.steps-list { margin: 0; padding-left: 1.4rem; display: grid; gap: .7rem; }
+.inline-icon { width: 1.3em; height: 1.3em; vertical-align: -.25em; margin-right: .4em; color: var(--cobalt); }
 .course > svg { width: 3rem; border-radius: 4px; flex: none; }
 .bar { flex: 1; height: 6px; background: var(--line); }
 .bar i { display: block; height: 100%; background: var(--ochre); transition: width .2s; }
@@ -74,6 +74,13 @@ main.welcome { justify-content: center; }
 .speaker { width: 1.25em; height: 1.25em; flex: none; color: var(--cobalt); }
 .example .speaker { width: 1.35rem; height: 1.35rem; margin-top: .15rem; }
 .speak .speaker { vertical-align: -.3em; margin-right: .4rem; }
+.btn .speaker { vertical-align: -.25em; margin-right: .45rem; }
+/* A clip that is there already must not flash a wheel. */
+.speaker.loading { animation: turn .8s linear infinite, appear .15s .12s backwards; }
+.speaker.playing .waves { animation: sound .8s ease-in-out infinite alternate; }
+@keyframes turn { to { rotate: 360deg; } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes sound { from { opacity: .25; } }
 .letters .speaker { vertical-align: -.25em; margin-right: .35rem; }
 .say .speaker { color: inherit; width: 1.15em; height: 1.15em; vertical-align: -.22em; margin-right: .4rem; }
 .example .pt { font-size: 1.15rem; }
@@ -154,15 +161,39 @@ form .actions { margin-top: 0; padding-top: .4rem; }
 .letters { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; background: var(--line); }
 .letters button { width: 100%; display: grid; grid-template-columns: 4.5rem 1fr; align-items: center; gap: .75rem; padding: .7rem 1rem; background: var(--glaze); text-align: left; }
 .letter { font-size: 1.9rem; font-weight: 600; color: var(--cobalt); }
-.board { margin-top: .6rem; display: grid; gap: 4px; }
-.board .keys { display: flex; justify-content: center; gap: 3px; }
-.board .keys button { flex: 0 0 calc((100% - 3px * (var(--widest) - 1)) / var(--widest)); padding: .4rem 0; min-width: 0; font-size: 1.15rem; border-radius: 6px; }
-.board .wide button { flex: 3 1 0; }
-.board .keys .erase { flex-grow: 1; max-width: calc(200% / var(--widest)); background: var(--line); }
-.board .wide .mark { flex: 0 0 11%; }
-.board .wide .enter { flex-grow: 1; background: var(--cobalt); color: var(--on-cobalt); }
-.board .enter:disabled { opacity: .45; cursor: default; }
-.board svg { display: block; height: 1.5rem; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* The keys look and lie as on an iPhone. */
+.board {
+  --key: #fff; --key-text: #000; --key-dark: #abb0bc; --key-shadow: #888a8f; --tray: #d2d5dc; --go: #007aff;
+  position: sticky; bottom: 0; z-index: 3; display: grid; gap: 10px; margin: auto -1rem calc(-1 * max(1rem, env(safe-area-inset-bottom)));
+  padding: 9px 3px max(9px, env(safe-area-inset-bottom)); background: var(--tray); font-family: -apple-system, system-ui, 'Helvetica Neue', Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) { .board { --key: #6b6b6f; --key-text: #fff; --key-dark: #47474a; --key-shadow: #1c1c1e; --tray: #2c2c2e; --go: #0a84ff; } }
+@media (min-width: 31rem) { .board { border-radius: 12px 12px 0 0; } }
+.board .keys { display: flex; justify-content: center; gap: 5px; }
+.board .keys button {
+  flex: 0 0 calc((100% - 5px * (var(--widest) - 1)) / var(--widest)); padding: 0; min-width: 0; min-height: 42px; font-family: inherit; font-size: 1.4rem; font-weight: 400; line-height: 1;
+  color: var(--key-text); background: var(--key); border-radius: 5px; box-shadow: 0 1px 0 var(--key-shadow); touch-action: manipulation;
+}
+.board .wide button { flex: 3 1 0; font-size: 1rem; }
+.board .keys .erase { flex-grow: 1; max-width: calc(200% / var(--widest)); background: var(--key-dark); }
+.board .wide .mark { flex: 0 0 11%; font-size: 1.4rem; }
+.board .wide .enter { flex-grow: 1; background: var(--go); color: #fff; }
+.board .wide .enter:disabled { background: var(--key-dark); color: var(--key-text); cursor: default; }
+.board .keys button:not(:disabled):active { scale: 1; background: var(--key-dark); }
+.board .keys .erase:active { background: var(--key); }
+html:has(.board) { scroll-padding-bottom: 17rem; }
+.answer-form { flex: 1; display: flex; flex-direction: column; }
+.keyboard-choice { margin-top: 1.25rem; display: grid; gap: .6rem; }
+.keyboard-choice p { margin: 0; }
+.study-time { display: grid; gap: .6rem; margin-top: 1rem; }
+.slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+.slots .btn { padding-inline: .2rem; }
+.slots [aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--cobalt); }
+form.custom-time { display: flex; flex-flow: row nowrap; gap: .6rem; align-items: center; justify-content: space-between; }
+.custom-time input { font: inherit; color: var(--ink); background: var(--glaze); border: 2px solid var(--line); border-radius: 10px; padding: .6rem .7rem; }
+.custom-time label { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.custom-time .btn { width: auto; flex: none; }
+.board svg { display: block; height: 1.4rem; margin: 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* Under the mouse: buttons grow a little and take on colour, text links darken. Not on touch screens, where hover sticks after a tap.
    They grow instead of rising, because a rising button flickers when the pointer is on its lower edge. */
 .btn, .opt, .rate button, .keys button, .talk button.say, .steps a, .choice label, .letters button, .verbs summary, .notice, .link, .speak, .top a, .example button, .hint button, .languages a, .panel svg {
@@ -175,7 +206,8 @@ form .actions { margin-top: 0; padding-top: .4rem; }
   .btn.danger:not(:disabled):hover { background: var(--bad-bg); box-shadow: inset 0 0 0 1.5px var(--bad); }
   .btn.quiet:hover { background: color-mix(in srgb, transparent, var(--cobalt) 9%); color: var(--ink); }
   .rate button:hover, .keys button:not(:disabled):hover { scale: 1.06; background: color-mix(in srgb, var(--glaze), var(--cobalt) 14%); }
-  .board .enter:not(:disabled):hover { background: color-mix(in srgb, var(--cobalt), var(--ink) 25%); }
+  .board .keys button:not(:disabled):hover { scale: 1; background: color-mix(in srgb, var(--key), var(--key-dark) 45%); }
+  .board .wide .enter:not(:disabled):hover { background: color-mix(in srgb, var(--go), #000 15%); }
   .talk button.say:hover { scale: 1.02; }
   .steps a:hover, .choice label:not(:has(:disabled)):hover, .letters button:hover, .verbs summary:hover { background: color-mix(in srgb, var(--glaze), var(--cobalt) 9%); }
   .panel button:hover svg { scale: 1.08; }
@@ -184,7 +216,7 @@ form .actions { margin-top: 0; padding-top: .4rem; }
   a:not([class]):hover, .link:hover, .speak:hover, .top a:hover, .example button:hover, .hint button:hover { color: color-mix(in srgb, var(--cobalt), var(--ink) 45%); }
 }
 .btn:not(:disabled):active, .opt:not(:disabled):active, .rate button:active, .keys button:not(:disabled):active, .talk button.say:active { scale: .98; }
-@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; scale: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } *:not(.loading), ::before, ::after { animation: none !important; scale: none !important; } }
 .stack { display: grid; gap: .4rem; }
 .plain { text-align: left; font: inherit; color: inherit; padding: 0; }
 .say .link { display: block; font-size: .87rem; padding: .3rem 0 0; }

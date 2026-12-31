@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { emptyProgress } from '../src/core/progress.ts'
 import { solve } from './play.ts'
 
 /** Stands in for Google: a sign-in that always agrees and a Drive with one hidden folder. */
@@ -109,8 +110,8 @@ test('a returning learner gets everything back on the first visit, and is remind
 
   const second = await device()
   await second.goto('/')
-  await second.locator('[data-native=uk]').click()
   await second.locator('[data-course=pt]').click()
+  await second.locator('[data-native=uk]').click()
   await second.locator('[data-drive]').click()
   await expect(second.getByText('Ваш прогрес повернувся.')).toBeVisible()
   await second.getByRole('link', { name: 'Далі' }).click()
@@ -132,8 +133,33 @@ test('starting over is not undone by the copy in Drive, which stays there', asyn
   await page.clock.install()
   page.once('dialog', d => d.accept())
   await page.locator('[data-reset]').click()
-  await expect(page.locator('[data-native=uk]')).toBeVisible()
+  await expect(page.locator('[data-course=pt]')).toBeVisible()
   await page.clock.runFor(40_000)
-  await expect(page.locator('[data-native=uk]')).toBeVisible()
+  await expect(page.locator('[data-course=pt]')).toBeVisible()
   expect(files.get('learn-pt.json')).toBe(copy)
+})
+
+test('the start screen brings every course back from Drive and opens the one learned last', async ({ browser }) => {
+  const files = new Map<string, string>()
+  const saved = (course: string, native: string, lastDay: string) => JSON.stringify({ course, native, ...emptyProgress(), welcomed: true, streak: { count: 4, lastDay }, alphabet: 2 })
+  const page = await (await browser.newContext({ locale: 'uk-UA' })).newPage()
+  const asked: string[] = []
+  page.on('request', r => { if (/google/.test(r.url())) asked.push(r.url()) })
+  await fakeGoogle(page, files)
+  await page.goto('/')
+  await expect(page.locator('[data-from-drive]')).toBeVisible()
+  expect(asked).toEqual([])
+  await page.locator('[data-from-drive]').click()
+  await page.locator('[data-drive-restore]').click()
+  await expect(page.getByRole('alert')).toContainText('немає збереженого прогресу')
+  await page.screenshot({ path: `test-results/new/${test.info().project.name}-from-drive.png` })
+  files.set('learn-pt.json', saved('pt', 'uk', '2026-12-20'))
+  files.set('learn-en.json', saved('en', 'pt', '2026-12-29'))
+  await page.locator('[data-drive-restore]').click()
+  await expect(page).toHaveURL(/\/en\/#\/$/)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pt-PT')
+  await expect(page.locator('.panel')).toBeVisible()
+  await page.goto('/?native=uk#/')
+  await expect(page.locator('.panel')).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'uk')
 })

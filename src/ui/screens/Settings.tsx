@@ -4,6 +4,7 @@ import { localDay, type Progress, type Sound } from '../../core/progress.ts'
 import { honoursVoice, watchDeviceVoice } from '../../speech/device.ts'
 import { setSound, speak } from '../../speech/speak.ts'
 import { makeBackup } from '../../storage/backup.ts'
+import { StudyTime } from '../components/StudyTime.tsx'
 import { Page } from '../components/Page.tsx'
 import { DriveButton } from '../components/DriveButton.tsx'
 import { LanguageSwitch, sharedPage } from '../components/LanguageSwitch.tsx'
@@ -47,6 +48,18 @@ export function Settings() {
         </label>
       )}
       <SoundChoice sound={sound} onChange={s => set({ sound: s })} />
+      {navigator.maxTouchPoints > 0 && (
+        <fieldset class="choice">
+          <legend>{S.keyboardChoice}</legend>
+          {([['app', S.keyboardApp, S.keyboardAppHelp], ['phone', S.keyboardPhone, S.keyboardPhoneHelp]] as const).map(([k, name, help]) => (
+            <label key={k}>
+              <input type="radio" name="keyboard" checked={progress.settings.keyboard === k} onChange={() => set({ keyboard: k })} />
+              <span>{name}<br /><span class="soft">{help}</span></span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+      <StudyTime always />
       <Backup />
       <a class="btn second" href="#/ai">{S.ai.title}</a>
       <p class="soft">{S.ai.settingsHelp}</p>

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { BLOCKS, CALLS } from '../src/content/index.ts'
-import { noSidewaysScroll } from './play.ts'
+import { chooseKeyboard, noSidewaysScroll } from './play.ts'
 
 const KEY = 'made-up-key'
 const line = (n: number, over = false) => ({ say: `Frase ${n}, está bem?`, meaning: `Речення ${n}`, over })
@@ -73,6 +73,7 @@ test('a whole talk in a call, with the mistakes explained', async ({ page }) => 
   await expect(page.getByText('Речення 1')).toBeVisible()
   await noSidewaysScroll(page)
   // The game's own keys can write a question.
+  await chooseKeyboard(page)
   for (const k of ['s', 'i', 'm', ',', '?']) await page.locator('.board').getByRole('button', { name: k, exact: true }).click()
   await expect(page.locator('input.field')).toHaveValue('sim,?')
   await say(page, 'eu ter fome')

@@ -8,7 +8,7 @@ import { TEXTS } from '../recorder/texts.ts'
 import { readWav, writeWav } from '../recorder/wav.ts'
 import { CALLS } from '../src/content/index.ts'
 import { BLOCKS } from '../src/content/index.ts'
-import { audioName, callTexts, spokenTexts } from '../src/speech/audio.ts'
+import { askAgain, audioName, callTexts, spokenTexts } from '../src/speech/audio.ts'
 
 const RATE = 48000
 const silence = (seconds: number, noise = 0.0005) =>
@@ -18,8 +18,8 @@ const tone = (seconds: number, level: number) =>
 const join3 = (...parts: Float32Array[]) => Float32Array.from(parts.flatMap(p => [...p]))
 const spoken = (level = 0.3, noise?: number) => join3(silence(0.4, noise), tone(0.5, level), silence(0.4, noise))
 
-test('offers every text the game says, once each', () => {
-  const wanted = new Set([...spokenTexts(BLOCKS), ...callTexts(CALLS)].map(audioName))
+test('offers every text the game says, once each, but for the request to repeat, which each call has in its own voice', () => {
+  const wanted = new Set([...spokenTexts(BLOCKS), ...callTexts(CALLS)].filter(t => !CALLS.some(c => t === askAgain(c))).map(audioName))
   expect(TEXTS.length).toBe(wanted.size)
   expect(new Set(TEXTS.map(t => t.name))).toEqual(wanted)
   expect(TEXTS.every(t => t.name === audioName(t.text) && t.meaning && !/[|\n]/.test(t.text))).toBe(true)

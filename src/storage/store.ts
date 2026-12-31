@@ -4,13 +4,13 @@ import { emptyProgress, type Progress } from '../core/progress.ts'
 
 const STORE = 'progress'
 const KEY = 'current'
-const open = () => openDB(COURSE.database, 1, { upgrade: db => void db.createObjectStore(STORE) })
+const open = (database: string) => openDB(database, 1, { upgrade: db => void db.createObjectStore(STORE) })
 
 export type SaveResult = { ok: true; progress: Progress } | { ok: false; reason: 'stale' | 'unavailable' }
 
-export async function loadProgress(): Promise<Progress> {
+export async function loadProgress(database = COURSE.database): Promise<Progress> {
   try {
-    const db = await open()
+    const db = await open(database)
     try {
       return ((await db.get(STORE, KEY)) as Progress | undefined) ?? emptyProgress()
     } finally {
@@ -21,9 +21,9 @@ export async function loadProgress(): Promise<Progress> {
   }
 }
 
-export async function saveProgress(p: Progress): Promise<SaveResult> {
+export async function saveProgress(p: Progress, database = COURSE.database): Promise<SaveResult> {
   try {
-    const db = await open()
+    const db = await open(database)
     try {
       const tx = db.transaction(STORE, 'readwrite')
       const stored = (await tx.store.get(KEY)) as Progress | undefined

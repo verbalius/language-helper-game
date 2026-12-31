@@ -6,7 +6,7 @@ Three free browser games that share one engine, for speakers of Ukrainian, Portu
 - **Ucraniano para o dia a dia** teaches Ukrainian, starting with the alphabet, explained in Portuguese or English. It is published in the folder `uk/` of the same site.
 - **English for every day** teaches British English, explained in Ukrainian or Portuguese. It is published in the folder `en/`.
 
-Each has 500 words in 25 blocks, grammar, phrases, sayings, slang, and 13 kinds of phone call with a bad line. Each call has two scripts that take turns, and a harder level in which learners write their own replies. The app works without a connection and cannot judge free text, so it shows a sample reply and learners decide whether theirs fits. They work offline, need no account, and keep progress in the browser. Progress can also be saved to Google Drive or, on iPhone and iPad, to iCloud Drive.
+Each has 500 words in 25 blocks, grammar, phrases, sayings, slang, and 13 kinds of phone call with a bad line. Each call has two scripts that take turns, and a harder level in which learners write their own replies. The app works without a connection and cannot judge free text, so it shows a sample reply and learners decide whether theirs fits. They work offline, need no account, and keep progress in the browser. Progress can also be saved to Google Drive or, on iPhone and iPad, to iCloud Drive. After a block, learners can put a daily reminder into their own calendar; no server is involved.
 
 ## Run and check
 
@@ -70,7 +70,7 @@ Learners can add their own Claude, OpenAI or Gemini key and talk freely in every
 
 ## Google Drive
 
-The Drive button uses the client ID in `.env.production`, which belongs to the Google Cloud project `ua-pt` and works only on `https://verbalius.github.io`. A client ID is not a secret. To run the site at another address, make your own:
+The Drive button uses the client ID in `.env.production`, which belongs to the owner's Google Cloud project and works only on `https://verbalius.github.io` and `https://language-helper-clp.pages.dev`. A client ID is not a secret. To run the site at another address, make your own:
 
 1. In the [Google Cloud console](https://console.cloud.google.com/), create a project and turn on the Google Drive API.
 2. Set up the consent screen for external users with the scope `drive.appdata`, and publish it.
@@ -78,4 +78,10 @@ The Drive button uses the client ID in `.env.production`, which belongs to the G
 
 The app can only see its own hidden file, never anything else in the Drive.
 
-Every push to `main` is tested and published to GitHub Pages.
+The site is built locally with `npm run build`, and the contents of `dist/` are pushed to the branch `gh-pages`, which GitHub Pages serves. Run the tests and checks first. The workflow in `.github/workflows/pages.yml` can do the same on GitHub: set the Pages source to "GitHub Actions" and start it by hand.
+
+The same site is also on [Cloudflare Pages](https://language-helper-clp.pages.dev). Copy the files from `scripts/cloudflare/` into the uploaded folder: they let iPhones ask for sound in parts and give missing files a proper 404.
+
+## Licence
+
+The code, the lessons and the recordings are free for any **non-commercial** purpose under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Nobody may sell them or make money from them. The voices, voice models, fonts and libraries of others keep their own licences; those of the voices are in the table under [Sound](#sound), and the fonts Literata and Onest are under the SIL Open Font License.

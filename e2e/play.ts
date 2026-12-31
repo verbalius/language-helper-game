@@ -19,6 +19,12 @@ export async function enter(page: Page, root = '/') {
   await page.getByRole('button', { name: /^(Почати з першого блоку|Começar no primeiro bloco|Start with the first block)$/ }).click()
 }
 
+/** Touch screens ask once which keyboard to use. */
+export async function chooseKeyboard(page: Page, which: 'app' | 'phone' = 'app') {
+  const asked = page.locator(`[data-keyboard=${which}]`)
+  if (await asked.count()) await asked.click()
+}
+
 /** Answers one exercise correctly. */
 export async function solve(page: Page) {
   const { items: ITEMS, gaps: GAPS } = catalogs.get(blocksOf(page))!

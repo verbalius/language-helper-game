@@ -43,6 +43,8 @@ async function flush() {
   notify()
 }
 
+/** Resolves when everything so far is saved. */
+export const flushed = () => queue
 export const current = () => progress
 export function onChange(listener: () => void) {
   listeners.add(listener)

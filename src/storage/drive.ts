@@ -1,5 +1,6 @@
 import type { Progress } from '../core/progress.ts'
-import { makeBackup, readBackup, type BackupResult } from './backup.ts'
+import type { Native } from '../content/native.ts'
+import { makeBackup, nativeIn, readBackup, type BackupResult } from './backup.ts'
 
 const API = 'https://www.googleapis.com/drive/v3/files'
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files'
@@ -26,20 +27,45 @@ async function refusal(response: Response): Promise<Problem> {
   return reason === 'insufficientPermissions' ? 'signin' : reason === 'storageQuotaExceeded' ? 'full' : 'failed'
 }
 
+const caller = (token: string, request: typeof fetch) => async (url: string, init: RequestInit = {}) => {
+  const response = await request(url, { ...init, headers: { ...init.headers, Authorization: `Bearer ${token}` } })
+  if (!response.ok) throw new DriveProblem(await refusal(response))
+  return response
+}
+async function idOf(name: string, call: ReturnType<typeof caller>): Promise<string | undefined> {
+  const query = new URLSearchParams({ spaces: 'appDataFolder', q: `name = '${name}'`, fields: 'files(id)', orderBy: 'modifiedTime desc' })
+  const { files } = (await (await call(`${API}?${query}`)).json()) as { files: { id: string }[] }
+  return files[0]?.id
+}
+
+export type SavedCourse = { course: Native; native?: Native; progress: Progress }
+/** Everything saved there, whichever course it belongs to. What can't be read is left out, unless nothing else is there. */
+export async function readAll(token: string, request: typeof fetch = fetch): Promise<{ ok: true; saved: SavedCourse[] } | { ok: false; reason: Problem }> {
+  const call = caller(token, request)
+  try {
+    const all = await Promise.all((['pt', 'uk', 'en'] as const).map(async course => {
+      const id = await idOf(`learn-${course}.json`, call)
+      if (!id) return undefined
+      const text = await (await call(`${API}/${id}?alt=media`)).text()
+      const backup = readBackup(text, course)
+      return backup.ok ? { course, native: nativeIn(text), progress: backup.progress } : backup.reason
+    }))
+    const saved = all.filter(a => typeof a === 'object')
+    const problem = all.find(a => typeof a === 'string')
+    return !saved.length && problem ? { ok: false, reason: problem } : { ok: true, saved }
+  } catch (e) {
+    return { ok: false, reason: e instanceof DriveProblem ? e.reason : 'failed' }
+  }
+}
+
 /**
  * Reads the saved progress, lets `join` add this device's, and writes the result back.
  * A file that cannot be read is left as it is.
  */
 export async function syncFile(token: string, name: string, join: (remote?: Progress) => Progress, request: typeof fetch = fetch): Promise<SyncResult> {
-  const call = async (url: string, init: RequestInit = {}) => {
-    const response = await request(url, { ...init, headers: { ...init.headers, Authorization: `Bearer ${token}` } })
-    if (!response.ok) throw new DriveProblem(await refusal(response))
-    return response
-  }
+  const call = caller(token, request)
   try {
-    const query = new URLSearchParams({ spaces: 'appDataFolder', q: `name = '${name}'`, fields: 'files(id)', orderBy: 'modifiedTime desc' })
-    const { files } = (await (await call(`${API}?${query}`)).json()) as { files: { id: string }[] }
-    const id = files[0]?.id
+    const id = await idOf(name, call)
     if (id) {
       const saved = readBackup(await (await call(`${API}/${id}?alt=media`)).text())
       if (!saved.ok) return saved

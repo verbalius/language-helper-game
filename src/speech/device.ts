@@ -1,4 +1,5 @@
 import { COURSE } from '#course'
+import { phaseOf, take } from './playing.ts'
 
 type VoiceLike = { lang: string; name: string }
 
@@ -39,15 +40,20 @@ export function watchDeviceVoice(report: (exists: boolean) => void): () => void 
 
 export const stopDevice = () => globalThis.speechSynthesis?.cancel()
 
+
 /** Returns false when there is no fitting voice to speak with. */
 export function speakWithDevice(text: string): boolean {
   const voice = currentVoice()
   if (!voice) return false
+  if (phaseOf(text)) return true // It is being said already.
+  const turn = take(text, stopDevice, () => NaN)
   speechSynthesis.cancel()
   const u = new SpeechSynthesisUtterance(text)
   u.voice = voice
   u.lang = voice.lang
   u.rate = 0.9
+  u.onstart = turn.heard
+  u.onend = u.onerror = turn.done
   speechSynthesis.speak(u)
   return true
 }

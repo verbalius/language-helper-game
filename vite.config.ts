@@ -5,7 +5,7 @@ import { defineConfig } from 'vitest/config'
 import { AUDIO_CACHES } from './src/speech/cache.ts'
 
 const APPS = {
-  pt: { name: 'Португальська на щодень', short: 'Португальська', lang: 'uk', outDir: 'dist', publicDir: 'public-pt', color: '#2348a8' },
+  pt: { name: 'Language Helper', short: 'Language Helper', lang: 'uk', outDir: 'dist', publicDir: 'public-pt', color: '#2348a8' },
   // Published inside the Portuguese app's folder, so they are built after it.
   uk: { name: 'Ucraniano para o dia a dia', short: 'Ucraniano', lang: 'pt-PT', outDir: 'dist/uk', publicDir: 'public-uk', color: '#1f5f8b' },
   en: { name: 'English for every day', short: 'English', lang: 'en-GB', outDir: 'dist/en', publicDir: 'public-en', color: '#9b2335' },

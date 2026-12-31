@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'preact/hooks'
 import { COURSE } from '../content/index.ts'
 import { merge } from '../core/merge.ts'
-import { emptyProgress, type Progress } from '../core/progress.ts'
-import { CLIENT_ID, loadSignIn, signedIn, signIn, signOut, syncFile, type SyncResult } from '../storage/drive.ts'
+import { emptyProgress, isNew, type Progress } from '../core/progress.ts'
+import type { Native } from '../content/native.ts'
+import { loadProgress, saveProgress } from '../storage/store.ts'
+import { rememberCourse } from './last-course.ts'
+import { CLIENT_ID, loadSignIn, readAll, signedIn, signIn, signOut, syncFile, type SyncResult } from '../storage/drive.ts'
 import { current, onChange, update } from './state.ts'
 
 const PAUSE = 15_000
@@ -57,7 +60,27 @@ export function startCloud() {
 export async function startOver() {
   signOut()
   await running?.catch(() => {})
+  rememberCourse(undefined)
   update(emptyProgress)
+}
+
+const lastUsed = (p: Progress) => p.streak.lastDay ?? p.lastBackupAt?.slice(0, 10) ?? ''
+export type DriveRestored = { ok: true; course: Native; native?: Native } | { ok: false; reason: 'none' | 'popup' | 'newer' | 'failed' }
+/** For the start screen: brings back every course saved in Drive and says which was learned last. The page must load anew afterwards. */
+export async function restoreFromDrive(): Promise<DriveRestored> {
+  const entered = await signIn(CLIENT_ID!)
+  const result = entered.ok ? await readAll(signedIn()!) : entered
+  if (!result.ok) return { ok: false, reason: result.reason === 'popup' || result.reason === 'newer' ? result.reason : 'failed' }
+  const saved = result.saved.filter(s => !isNew(s.progress)).toSorted((a, b) => lastUsed(b.progress).localeCompare(lastUsed(a.progress)))
+  if (!saved.length) return { ok: false, reason: 'none' }
+  for (const { course, progress } of saved) {
+    const database = `learn-${course}`
+    const here = await loadProgress(database)
+    const joined = isNew(here) ? { ...progress, rev: here.rev } : merge(here, progress)
+    const kept = await saveProgress({ ...joined, settings: { ...joined.settings, drive: 'on' } }, database)
+    if (!kept.ok) return { ok: false, reason: 'failed' }
+  }
+  return { ok: true, course: saved[0]!.course, native: saved[0]!.native }
 }
 
 export function useDrive() {

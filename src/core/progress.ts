@@ -16,6 +16,8 @@ export type StoredCard = {
 }
 /** Built-in recordings, or the device's own voice, which saves downloading them. */
 export type Sound = 'recorded' | 'device'
+/** For typed answers: the game's own keys, or the keyboard of the phone. */
+export type Keyboard = 'app' | 'phone'
 export type Progress = {
   version: 1
   /** Goes up with every save, so that an older tab can't overwrite a newer one. */
@@ -24,7 +26,7 @@ export type Progress = {
   blocks: Record<number, { stepsDone: Step[]; completedAt?: string }>
   today: { day: string; newCount: number }
   streak: { count: number; lastDay: string | null }
-  settings: { newPerDay: number; hideVulgar: boolean; sound?: Sound; phoneLine?: PhoneLine; latinHidden?: boolean; /** No longer used, but older backups have it. */ ownKeyboard?: boolean; drive?: 'on' | 'off' }
+  settings: { newPerDay: number; hideVulgar: boolean; sound?: Sound; phoneLine?: PhoneLine; latinHidden?: boolean; /** No longer used, but older backups have it. */ ownKeyboard?: boolean; /** Asked once, on touch screens. */ keyboard?: Keyboard; drive?: 'on' | 'off' }
   /** Best number of understood lines in each phone call. */
   calls?: Record<string, number>
   /** Alphabet lessons finished. */

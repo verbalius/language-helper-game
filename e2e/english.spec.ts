@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { enter, noSidewaysScroll, playThrough, solve, talk } from './play.ts'
+import { chooseKeyboard, enter, noSidewaysScroll, playThrough, solve, talk } from './play.ts'
 
 const errorsOf = (page: import('@playwright/test').Page) => {
   const errors: string[] = []
@@ -33,6 +33,7 @@ test('English has a keyboard of its own', async ({ page }) => {
   while (await page.locator('[data-exercise=type]').count() === 0) await solve(page)
   const field = page.locator('input')
   await expect(field).toHaveAttribute('inputmode', 'none')
+  await chooseKeyboard(page)
   for (const key of 'it’s') await page.locator('.board').getByRole('button', { name: key, exact: true }).click()
   await expect(field).toHaveValue('it’s')
   await noSidewaysScroll(page)

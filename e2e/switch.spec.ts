@@ -42,9 +42,9 @@ test('every pair of languages opens the right course in the right language', asy
     ['en', 'uk', 'Can you read Ukrainian letters?'],
   ] as const) {
     await page.goto('/')
-    await page.locator(`[data-native=${native}]`).click()
-    await expect(page.locator('[data-course]')).toHaveCount(2)
     await page.locator(`[data-course=${course}]`).click()
+    await expect(page.locator('[data-native]')).toHaveCount(2)
+    await page.locator(`[data-native=${native}]`).click()
     await expect(page).toHaveURL(/#\/welcome\/save$/)
     await expect(page).toHaveTitle(TITLE)
     await page.locator('a.second').click()
@@ -56,8 +56,8 @@ test('changing the native language keeps the progress', async ({ page }) => {
   await enter(page)
   await page.goto('/#/settings')
   await page.getByRole('link', { name: 'Змінити рідну мову' }).click()
+  await expect(page.locator('[data-course]')).toHaveCount(0)
   await page.locator('[data-native=en]').click()
-  await page.locator('[data-course=pt]').click()
   await expect(page).toHaveTitle(TITLE)
   await expect(page.locator('.panel')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Start the block' })).toBeVisible()

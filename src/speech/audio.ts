@@ -1,5 +1,6 @@
 import { COURSE } from '#course'
 import { AUDIO_CACHES } from './cache.ts'
+import { phaseOf, silence, take, type Turn } from './playing.ts'
 import type { LetterLesson } from '../content/course.ts'
 import { itemsOf, scriptsOf, type Block, type Call, type Gap } from '../content/types.ts'
 
@@ -15,7 +16,10 @@ export const spokenTexts = (blocks: Block[]): string[] => [...new Set(blocks.fla
 
 export const letterWords = (lessons: LetterLesson[]): string[] => [...new Set(lessons.flatMap(l => l.letters.map(x => x.word)))]
 
-export const callTexts = (calls: Call[]): string[] => [...new Set(calls.flatMap(c => scriptsOf(c).flatMap(s => s.turns).flatMap(t => [t.text, ...(t.reply ? [t.reply.answer] : [])])))]
+/** The learner asking to hear a line again. Every call has a recording of its own, because the learner's voice differs. */
+export const askAgain = (call: Call) => `${call.id}: ${COURSE.strings.callRepeat}`
+
+export const callTexts = (calls: Call[]): string[] => [...new Set(calls.flatMap(c => [askAgain(c), ...scriptsOf(c).flatMap(s => s.turns).flatMap(t => [t.text, ...(t.reply ? [t.reply.answer] : [])])]))]
 
 /** File name made from the text itself (cyrb53), so that changed text can never play an old recording. */
 export function audioName(text: string): string {
@@ -33,19 +37,32 @@ export function audioName(text: string): string {
 export const audioUrl = (text: string) => `${import.meta.env.BASE_URL}audio/${audioName(text)}.webm`
 
 /** Seconds of the silence before each recording that are not worth waiting for. The rest protects the first sound. */
-const SKIP = 0.25
+export const SKIP = 0.25
 
-let playing: HTMLAudioElement | null = null
-export function stopRecording() {
-  playing?.pause()
-  playing = null
+/** Seconds of silence after the speech in each recording. Nothing waits for it. */
+const TAIL = 0.9
+
+/** Plays until the last word has been said. False when it was stopped or could not start. */
+export function playThrough(el: HTMLAudioElement, turn: Turn): Promise<boolean> {
+  return new Promise(resolve => {
+    el.onplaying = () => turn.heard()
+    el.ontimeupdate = () => { if (el.currentTime > 0 && el.duration - el.currentTime < TAIL) resolve(true) }
+    el.onended = () => resolve(true)
+    el.onerror = () => resolve(false)
+    // Browsers also pause at the end, and when another app takes the sound.
+    el.onpause = () => { if (!el.ended) resolve(false) }
+    // Browsers may refuse to play before the first tap; the listen button still works.
+    el.play().catch(() => resolve(false))
+  })
 }
+/** Pressing again while it plays changes nothing: it plays to the end first. */
 export function playRecording(text: string) {
-  stopRecording()
-  playing = new Audio(audioUrl(text))
-  playing.currentTime = SKIP
-  // Browsers may refuse to play before the first tap; the listen button still works.
-  playing.play().catch(() => {})
+  if (phaseOf(text)) return
+  silence()
+  const el = new Audio(audioUrl(text))
+  const turn = take(text, () => el.pause(), () => el.currentTime)
+  el.currentTime = SKIP
+  void playThrough(el, turn).then(turn.done)
 }
 
 const kept = new Set<string>()

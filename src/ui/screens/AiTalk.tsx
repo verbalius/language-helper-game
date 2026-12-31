@@ -129,7 +129,7 @@ function Theirs({ text, meaning, voice }: { text: string; meaning: string; voice
   const [shown, setShown] = useState(false)
   return (
     <div class="say">
-      {voice ? <button type="button" class="plain" onClick={() => sayAnything(text)}><Speaker /><Foreign>{text}</Foreign></button> : <Foreign>{text}</Foreign>}
+      {voice ? <button type="button" class="plain" onClick={() => sayAnything(text)}><Speaker of={text} /><Foreign>{text}</Foreign></button> : <Foreign>{text}</Foreign>}
       <Latin text={text} />
       {shown ? <small>{meaning}</small> : <button type="button" class="link" onClick={() => setShown(true)}>{S.ai.translate}</button>}
     </div>

@@ -4,8 +4,8 @@ import { answered, blocksOf, levelQuestions, LEVELS, MISTAKES, QUESTIONS, START 
 import { isNew, type Progress } from '../../core/progress.ts'
 import { CLIENT_ID } from '../../storage/drive.ts'
 import { DriveButton } from '../components/DriveButton.tsx'
-import { LanguageChoice } from '../components/LanguageSwitch.tsx'
 import { Page } from '../components/Page.tsx'
+import { StartScreen } from '../components/StartScreen.tsx'
 import { Foreign, Rich } from '../components/Text.tsx'
 import { takeOver, useRestore } from '../restore.ts'
 import { go, useProgress } from '../state.ts'
@@ -28,7 +28,7 @@ export function Welcome({ step }: { step?: string }) {
   if (step === 'letters') return <Reading />
   if (step === 'level') return <Level />
   if (step === 'check') return <LevelCheck />
-  return <div class="page"><main class="welcome"><LanguageChoice /></main></div>
+  return <div class="page"><main class="welcome"><StartScreen change={step === 'native'} /></main></div>
 }
 
 /** Every choice of language leads here: newcomers go on with the welcome, the others go home. */

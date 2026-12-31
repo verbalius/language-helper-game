@@ -31,10 +31,10 @@ def spoken(text):
     return '— ' + text + ('' if text[-1] in '.!?…' else '.')
 
 
-def soft_start(audio, rate):
-    """Fades in the first 8 ms, so that a sudden start does not click."""
-    size = round(rate * 0.008)
-    return np.concatenate([audio[:size] * np.linspace(0, 1, size, dtype='float32'), audio[size:]])
+def soft_edges(audio, rate):
+    """Fades in the first 8 ms and out the last 8 ms, so that a sudden start or end does not click."""
+    fade = np.linspace(0, 1, round(rate * 0.008), dtype='float32')
+    return np.concatenate([audio[:len(fade)] * fade, audio[len(fade):-len(fade)], audio[-len(fade):] * fade[::-1]])
 
 
 wanted = json.load(sys.stdin)
@@ -63,7 +63,7 @@ for i, (name, w) in enumerate(missing, 1):
     if wrong == SILENT:
         failed.append(w['text'])
         continue
-    save(soft_start(audio, model.SAMPLE_RATE), model.SAMPLE_RATE, OUT / f'{name}.webm')
+    save(soft_edges(audio, model.SAMPLE_RATE), model.SAMPLE_RATE, OUT / f'{name}.webm')
     if wrong:
         doubtful.append((wrong, w['text'], name))
     if i % 100 == 0:

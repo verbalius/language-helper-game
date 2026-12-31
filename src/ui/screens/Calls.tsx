@@ -1,11 +1,13 @@
+import type { ComponentChildren } from 'preact'
 import { useEffect, useMemo, useState } from 'preact/hooks'
 import { CALLS, KNOWN_FORMS } from '../../content/index.ts'
 import { scriptsOf, type Call, type CallTurn } from '../../content/types.ts'
 import { checkAnswer, type Check } from '../../core/answer.ts'
 import { LINES, type PhoneLine } from '../../core/phone.ts'
 import { reshuffle } from '../../core/shuffle.ts'
-import { callTexts, keepAudio, playRecording } from '../../speech/audio.ts'
-import { hangUp, speakOnPhone } from '../../speech/call.ts'
+import { askAgain, callTexts, keepAudio, playRecording } from '../../speech/audio.ts'
+import { onPhone, speakOnPhone } from '../../speech/call.ts'
+import { silence } from '../../speech/playing.ts'
 import { AnswerInput } from '../components/AnswerInput.tsx'
 import { Feedback } from '../components/Feedback.tsx'
 import { WrongPick } from '../components/Mistake.tsx'
@@ -79,13 +81,14 @@ export function PhoneCall({ call }: { call: Call }) {
 
   useEffect(() => {
     keepAudio(callTexts([call]))
-    return hangUp
+    return silence
   }, [])
 
   const turn = turns[at]
   const reply = turn?.reply
   const options = useMemo(() => reply && level === 'choose' && reshuffle(turn!.text, [reply.answer, ...reply.wrong], reply.answer), [at, script, level])
-  const listen = async (n = at) => setSilent(!(await speakOnPhone(turns[n]!.text, line)))
+  const listen = async (n = at, asking?: string) => setSilent(!(await speakOnPhone(turns[n]!.text, line, asking)))
+  const repeat = () => void listen(at, askAgain(call))
   const goTo = (n: number) => {
     setAt(n)
     setChosen(undefined)
@@ -93,7 +96,6 @@ export function PhoneCall({ call }: { call: Call }) {
     void listen(n)
   }
   const answer = (text: string) => {
-    hangUp()
     setChosen(text)
     playRecording(reply!.answer)
     // A line that had to be read was not understood by ear.
@@ -151,7 +153,7 @@ export function PhoneCall({ call }: { call: Call }) {
         {silent && <p class="note bad" role="alert">{S.callNoSound}</p>}
         {(textShown || chosen !== undefined) && <div class="talk"><Said text={turn.text} meaning={chosen !== undefined ? turn.meaning : undefined} /></div>}
         {level === 'write'
-          ? <OwnReply reply={reply} given={chosen} onAnswer={text => { hangUp(); setChosen(text); playRecording(reply.answer) }} onNext={ownReply} listen={() => void listen()} showText={textShown ? undefined : () => setTextShown(true)} />
+          ? <OwnReply reply={reply} given={chosen} onAnswer={text => { setChosen(text); playRecording(reply.answer) }} onNext={ownReply} listen={<AskAgain line={turn.text} onClick={repeat} />} showText={textShown ? undefined : () => setTextShown(true)} />
           : chosen
           ? (
             <>
@@ -161,7 +163,7 @@ export function PhoneCall({ call }: { call: Call }) {
           )
           : (
             <>
-              <button class="btn second" onClick={() => void listen()}>{S.callRepeatHelp}: <Foreign>{S.callRepeat}</Foreign></button>
+              <AskAgain line={turn.text} onClick={repeat} />
               {!textShown && <button class="link" onClick={() => setTextShown(true)}>{S.callShowText}</button>}
               <div class="actions">{options && options.map(o => <button key={o} class="opt" onClick={() => answer(o)}><Foreign>{o}</Foreign></button>)}</div>
             </>
@@ -171,12 +173,17 @@ export function PhoneCall({ call }: { call: Call }) {
   )
 }
 
+/** The learner asks aloud, and then the line comes again. */
+const AskAgain = ({ line, onClick }: { line: string; onClick: () => void }) => (
+  <button type="button" class="btn second" data-ask-again onClick={onClick}><Speaker of={onPhone(line)} />{S.callRepeatHelp}: <Foreign>{S.callRepeat}</Foreign></button>
+)
+
 type OwnReplyProps = {
   reply: NonNullable<CallTurn['reply']>
   given: string | undefined
   onAnswer: (text: string) => void
   onNext: (fits: boolean) => void
-  listen: () => void
+  listen: ComponentChildren
   showText: (() => void) | undefined
 }
 /** The harder level. Only the learner can tell whether other words fit too, so they compare and decide. */
@@ -185,7 +192,7 @@ function OwnReply({ reply, given, onAnswer, onNext, listen, showText }: OwnReply
   if (given === undefined) {
     return (
       <>
-        <button class="btn second" onClick={listen}>{S.callRepeatHelp}: <Foreign>{S.callRepeat}</Foreign></button>
+        {listen}
         {showText && <button class="link" onClick={showText}>{S.callShowText}</button>}
         {idea ? <p class="hint">{reply.meaning}</p> : <button class="link" onClick={() => setIdea(true)}>{S.callIdea}</button>}
         <AnswerInput onSubmit={onAnswer} />
@@ -224,8 +231,8 @@ function OwnReply({ reply, given, onAnswer, onNext, listen, showText }: OwnReply
 }
 
 const Said = ({ text, meaning, mine }: { text: string; meaning?: string; mine?: boolean }) => (
-  <button type="button" class={`say ${mine ? 'me' : ''}`} onClick={() => { hangUp(); playRecording(text) }}>
-    <Speaker /><Foreign>{text}</Foreign>
+  <button type="button" class={`say ${mine ? 'me' : ''}`} onClick={() => playRecording(text)}>
+    <Speaker of={text} /><Foreign>{text}</Foreign>
     {meaning && <small>{meaning}</small>}
   </button>
 )

@@ -42,7 +42,7 @@ for (const hash of ['#/', '#/settings', '#/calls', '#/alphabet', '#/alphabet/1',
 test('nothing grows for people who asked for less motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
-  const flag = page.locator('[data-native=uk]')
+  const flag = page.locator('[data-course=uk]')
   await flag.hover()
   await expect(flag).toHaveCSS('scale', 'none')
 })

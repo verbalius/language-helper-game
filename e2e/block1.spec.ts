@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { enter, noSidewaysScroll, playThrough, solve, talk } from './play.ts'
+import { chooseKeyboard, enter, noSidewaysScroll, playThrough, solve, talk } from './play.ts'
 
 test('block 1 can be finished from start to end, and is still finished after a reload', async ({ page }) => {
   const errors: string[] = []
@@ -71,6 +71,7 @@ test('the keyboard alone is enough, and accent buttons insert at the cursor', as
   await page.keyboard.press('Enter')
   await expect(page.locator('[data-exercise=choose]')).toBeVisible()
   while (await page.locator('[data-exercise=type]').count() === 0) await solve(page)
+  await chooseKeyboard(page)
   await expect(page.locator('input')).toBeFocused()
   await expect(page.locator('input')).toHaveAttribute('autocorrect', 'off')
   await page.keyboard.type('xz')

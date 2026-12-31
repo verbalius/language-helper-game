@@ -8,6 +8,7 @@ import { speak, stopSpeaking } from '../../speech/speak.ts'
 import { AnswerInput } from '../components/AnswerInput.tsx'
 import { Feedback } from '../components/Feedback.tsx'
 import { TypedFeedback, WrongPick } from '../components/Mistake.tsx'
+import { StudyTime } from '../components/StudyTime.tsx'
 import { Page } from '../components/Page.tsx'
 import { Foreign, Latin } from '../components/Text.tsx'
 import { useProgress } from '../state.ts'
@@ -63,6 +64,7 @@ export function Conversation({ block }: { block: Block }) {
           <a class={passed ? 'btn' : 'btn second'} href="#/">{S.home}</a>
           <a class="btn second" href={`#/block/${block.id}/ai`}>{S.ai.talk}</a>
         </div>
+        {passed && <StudyTime />}
       </Page>
     )
   }

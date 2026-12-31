@@ -5,7 +5,7 @@ import numpy as np
 
 LOUDNESS = 0.126
 LIMIT = 'alimiter=limit=0.8:level=false:attack=2:release=40'  # holds down single loud peaks
-BEFORE, AFTER = 0.45, 0.55  # seconds of silence around each clip
+BEFORE, AFTER = 0.45, 1.05  # seconds of silence around each clip. The end is long because some headphones and speakers switch off early
 SILENT = 9  # the fault of a take with no speech in it
 
 
@@ -59,7 +59,7 @@ def fault(audio, rate, text):
     seconds = (heard[-1] - heard[0] + 1) / 100
     letters = sum(c.isalpha() for c in text)
     least, most = 0.12 + letters * 0.04, 0.7 + letters * 0.14
-    cut = max(level[:2].max(), level[-2:].max())
+    cut = max(level[:2].max(), 2 * level[-2:].max())  # an end cut off is heard sooner than a start
     return max(0, least - seconds) + max(0, seconds - most) + (cut if cut > 0.1 else 0) + (1 if stutters(level, text) else 0) + (0.3 + hiss(audio, rate) if hiss(audio, rate) > 0.14 else 0)
 
 

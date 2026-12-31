@@ -1,10 +1,11 @@
 import { COURSE } from '#course'
 import { LINES } from '../core/phone.ts'
+import type { Native } from '../content/native.ts'
 import { STEPS, type Progress } from '../core/progress.ts'
 
 export type BackupResult = { ok: true; progress: Progress } | { ok: false; reason: 'damaged' | 'newer' | 'other' }
 
-export const makeBackup = (p: Progress) => JSON.stringify({ course: COURSE.id, ...p }, null, 1)
+export const makeBackup = (p: Progress) => JSON.stringify({ course: COURSE.id, native: COURSE.native, ...p }, null, 1)
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const isCount = (v: unknown) => Number.isInteger(v) && (v as number) >= 0
@@ -30,7 +31,7 @@ const isProgress = (v: Record<string, unknown>): boolean =>
   isObject(v.settings) && isCount(v.settings.newPerDay) && typeof v.settings.hideVulgar === 'boolean' &&
   [undefined, 'recorded', 'device'].includes(v.settings.sound as undefined) &&
   (v.settings.phoneLine === undefined || Object.keys(LINES).includes(v.settings.phoneLine as string)) &&
-  isFlag(v.settings.latinHidden) && isFlag(v.settings.ownKeyboard) && (v.alphabet === undefined || isCount(v.alphabet)) &&
+  isFlag(v.settings.latinHidden) && isFlag(v.settings.ownKeyboard) && [undefined, 'app', 'phone'].includes(v.settings.keyboard as undefined) && (v.alphabet === undefined || isCount(v.alphabet)) &&
   [undefined, 'on', 'off'].includes(v.settings.drive as undefined) && isFlag(v.lettersKnown) && isFlag(v.welcomed) && (v.startBlock === undefined || isCount(v.startBlock)) &&
   (v.calls === undefined || (isObject(v.calls) && Object.values(v.calls).every(isCount))) &&
   (v.lastBackupAt === undefined || isDate(v.lastBackupAt))
@@ -44,7 +45,17 @@ export function courseOf(text: string): unknown {
   }
 }
 
-export function readBackup(text: string): BackupResult {
+/** The learner's own language, in backups that name it. */
+export function nativeIn(text: string): Native | undefined {
+  try {
+    const { native } = JSON.parse(text) as { native?: unknown }
+    return (['uk', 'pt', 'en'] as const).find(n => n === native)
+  } catch {
+    return undefined
+  }
+}
+
+export function readBackup(text: string, app: Native = COURSE.id): BackupResult {
   let data: unknown
   try {
     data = JSON.parse(text)
@@ -54,8 +65,8 @@ export function readBackup(text: string): BackupResult {
   if (!isObject(data)) return { ok: false, reason: 'damaged' }
   if (typeof data.version === 'number' && data.version > 1) return { ok: false, reason: 'newer' }
   // The first backups did not name their app; only the Portuguese one existed.
-  const { course = 'pt', ...progress } = data
-  if (course !== COURSE.id) return { ok: false, reason: 'other' }
+  const { course = 'pt', native: _, ...progress } = data
+  if (course !== app) return { ok: false, reason: 'other' }
   if (data.version !== 1 || !isProgress(data)) return { ok: false, reason: 'damaged' }
   return { ok: true, progress: progress as Progress }
 }

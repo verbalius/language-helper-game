@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { LESSONS } from '../src/courses/uk/alphabet.ts'
-import { noSidewaysScroll, playThrough, talk } from './play.ts'
+import { chooseKeyboard, noSidewaysScroll, playThrough, talk } from './play.ts'
 
 const shot = (name: string) => ({ path: `test-results/uk/${test.info().project.name}-${name}.png`, fullPage: true })
 
@@ -8,8 +8,8 @@ test('from the first letter to a finished block', async ({ page }) => {
   test.setTimeout(120_000)
   await page.goto('/uk/')
   await expect(page.locator('html')).toHaveAttribute('lang', 'pt-PT')
-  await page.locator('[data-native=pt]').click()
   await page.locator('[data-course=uk]').click()
+  await page.locator('[data-native=pt]').click()
   await page.getByRole('link', { name: 'Mais tarde' }).click()
   await page.getByRole('button', { name: 'Não, quero aprender as letras' }).click()
   await expect(page.getByRole('heading', { name: 'Letras amigas' })).toBeVisible()
@@ -54,6 +54,7 @@ test('typing with the keys on the screen', async ({ page }) => {
   await page.goto('/uk/#/block/1/conversation')
   const field = page.locator('[data-turn="1"] input')
   await expect(field).toHaveAttribute('inputmode', 'none')
+  await chooseKeyboard(page)
   for (const key of 'каву') await page.locator('.board').getByRole('button', { name: key, exact: true }).click()
   await page.getByRole('button', { name: 'espaço' }).click()
   await page.getByRole('button', { name: 'apagar' }).click()

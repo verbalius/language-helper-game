@@ -54,6 +54,26 @@ function coarse(x: number): number {
   return Math.sign(x) * (Math.expm1((Math.round(level * 127) / 127) * Math.log1p(MU)) / MU)
 }
 
+/** How loud the speech is on every line, whoever speaks: the line takes the low tones away, and with them much of a deep voice. */
+const LOUDNESS = 0.16
+/** Above this level peaks are pressed down softly, so that they never crackle. */
+const KNEE = 0.6
+function evenOut(input: Float32Array): Float32Array {
+  const power = Array.from({ length: Math.floor(input.length / FRAME) }, (_, n) => {
+    let sum = 0
+    for (let i = n * FRAME; i < (n + 1) * FRAME; i++) sum += input[i]! ** 2
+    return sum / FRAME
+  })
+  const highest = power.reduce((m, p) => Math.max(m, p), 0)
+  if (highest < 1e-7) return input
+  const speech = power.filter(p => p > highest / 100)
+  const gain = LOUDNESS / Math.sqrt(speech.reduce((a, b) => a + b) / speech.length)
+  return input.map(x => {
+    const y = Math.abs(x * gain)
+    return Math.sign(x) * (y <= KNEE ? y : KNEE + (0.95 - KNEE) * Math.tanh((y - KNEE) / (0.95 - KNEE)))
+  })
+}
+
 export function lostFrames(count: number, share: number, random: Random): boolean[] {
   const startsLosing = (share * (1 - STAYS_LOST)) / (1 - share)
   let lost = false
@@ -63,7 +83,7 @@ export function lostFrames(count: number, share: number, random: Random): boolea
 export function throughPhone(input: Float32Array, rate: number, share: number, random: Random): Float32Array {
   let band = input
   for (let pass = 0; pass < 2; pass++) band = filter(filter(band, rate, LOWEST_HZ, 'high'), rate, HIGHEST_HZ, 'low')
-  const out = resample(band, rate).map(x => coarse(x + (random() - 0.5) * HISS))
+  const out = evenOut(resample(band, rate)).map(x => coarse(x + (random() - 0.5) * HISS))
 
   // A phone hides a lost packet by repeating the last one ever more quietly.
   lostFrames(Math.ceil(out.length / FRAME), share, random).forEach((lost, n) => {

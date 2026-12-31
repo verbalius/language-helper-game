@@ -1,6 +1,6 @@
 import { BLOCKS, CALLS, COURSE } from '../src/content/index.ts'
 import { scriptsOf } from '../src/content/types.ts'
-import { audioName, letterWords, spokenTexts } from '../src/speech/audio.ts'
+import { askAgain, audioName, letterWords, spokenTexts } from '../src/speech/audio.ts'
 import { SPEAKER, plain } from './speaker.ts'
 
 type Cast = {
@@ -100,4 +100,4 @@ export const CAST: Record<string, { text: string; voice: string }> = Object.from
     const [caller, learner] = CALL_VOICES[c.id]!
     return scriptsOf(c).flatMap(s => s.turns).flatMap(({ text, reply }) => [{ text, voice: caller }, ...(reply ? [{ text: reply.answer, voice: learner }] : [])])
   }),
-].map(line => [audioName(line.text), line]))
+].map(line => [audioName(line.text), line]).concat(CALLS.map(c => [audioName(askAgain(c)), { text: COURSE.strings.callRepeat, voice: CALL_VOICES[c.id]![1] }])))

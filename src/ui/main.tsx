@@ -3,7 +3,11 @@ import '@fontsource-variable/literata/wght.css'
 import '@fontsource-variable/onest/wght.css'
 import { COURSE } from '../content/index.ts'
 import { App } from './App.tsx'
-import { startProgress } from './state.ts'
+import { address } from './components/LanguageSwitch.tsx'
+import './install.ts'
+import { lastCourse, rememberCourse } from './last-course.ts'
+import { current, onChange, startProgress } from './state.ts'
+import { isNew } from '../core/progress.ts'
 import { startCloud } from './cloud.ts'
 import { stopSpeaking } from '../speech/speak.ts'
 import './styles.css'
@@ -16,5 +20,12 @@ addEventListener('gesturestart', e => e.preventDefault())
 document.documentElement.lang = { uk: 'uk', pt: 'pt-PT', en: 'en-GB' }[COURSE.native]
 
 await startProgress()
-startCloud()
-render(<App />, document.getElementById('app')!)
+const last = lastCourse()
+if (COURSE.id === 'pt' && !location.hash && last && last !== 'pt') location.replace(address(last, COURSE.native, '#/'))
+else {
+  const remember = () => { if (!isNew(current())) rememberCourse(COURSE.id) }
+  remember()
+  onChange(remember)
+  startCloud()
+  render(<App />, document.getElementById('app')!)
+}
