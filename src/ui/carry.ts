@@ -14,9 +14,10 @@ import { current, flushed } from './state.ts'
  */
 const ROUTE = '#/carry/'
 const CARRIED = 'carried-over'
-const COURSES = ['uk', 'pt', 'en'] as const
+export const COURSES = ['uk', 'pt', 'en'] as const
 
-async function luggage(): Promise<string | undefined> {
+/** What was learned in all the courses, packed for an address. */
+export async function luggage(): Promise<string | undefined> {
   const saves: Luggage['saves'] = {}
   for (const c of COURSES) {
     const p = c === COURSE.id ? current() : await loadProgress(`learn-${c}`)

@@ -1,7 +1,7 @@
 import { CATALOG, COURSE, type Catalog } from '../content/index.ts'
 import type { Extra } from '../content/extra.ts'
 import { itemsOf, type Block } from '../content/types.ts'
-import type { Progress, Step } from './progress.ts'
+import { STEPS, type Progress, type Step } from './progress.ts'
 import { introduce, introduceGaps, keysOf, KNOWN_DAYS } from './schedule.ts'
 
 export const PASS_MARK = 0.8
@@ -19,6 +19,9 @@ export function currentBlock(p: Progress, blocks: Block[]): Block {
   const open = blocks.filter(b => blockStatus(p, b.id) === 'open')
   return open.find(b => b.id >= (p.startBlock ?? 1)) ?? open[0] ?? blocks.at(-1)!
 }
+
+/** The step of a block to do next. */
+export const nextStep = (p: Progress, id: number): Step => STEPS.find(s => !p.blocks[id]?.stepsDone.includes(s)) ?? 'conversation'
 
 export const isLearned = (p: Progress, item: Block['words'][number]) => keysOf(item).some(k => p.cards[k])
 /** Whether the learner said they know it, so it needs no practice in the lesson. */

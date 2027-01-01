@@ -13,7 +13,8 @@ function hum(rate = 48000) {
   }), rate)
 }
 const MICROPHONE = join(tmpdir(), `donate-microphone-${process.pid}.wav`)
-writeFileSync(MICROPHONE, hum())
+// Before every group of tests: the group before it on the same worker has deleted the file.
+test.beforeAll(() => writeFileSync(MICROPHONE, hum()))
 test.use({ launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-audio-capture=${MICROPHONE}`] } })
 test.afterAll(() => rmSync(MICROPHONE, { force: true }))
 

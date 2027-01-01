@@ -79,9 +79,14 @@ export function previewDays(p: Progress, key: CardKey, now: Date): Record<Rate, 
   return { again: days('again'), hard: days('hard'), good: days('good'), easy: days('easy') }
 }
 
+const idOf = (key: string) => key.slice(0, key.lastIndexOf(':'))
+
+/** What to review now. Of a word's two cards only one comes up a day: right after the other it would be too easy. */
 export function dueKeys(p: Progress, now: Date, cat: Catalog = CATALOG): CardKey[] {
+  const today = startOfDay(now).getTime()
+  const seen = new Set(Object.entries(p.cards).filter(([, c]) => Date.parse(c.last_review) >= today).map(([key]) => idOf(key)))
   const shown = (key: string) => {
-    const id = key.slice(0, key.lastIndexOf(':'))
+    const id = idOf(key)
     const item = cat.items.get(id)
     return item ? !(p.settings.hideVulgar && item.label === 'vulgar') : cat.gaps.has(id)
   }
@@ -89,6 +94,7 @@ export function dueKeys(p: Progress, now: Date, cat: Catalog = CATALOG): CardKey
     .filter(([key, c]) => Date.parse(c.due) <= now.getTime() && shown(key))
     .sort(([, a], [, b]) => Date.parse(a.due) - Date.parse(b.due))
     .map(([key]) => key as CardKey)
+    .filter(key => !seen.has(idOf(key)) && seen.add(idOf(key)))
 }
 
 export const newLeftToday = (p: Progress, now: Date) => Math.max(0, p.settings.newPerDay - newToday(p, now).newCount)

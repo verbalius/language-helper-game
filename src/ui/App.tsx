@@ -18,6 +18,7 @@ import { Home } from './screens/Home.tsx'
 import { Install } from './screens/Install.tsx'
 import { Phrases, Words } from './screens/Lesson.tsx'
 import { Review } from './screens/Review.tsx'
+import { Rules } from './screens/Rules.tsx'
 import { Settings } from './screens/Settings.tsx'
 import { Verbs } from './screens/Verbs.tsx'
 import { Welcome } from './screens/Welcome.tsx'
@@ -31,6 +32,7 @@ function Screen() {
   if (name === 'settings') return <Settings />
   if (name === 'install' || name === 'carry') return <Install />
   if (name === 'verbs') return <Verbs />
+  if (name === 'rules') return <Rules />
   if (name === 'forms') {
     if (!id) return <Forms />
     if (id === 'train') return <Trainer />

@@ -2,7 +2,7 @@
 
 Three free browser games that share one engine, for speakers of Ukrainian, Portuguese and English:
 
-- **[Португальська на щодень](https://verbalius.github.io/language-helper-game/)** teaches European Portuguese, explained in Ukrainian or English.
+- **[Португальська на щодень](https://learn2speak.levops.link/)** teaches European Portuguese, explained in Ukrainian or English.
 - **Ucraniano para o dia a dia** teaches Ukrainian, starting with the alphabet, explained in Portuguese or English. It is published in the folder `uk/` of the same site.
 - **English for every day** teaches British English, explained in Ukrainian or Portuguese. It is published in the folder `en/`.
 
@@ -70,7 +70,7 @@ Learners can add their own Claude, OpenAI or Gemini key and talk freely in every
 
 ## Google Drive
 
-The Drive button uses the client ID in `.env.production`, which belongs to the owner's Google Cloud project and works only on `https://verbalius.github.io` and `https://language-helper-clp.pages.dev`. A client ID is not a secret. To run the site at another address, make your own:
+The Drive button uses the client ID in `.env.production`, which belongs to the owner's Google Cloud project and works only on `https://learn2speak.levops.link`, `https://verbalius.github.io` and `https://language-helper-clp.pages.dev`. A client ID is not a secret. To run the site at another address, make your own:
 
 1. In the [Google Cloud console](https://console.cloud.google.com/), create a project and turn on the Google Drive API.
 2. Set up the consent screen for external users with the scope `drive.appdata`, and publish it.
@@ -78,9 +78,9 @@ The Drive button uses the client ID in `.env.production`, which belongs to the o
 
 The app can only see its own hidden file, never anything else in the Drive.
 
-The site is built locally with `npm run build`, and the contents of `dist/` are pushed to the branch `gh-pages`, which GitHub Pages serves. Run the tests and checks first. The workflow in `.github/workflows/pages.yml` can do the same on GitHub: set the Pages source to "GitHub Actions" and start it by hand.
+The site is built locally with `npm run build`, and the contents of `dist/` are pushed to the branch `gh-pages`, which GitHub Pages serves at [learn2speak.levops.link](https://learn2speak.levops.link). The file `CNAME` in that branch holds the domain and must stay there. Run the tests and checks first. The workflow in `.github/workflows/pages.yml` can do the same on GitHub: set the Pages source to "GitHub Actions" and start it by hand.
 
-The same site is also on [Cloudflare Pages](https://language-helper-clp.pages.dev). Copy the files from `scripts/cloudflare/` into the uploaded folder: they let iPhones ask for sound in parts and give missing files a proper 404.
+The same site is also on [Cloudflare Pages](https://language-helper-clp.pages.dev). That is the old address: it leads learners to the new one, see [docs/moving.md](docs/moving.md). Copy the files from `scripts/cloudflare/` into the uploaded folder: they let iPhones ask for sound in parts and give missing files a proper 404.
 
 ## Licence
 

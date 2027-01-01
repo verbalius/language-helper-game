@@ -49,7 +49,7 @@ test('words come back for review the next day', async ({ page }) => {
   await playThrough(page)
   await page.clock.setSystemTime(new Date(2026, 0, 11, 9))
   await page.goto('/#/')
-  await page.getByRole('link', { name: 'Повторити 10 карток' }).click()
+  await page.getByRole('link', { name: 'Повторити 5 карток' }).click()
   // A wrong answer can only be rated "again", and the card is repeated.
   await expect(page.locator('[data-exercise]')).toBeVisible()
   while (await page.locator('[data-exercise=type]').count() === 0) await solve(page)

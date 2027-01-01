@@ -1,11 +1,14 @@
-import { useState } from 'preact/hooks'
+import { useEffect, useState } from 'preact/hooks'
 import { BLOCKS, CALLS, COURSE } from '../../content/index.ts'
-import { blockStatus, canRead, currentBlock, learnedCount } from '../../core/path.ts'
-import { localDay, startOfDay, STEPS, type Progress } from '../../core/progress.ts'
+import { blockStatus, canRead, currentBlock, learnedCount, nextStep } from '../../core/path.ts'
+import { localDay, startOfDay, type Progress } from '../../core/progress.ts'
 import { dueKeys } from '../../core/schedule.ts'
+import { portionOf, reviewMinutes } from '../../core/session.ts'
 import { InstallHint } from '../components/InstallHint.tsx'
 import { DriveHint, useDriveHint } from '../components/DriveHint.tsx'
+import { MoveHint } from '../components/MoveHint.tsx'
 import { Tile } from '../components/Tile.tsx'
+import { useMoving } from '../move.ts'
 import { useProgress } from '../state.ts'
 import { S } from '../strings.ts'
 
@@ -22,9 +25,16 @@ const needsBackup = (p: Progress, now: Date) =>
 
 export function Home() {
   const { progress } = useProgress()
-  const now = new Date()
+  const [now, setNow] = useState(() => new Date())
+  // An app left open overnight has new cards in the morning.
+  useEffect(() => {
+    const look = () => { if (!document.hidden) setNow(new Date()) }
+    document.addEventListener('visibilitychange', look)
+    return () => document.removeEventListener('visibilitychange', look)
+  }, [])
   const [selected, setSelected] = useState(() => currentBlock(progress, BLOCKS).id)
   const driveHint = useDriveHint()
+  const moving = useMoving()
   const block = BLOCKS.find(b => b.id === selected)
   const status = blockStatus(progress, selected)
   const learned = block ? learnedCount(progress, block) : 0
@@ -32,7 +42,7 @@ export function Home() {
   const { lessons, strings } = COURSE.letters
   const letters = progress.alphabet ?? 0
   const reads = canRead(progress)
-  const nextStep = STEPS.find(s => !progress.blocks[selected]?.stepsDone.includes(s)) ?? 'conversation'
+  const portion = portionOf(due)
 
   const painted = (id: number) => {
     const state = blockStatus(progress, id)
@@ -48,7 +58,15 @@ export function Home() {
         <a href="#/settings">{S.settings}</a>
       </header>
       <main>
-        <DriveHint />
+        <MoveHint moving={moving} />
+        {due > 0 && (
+          <section class="today">
+            <h2>{S.reviewFirst}</h2>
+            <p class="soft">{due > portion ? S.reviewPile(due, portion, reviewMinutes(portion)) : S.reviewPlan(due, reviewMinutes(due))}</p>
+            <a class="btn" href="#/review">{S.review(portion)}</a>
+          </section>
+        )}
+        {(!moving || progress.settings.drive === 'on') && <DriveHint />}
         <div class="panel">
           {Array.from({ length: TOTAL }, (_, i) => i + 1).map(id => {
             const title = BLOCKS.find(b => b.id === id)?.title
@@ -67,17 +85,18 @@ export function Home() {
         </p>
         <div class="actions">
           {!driveHint && needsBackup(progress, now) && <a class="link" href="#/settings">{S.backupRemind}</a>}
-          {!reads && <a class="btn" href={`#/alphabet/${letters + 1}`}>{letters ? strings.lesson(letters + 1, lessons.length) : strings.start}</a>}
+          {!reads && <a class={due ? 'btn second' : 'btn'} href={`#/alphabet/${letters + 1}`}>{letters ? strings.lesson(letters + 1, lessons.length) : strings.start}</a>}
           {block && status === 'open' && (
             <>
-              <a class={reads ? 'btn' : 'btn second'} href={`#/block/${selected}/${nextStep}`}>{learned ? S.continue : S.start}</a>
+              <a class={reads && !due ? 'btn' : 'btn second'} href={`#/block/${selected}/${nextStep(progress, selected)}`}>{learned ? S.continue : S.start}</a>
               <a class="link" href={`#/block/${selected}`}>{S.allSteps}</a>
             </>
           )}
           {block && status === 'done' && <a class="btn second" href={`#/block/${selected}`}>{S.repeatBlock}</a>}
-          {due > 0 ? <a class="btn second" href="#/review">{S.review(due)}</a> : <p class="soft center">{S.nothingDue}</p>}
+          {due === 0 && <p class="soft center">{S.nothingDue}</p>}
           <a class="btn second" href="#/forms">{S.forms.title}</a>
           {CALLS.length > 0 && <a class="btn second" href="#/calls">{S.practiseCalls}</a>}
+          <a class="btn second" href="#/rules">{S.rules.title}</a>
           {reads && <a class="link" href="#/alphabet">{strings.alphabet}</a>}
         </div>
         {Object.keys(progress.cards).length > 0 && <InstallHint />}

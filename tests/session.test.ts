@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { makeCatalog } from '../src/content/index.ts'
 import { emptyProgress } from '../src/core/progress.ts'
 import { introduce, introduceGaps, rate } from '../src/core/schedule.ts'
-import { grammarSession, isProduction, keyOf, phraseSession, requeue, reviewSession, wordSession, type Ctx, type Exercise } from '../src/core/session.ts'
+import { apart, grammarSession, isProduction, keyOf, phraseSession, portionOf, requeue, reviewSession, wordSession, type Ctx, type Exercise } from '../src/core/session.ts'
 
 import { makeBlock } from './fixtures.ts'
 
@@ -47,10 +47,26 @@ test('review picks exercises by card', () => {
   const next = new Date(2026, 0, 12)
   let p = introduce(emptyProgress(), ['t01-word-0'], now, {}, cat)
   p = introduceGaps(p, ['t01-g-0'], now)
-  expect(reviewSession(p, next, cat).map(e => e.type).sort()).toEqual(['gap', 'listen', 'type'])
-  const after = rate(p, 't01-word-0:prod', 'good', next)
+  expect(reviewSession(p, next, cat).map(e => e.type).sort()).toEqual(['gap', 'type'])
+  const after = rate(rate(p, 't01-word-0:prod', 'good', next), 't01-word-0:rec', 'easy', new Date(2026, 0, 13))
   const far = new Date(2027, 0, 1)
   expect(reviewSession(after, far, cat).map(e => e.type)).toContain('say')
+})
+test('lesson rounds never ask the same word twice in a row, nor with one word between', () => {
+  for (let i = 0; i < 200; i++) {
+    const ids = wordSession(b, 1, ctx()).filter(e => e.type !== 'meet' && e.type !== 'choose').map(e => (e as { itemId: string }).itemId)
+    ids.forEach((id, n) => expect([ids[n + 1], ids[n + 2]]).not.toContain(id))
+  }
+})
+test('the word just asked gives way to the next other one', () => {
+  const say = (itemId: string): Exercise => ({ type: 'say', itemId })
+  const hear = (itemId: string): Exercise => ({ type: 'listen', itemId })
+  expect(apart([hear('x'), hear('y'), say('z')], say('x'))).toEqual([hear('y'), hear('x'), say('z')])
+  expect(apart([hear('y'), hear('x')], say('x'))).toEqual([hear('y'), hear('x')])
+  expect(apart([hear('x')], say('x'))).toEqual([hear('x')])
+})
+test('reviews come in portions, and a small rest joins the last one', () => {
+  expect([0, 7, 25, 26, 90].map(portionOf)).toEqual([0, 7, 25, 20, 20])
 })
 test('exercises know which card they rate', () => {
   expect(keyOf({ type: 'say', itemId: 'x' })).toBe('x:prod')

@@ -10,6 +10,7 @@ import { current, onChange, startProgress } from './state.ts'
 import { isNew } from '../core/progress.ts'
 import { startCloud } from './cloud.ts'
 import { arrive, startCarrying } from './carry.ts'
+import { leaveOldHome, moveIn } from './move.ts'
 import { stopSpeaking } from '../speech/speak.ts'
 import './styles.css'
 
@@ -20,10 +21,12 @@ addEventListener('gesturestart', e => e.preventDefault())
 // The page itself is in the course's first language.
 document.documentElement.lang = { uk: 'uk', pt: 'pt-PT', en: 'en-GB' }[COURSE.native]
 
-const arrived = await arrive()
+const leaving = await leaveOldHome()
+const arrived = leaving ? undefined : (await moveIn()) ?? (await arrive())
 await startProgress()
 const last = lastCourse()
-if (arrived) {
+if (leaving) { /* the new address is loading */ }
+else if (arrived) {
   // Leaving only the part after # changed would not load the page anew.
   history.replaceState(null, '', location.pathname)
   location.replace(arrived)

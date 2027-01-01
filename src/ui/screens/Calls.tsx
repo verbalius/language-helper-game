@@ -3,7 +3,9 @@ import { useEffect, useMemo, useState } from 'preact/hooks'
 import { CALLS, KNOWN_FORMS } from '../../content/index.ts'
 import { scriptsOf, type Call, type CallTurn } from '../../content/types.ts'
 import { checkAnswer, type Check } from '../../core/answer.ts'
+import { callTried, nextScript, passedScripts, recordCall, toPass, type CallLevel } from '../../core/calls.ts'
 import { LINES, type PhoneLine } from '../../core/phone.ts'
+import type { Progress } from '../../core/progress.ts'
 import { reshuffle } from '../../core/shuffle.ts'
 import { askAgain, callTexts, keepAudio, playRecording } from '../../speech/audio.ts'
 import { onPhone, speakOnPhone } from '../../speech/call.ts'
@@ -18,15 +20,11 @@ import { useProgress } from '../state.ts'
 import { S } from '../strings.ts'
 
 const repliesIn = (turns: CallTurn[]) => turns.filter(t => t.reply).length
-type Level = 'choose' | 'write'
-/** Where the best result is kept. */
-const scoreOf = (call: Call, level: Level) => (level === 'write' ? `${call.id}.write` : call.id)
-/** The script each call had last. The next time it gets the following one. */
+const count = (passed: boolean[]) => passed.filter(Boolean).length
+/** The script each call had last. The next time it gets another one. */
 const heard = new Map<string, number>()
-const nextScript = (call: Call, played: boolean) => {
-  const last = heard.get(call.id)
-  const count = scriptsOf(call).length
-  const next = last !== undefined ? (last + 1) % count : played ? Math.floor(Math.random() * count) : 0
+const takeScript = (p: Progress, call: Call) => {
+  const next = nextScript(p, call, heard.get(call.id))
   heard.set(call.id, next)
   return next
 }
@@ -38,6 +36,7 @@ export function CallList() {
   return (
     <Page title={S.calls}>
       <p>{S.callsIntro}</p>
+      <p><strong>{S.callsTotal(CALLS.reduce((n, c) => n + count(passedScripts(progress, c, 'choose')), 0), CALLS.reduce((n, c) => n + scriptsOf(c).length, 0))}</strong></p>
       <label class="setting">
         {S.phoneLine}
         <select value={line} onChange={e => choose(e.currentTarget.value as PhoneLine)}>
@@ -46,19 +45,15 @@ export function CallList() {
       </label>
       <ul class="steps">
         {CALLS.map(c => {
-          const best = progress.calls?.[c.id]
-          const wrote = progress.calls?.[scoreOf(c, 'write')]
+          const passed = passedScripts(progress, c, 'choose')
           return (
             <li key={c.id}>
               <a href={`#/calls/${c.id}`}>
                 <span>{c.title}<br /><span class="soft">{S.callLevel(c.level)}</span></span>
-                {(best ?? wrote) !== undefined && (
-                  <span class="soft">
-                    {best !== undefined && S.callBest(best, repliesIn(c.turns))}
-                    {best !== undefined && wrote !== undefined && <br />}
-                    {wrote !== undefined && S.callWroteBest(wrote, repliesIn(c.turns))}
-                  </span>
-                )}
+                <span class="soft score">
+                  {S.callPassed(count(passed), passed.length)}
+                  {callTried(progress, c, 'write') && <><br />{S.callWrotePassed(count(passedScripts(progress, c, 'write')), passed.length)}</>}
+                </span>
               </a>
             </li>
           )
@@ -71,8 +66,8 @@ export function CallList() {
 export function PhoneCall({ call }: { call: Call }) {
   const { progress, update } = useProgress()
   const line = progress.settings.phoneLine ?? 'fair'
-  const [level, setLevel] = useState<Level>('choose')
-  const [script, setScript] = useState(() => nextScript(call, progress.calls?.[call.id] !== undefined))
+  const [level, setLevel] = useState<CallLevel>('choose')
+  const [script, setScript] = useState(() => takeScript(progress, call))
   const { intro, turns } = scriptsOf(call)[script]!
   const [at, setAt] = useState(-1)
   const [chosen, setChosen] = useState<string>()
@@ -102,22 +97,21 @@ export function PhoneCall({ call }: { call: Call }) {
     // A line that had to be read was not understood by ear.
     if (text === reply!.answer && !textShown) setUnderstood(understood + 1)
   }
-  const finishOrNext = (count = understood) => {
-    const score = scoreOf(call, level)
+  const finishOrNext = (score = understood) => {
     if (at + 1 === turns.length - 1) {
-      update(p => ({ ...p, calls: { ...p.calls, [score]: Math.max(p.calls?.[score] ?? 0, count) } }))
+      update(p => recordCall(p, call, level, script, score))
       saveNow()
     }
     goTo(at + 1)
   }
   const ownReply = (fits: boolean) => {
     // Here too, a line that had to be read does not count.
-    const count = understood + (fits && !textShown ? 1 : 0)
-    setUnderstood(count)
-    finishOrNext(count)
+    const score = understood + (fits && !textShown ? 1 : 0)
+    setUnderstood(score)
+    finishOrNext(score)
   }
-  const start = (l: Level) => { setLevel(l); setUnderstood(0); goTo(0) }
-  const again = () => { setScript(nextScript(call, true)); setUnderstood(0); setAt(-1) }
+  const start = (l: CallLevel) => { setLevel(l); setUnderstood(0); goTo(0) }
+  const again = () => { setScript(takeScript(progress, call)); setUnderstood(0); setAt(-1) }
 
   if (!turn) {
     return (
@@ -132,9 +126,16 @@ export function PhoneCall({ call }: { call: Call }) {
     )
   }
   if (!reply) {
+    const replies = repliesIn(turns)
+    const need = toPass(replies)
+    const passed = passedScripts(progress, call, level)
     return (
       <Page title={S.callEnded}>
-        <p>{(level === 'write' ? S.callWrote : S.callResult)(understood, repliesIn(turns))}</p>
+        <p>{(level === 'write' ? S.callWrote : S.callResult)(understood, replies)}</p>
+        <p class="hint" data-call-score>
+          <span>{understood >= need ? S.callScriptPassed : S.callScriptFailed(need, replies)}</span>
+          <strong>{(level === 'write' ? S.callWrotePassed : S.callPassed)(count(passed), passed.length)}</strong>
+        </p>
         {call.lesson && <p class="hint">{call.lesson}</p>}
         <p class="soft">{S.callClean}</p>
         <div class="talk">

@@ -38,7 +38,7 @@ test('a call: no text while listening, repeat, result and lasting score', async 
   await page.getByRole('link', { name: 'Інші дзвінки' }).click()
   await page.waitForTimeout(200)
   await page.reload()
-  await expect(page.getByRole('link', { name: new RegExp(call.title) })).toContainText('Зрозуміло 3 з 5')
+  await expect(page.getByRole('link', { name: new RegExp(call.title) })).toContainText('Пройдено варіантів: 0 з 2')
 })
 
 test('calling again brings another script', async ({ page }) => {
@@ -58,6 +58,14 @@ test('calling again brings another script', async ({ page }) => {
   await expect(page.getByText(second!.intro!)).toBeVisible()
   await play(second!.turns)
   await expect(page.getByText('Ви зрозуміли на слух 5 з 5 реплік.')).toBeVisible()
+  await expect(page.locator('[data-call-score]')).toContainText('Цей варіант пройдено.')
+  await expect(page.locator('[data-call-score]')).toContainText('Пройдено варіантів: 2 з 2')
+  await page.screenshot({ path: `test-results/new/${test.info().project.name}-call-score.png` })
+  await page.getByRole('link', { name: 'Інші дзвінки' }).click()
+  await expect(page.getByText(`Разом пройдено 2 з ${CALLS.length * 2} варіантів`)).toBeVisible()
+  await expect(page.getByRole('link', { name: new RegExp(call.title) })).toContainText('Пройдено варіантів: 2 з 2')
+  await noSidewaysScroll(page)
+  await page.screenshot({ path: `test-results/new/${test.info().project.name}-calls.png` })
 })
 test('the harder level: replies are written, compared with a sample and scored', async ({ page }) => {
   await enter(page)
@@ -88,5 +96,5 @@ test('the harder level: replies are written, compared with a sample and scored',
   await box.locator('[data-next]').click()
   await expect(page.getByText('Своїми словами ви відповіли на 2 з 5 реплік.')).toBeVisible()
   await page.getByRole('link', { name: 'Інші дзвінки' }).click()
-  await expect(page.getByRole('link', { name: new RegExp(call.title) })).toContainText('Власних відповідей: 2 з 5')
+  await expect(page.getByRole('link', { name: new RegExp(call.title) })).toContainText('Своїми словами: 0 з 2')
 })

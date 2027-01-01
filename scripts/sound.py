@@ -42,6 +42,20 @@ def stutters(level, text):
     return len(breaks) > 0 and heard[breaks[0]] - heard[0] < 22 and text.split()[0][-1].isalpha()
 
 
+def broken(audio, rate, text):
+    """Whether a take stops for 0.35 s, or a single word for 0.25 s, where the text has no comma: part of it is said twice, or something is added.
+
+    Goes by the peaks, because the sound after the pause can be a single click that hardly has any loudness.
+    """
+    if any(c in text.rstrip('.!?…') for c in ',.!?…:;–—'):
+        return False
+    size = round(rate * 0.01)
+    peaks = np.abs(audio[: len(audio) // size * size].reshape(-1, size)).max(1)
+    longest = 25 if len(text.split()) == 1 else 35  # one word has no reason to stop at all
+    # At several levels, because a long "s" dying away can fill the pause.
+    return any(np.diff(np.flatnonzero(peaks > peaks.max() * part), prepend=0)[1:].max(initial=0) >= longest for part in (0.03, 0.05, 0.08))
+
+
 def hiss(audio, rate):
     """Seconds of faint sound running straight into the first word. "Хто" has about 0.1 of its own."""
     size = round(rate * 0.01)
@@ -60,7 +74,7 @@ def fault(audio, rate, text):
     letters = sum(c.isalpha() for c in text)
     least, most = 0.12 + letters * 0.04, 0.7 + letters * 0.14
     cut = max(level[:2].max(), 2 * level[-2:].max())  # an end cut off is heard sooner than a start
-    return max(0, least - seconds) + max(0, seconds - most) + (cut if cut > 0.1 else 0) + (1 if stutters(level, text) else 0) + (0.3 + hiss(audio, rate) if hiss(audio, rate) > 0.14 else 0)
+    return max(0, least - seconds) + max(0, seconds - most) + (cut if cut > 0.1 else 0) + (1 if stutters(level, text) else 0) + (1 if broken(audio, rate, text) else 0) + (0.3 + hiss(audio, rate) if hiss(audio, rate) > 0.14 else 0)
 
 
 def finish(audio, rate):
@@ -78,3 +92,38 @@ def save(audio, rate, path):
     sound = finish(audio, rate).astype('<f4').tobytes()
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(rate), '-ac', '1', '-i', '-', '-af', LIMIT, '-c:a', 'libopus', '-b:a', '24k', '-f', 'webm', part], input=sound, check=True)
     part.rename(path)
+
+
+def melody(audio, rate):
+    """The pitch of every voiced 10 ms in semitones around its median, by autocorrelation."""
+    step, size = round(rate * 0.01), round(rate * 0.05)
+    low, high = round(rate / 400), round(rate / 65)
+    level = loudness(audio, rate)
+    found = []
+    for i in range(0, len(audio) - size - high, step):
+        if level[min(i // step + 2, len(level) - 1)] < 0.05:
+            continue
+        part = audio[i:i + size + high]
+        part = part - part.mean()
+        first = part[:size]
+        energy = np.convolve(part ** 2, np.ones(size), 'valid')[:high + 1]
+        match = np.correlate(part, first, 'valid')[:high + 1] / np.sqrt(energy * energy[0] + 1e-12)
+        best = match[low:].max()
+        if best < 0.6:
+            continue
+        # The first strong match is the pitch itself, later ones are its multiples.
+        lag = low + int(np.argmax(match[low:] > best * 0.9))
+        while lag < high and match[lag + 1] > match[lag]:
+            lag += 1
+        found.append(rate / lag)
+    pitch = 12 * np.log2(np.array(found)) if found else np.zeros(0)
+    return pitch - np.median(pitch) if len(pitch) else pitch
+
+
+def rise(audio, rate):
+    """How the pitch ends, in semitones: above the lowest point shortly before, and against the whole."""
+    pitch = melody(audio, rate)
+    if len(pitch) < 15:
+        return 0, 0
+    end = np.median(pitch[-5:])
+    return end - np.percentile(pitch[-35:-4], 10), end

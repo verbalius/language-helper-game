@@ -31,7 +31,7 @@ test('skipping a block adds everything in it as already known', () => {
   expect(progress.cards['t01-g-9:prod']).toBeDefined()
   expect(progress.today.newCount).toBe(0)
   expect(dueKeys(progress, new Date(2026, 1, 8), cat)).toEqual([])
-  expect(dueKeys(progress, new Date(2026, 1, 10), cat).length).toBeGreaterThan(50)
+  expect(dueKeys(progress, new Date(2026, 1, 10), cat).length).toBeGreaterThan(30)
 })
 test('failing a finished block later keeps it finished', () => {
   const done = finishConversation(emptyProgress(), b1, 5, 5, now, cat).progress

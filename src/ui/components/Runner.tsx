@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks'
 import { introduce, previewDays, rate } from '../../core/schedule.ts'
-import { keyOf, requeue, type Exercise } from '../../core/session.ts'
+import { apart, keyOf, requeue, type Exercise } from '../../core/session.ts'
 import { stopSpeaking } from '../../speech/speak.ts'
 import { saveNow } from '../cloud.ts'
 import { keepPlace, leavePlace, placeIn } from '../place.ts'
@@ -33,6 +33,7 @@ export function Runner({ exercises, review = false, place, onDone }: { exercises
       setRated(new Set(rated).add(key))
     }
     if (!r.ok) next = requeue(next, current)
+    next = apart(next, current)
     setQueue(next)
     setTurn(turn + 1)
     if (place && next.length) keepPlace(place, { queue: next, turn: turn + 1 })
